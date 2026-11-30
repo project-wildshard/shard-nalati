@@ -1,4 +1,4 @@
-// NET-LAG NL12 (f), meta docs/plans/NET-LAG-PLAN.md: a desktop page collided on its own finer rock hulls, 4 to 12 cm off
+// NET-LAG NL12 (f), meta docs/plans-jake/NET-LAG-PLAN.md: a desktop page collided on its own finer rock hulls, 4 to 12 cm off
 // the phone hulls the room simulates, and corrected along Nalati's boulders where a phone page never did. Every tier's
 // boulder and slab layers carry the same contacts: the room's.
 import { expect, test } from 'vitest';
