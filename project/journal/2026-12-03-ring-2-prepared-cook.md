@@ -17,3 +17,7 @@
   install WebKit before cook-play and that the test prepares.
 - The test limit grows 5 min for prepare (recorder limit 300 s; Linux
   WebKit enters in 210 to 260 s); the wait step goes 47 to 52 min.
+- 5e5a0f8's CI (47089192288) prepared fine but `pack` refused: the copy
+  sat in the system temp dir with no package.json above it, and pack
+  reads the shard version from the nearest one. Locally the scratch was
+  inside the repo, so it passed. The copy now lives in the repo's tmp/.

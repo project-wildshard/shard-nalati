@@ -26,7 +26,9 @@ const require=createRequire(import.meta.url);
 // plus 5 min for prepare (its recorder's limit is 300 s; Linux WebKit enters in 210 to 260 s, publish.yml FR-A13).
 test('the real cooked Nalati walks and resumes using only served server files',{timeout:3_000_000},async()=>{
  const parent=process.env.WS_PROOF_SCRATCH??tmpdir();mkdirSync(parent,{recursive:true});
- const root=mkdtempSync(join(parent,'nalati-cook-')),worlds=[];
+ const root=mkdtempSync(join(parent,'nalati-cook-')),worlds=[];mkdirSync(resolve('tmp'),{recursive:true});
+ // The product copy stays in the repo: pack reads the shard version from the nearest package.json (CI 47089192288).
+ const copies=mkdtempSync(join(resolve('tmp'),'cook-play-'));
  const previous=process.env.WILDSHARD_SPAWN_PART_CACHE;
  process.env.WILDSHARD_SPAWN_PART_CACHE=join(root,'cold-parts');
  try{
@@ -35,7 +37,7 @@ test('the real cooked Nalati walks and resumes using only served server files',{
   // Cook what ships: upload prepares the build in phone WebKit (publish.yml, `wildshard prepare`) before the cook, and
   // only the prepared product fits the 100 MB zone cap (J547: refuse, never warn). The unprepared phone whole set
   // measured 104,926,571 B (CI 47075972711). Prepare a copy, so the other Ring 2 steps keep reading out/ as built.
-  const shipped=join(root,'nalati-grasslands');cpSync(resolve('out/nalati-grasslands'),shipped,{recursive:true});
+  const shipped=join(copies,'nalati-grasslands');cpSync(resolve('out/nalati-grasslands'),shipped,{recursive:true});
   const prepared=spawnSync(process.execPath,[bin,'prepare',shipped],{encoding:'utf8',timeout:480_000});
   assert.ifError(prepared.error);assert.equal(prepared.status,0,`wildshard prepare: ${prepared.stderr}`);
   const done=spawnSync(process.execPath,[bin,'pack',shipped,'--out',tar],{encoding:'utf8',timeout:30_000});
@@ -78,6 +80,6 @@ test('the real cooked Nalati walks and resumes using only served server files',{
  }finally{
   for(const world of worlds)await world.dispose();
   if(previous===undefined)delete process.env.WILDSHARD_SPAWN_PART_CACHE;else process.env.WILDSHARD_SPAWN_PART_CACHE=previous;
-  rmSync(root,{recursive:true,force:true});
+  rmSync(root,{recursive:true,force:true});rmSync(copies,{recursive:true,force:true});
  }
 });
