@@ -36,7 +36,7 @@
     "test:ci21-boundary": "node --test test/candidate-boundary.test.mjs",
     "check:bin-pins": "node src/scripts/.kit/bin-pins.mjs",
     "check:one-format": "node src/scripts/one-format.mjs && node --test test/one-format.test.mjs",
-    "check:candidate": "node --test test/select-candidate.test.mjs"
+    "check:candidate": "node --test test/select-candidate.test.mjs test/installed-engine.test.mjs"
   },
   "dependencies": {
     "@wildshard/build": "0.9.14",
