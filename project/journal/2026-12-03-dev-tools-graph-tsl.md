@@ -20,3 +20,17 @@
     `NonNullable<unknown>` is now `Record<string, never>`.
   - `no-deprecated` on `bakeRawColourTexture` in modelParts.ts: nothing
     imports that file (modelPartsProgram writes PNGs), so it is gone.
+
+## The post chain pin moves (ci 47068384257, 47072149245)
+
+ring-2-content's test:shards went red on this conversion: the post
+chain bytes test pins the post declaration's bytes and hash, and the
+TSL grade graph writes the same tree in 9941 bytes (node ids, and
+saturate for the clamp). The pin now holds the new bytes and says why.
+
+The job's cook-play step has a second red that is not this lane's
+bump: engine 0.1.117's cook refuses a zone over 100 MB (ZONE-SIZE-
+LIMITS ZL7), and the step cooks the unprepared build output, whose
+phone whole set is 102 MB (the sdk 0.9.3 build measures the same). The
+uploaded product, prepared with the recorded phone fence, cooks to
+66.9 MB. That waits on a call about the cap for an unprepared product.
