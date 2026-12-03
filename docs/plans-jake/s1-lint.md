@@ -1,7 +1,7 @@
 # S1 byte-preserving lint debt
 
-**Status:** in progress (2026-11-08): four stale counts retired;
-37 actual counts remain behind the byte-identity constraint.
+> **State:** in progress (2026-11-08): four stale counts retired;
+> 37 actual counts remain behind the byte-identity constraint.
 
 Baseline: af4cd8b9cece18a225cb438c1e1797464b0a73dd.
 An independent census runs the same AST rules with an empty ratchet:

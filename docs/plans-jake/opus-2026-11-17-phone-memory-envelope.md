@@ -43,9 +43,9 @@ refuse Nalati: the phone would load it and could be killed.
 
 ## Rows
 
-| Row | Work | Done when |
-| --- | --- | --- |
-| NM1 | Cut the load transient and the shipped extras. Drop the `compare-*` images from the product if nothing in play shows them; stream or split `places.bin`; find what the 486 MB load-time JS heap holds (sampling heap profile with collected objects) and release it before control. | `wildshard memory` on the prepared product predicts at most 1,000 MB (loading renderer x2.0) and the epoch-2 worst loading is at most 1,000 MB. Record shard and engine SHAs. Then lower the CI ratchet (MG11) to the new peak + 10%. |
+| Row | Work | Done when | State |
+|---|---|---|---|
+| NM1 | Cut the load transient and the shipped extras. Drop the `compare-*` images from the product if nothing in play shows them; stream or split `places.bin`; find what the 486 MB load-time JS heap holds (sampling heap profile with collected objects) and release it before control. | `wildshard memory` on the prepared product predicts at most 1,000 MB (loading renderer x2.0) and the epoch-2 worst loading is at most 1,000 MB. Record shard and engine SHAs. Then lower the CI ratchet (MG11) to the new peak + 10%. | open |
 
 The body bank shares exact parts. The Kurgan interior stays indexed,
 which cuts 13.29 MB from the scene geometry measured in the loading heap.
