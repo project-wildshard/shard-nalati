@@ -39,12 +39,12 @@
     "check:candidate": "node --test test/select-candidate.test.mjs"
   },
   "dependencies": {
-    "@wildshard/build": "0.9.12",
-    "@wildshard/cli": "0.9.12",
-    "@wildshard/dev": "0.9.12",
+    "@wildshard/build": "0.9.13",
+    "@wildshard/cli": "0.9.13",
+    "@wildshard/dev": "0.9.13",
     "@wildshard/format": "npm:@wildshard/shard-format@0.82.12",
-    "@wildshard/kit": "0.9.12",
-    "@wildshard/sdk": "0.9.12",
+    "@wildshard/kit": "0.9.13",
+    "@wildshard/sdk": "0.9.13",
     "playwright": "1.65.0",
     "three": "0.186.0",
     "valibot": "1.5.0"
@@ -151,13 +151,13 @@
       "@wildshard/dev>@wildshard/format": "npm:@wildshard/shard-format@0.82.12",
       "@wildshard/upload>@wildshard/format": "npm:@wildshard/shard-format@0.82.12",
       "@wildshard/kit>@wildshard/shard-format": "0.82.12",
-      "@wildshard/build": "0.9.12",
-      "@wildshard/upload": "0.9.12",
-      "@wildshard/sdk": "0.9.12",
-      "@wildshard/kit": "0.9.12",
-      "@wildshard/dev": "0.9.12",
+      "@wildshard/build": "0.9.13",
+      "@wildshard/upload": "0.9.13",
+      "@wildshard/sdk": "0.9.13",
+      "@wildshard/kit": "0.9.13",
+      "@wildshard/dev": "0.9.13",
       "@wildshard/format": "npm:@wildshard/shard-format@0.82.12",
-      "@wildshard/cli": "0.9.12",
+      "@wildshard/cli": "0.9.13",
       "@wildshard/engine": "0.1.117"
     }
   },
@@ -168,7 +168,7 @@
   },
   "binDependenciesInstaller": "pnpm",
   "wildshard": {
-    "migrated": "0.9.12"
+    "migrated": "0.9.13"
   },
   "binDependenciesProjectSettings": false
 }
