@@ -88,7 +88,7 @@ export const TITAN_SUPPORT_SITES: { x: number; z: number; theta: number; }[] = [
   z: TITAN_ARENA.center.z - TITAN_PLACE.arenaRadius + 10, theta: i * 2.09 }));
 
 /** Attack and tell clocks are retained by the shared encounter host. */
-export const TITAN_SCHEDULES: { spear: { signal: string; initial: { mode: number; t: number; cd: number; x: number; z: number; }; parameters: { radius: number; aim: number; lock: number; stuck: number; }; retain: { mode: string; t: string; cd: string; x: string; z: string; }; }; contact: { signal: string; initial: { cd: number; }; parameters: { amount: number; }; retain: { cd: string; }; }; chain: { signal: string; initial: { cd: number; chain: number; t: number; }; parameters: NonNullable<unknown>; retain: { cd: string; left: string; t: string; }; }; } = {
+export const TITAN_SCHEDULES: { spear: { signal: string; initial: { mode: number; t: number; cd: number; x: number; z: number; }; parameters: { radius: number; aim: number; lock: number; stuck: number; }; retain: { mode: string; t: string; cd: string; x: string; z: string; }; }; contact: { signal: string; initial: { cd: number; }; parameters: { amount: number; }; retain: { cd: string; }; }; chain: { signal: string; initial: { cd: number; chain: number; t: number; }; parameters: Record<string, never>; retain: { cd: string; left: string; t: string; }; }; } = {
   spear: { signal: 'spearResolve', initial: { mode: 0, t: 0, cd: 2.5, x: 0, z: 0 },
     parameters: { radius: TITAN_TUNING.spearRadius, aim: TITAN_TUNING.spearAim, lock: TITAN_TUNING.spearLock, stuck: TITAN_TUNING.spearStuck },
     retain: { mode: 'mode', t: 't', cd: 'cd', x: 'x', z: 'z' } },

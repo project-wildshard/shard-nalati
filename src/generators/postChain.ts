@@ -1,5 +1,7 @@
 import type { AuthorGraph as GraphIr, AuthorPostGraphLook as PostGraphLookRow } from '@wildshard/sdk/bake/materialGraph';
 import * as THREE from 'three';
+import { dot, max, min, mix, saturate, screenUV, smoothstep, vec3 } from 'three/tsl';
+import { graph, param, sample } from '@wildshard/sdk/materials';
 import { PANO_FOG_SRGB } from './panoramaData';
 
 const LUM = [0.2126, 0.7152, 0.0722] as const;
@@ -9,27 +11,26 @@ const LUM = [0.2126, 0.7152, 0.0722] as const;
  * saturation, the cool-shadow / golden-light split, a mild S-curve and the look's saturation, over the scene colour.
  */
 function gradeGraph(shadow: readonly number[], light: readonly number[], uniforms: { readonly uV2Exposure: number; readonly uV2Sat: number; readonly uV2LookSat: number }, bloom: number): GraphIr {
-  const third = (id: string): readonly [string, string, string] => [id, id, id];
-  return { version: 1, kind: 'post', params: {
-    tSrc: { type: 'texture', role: 'lent', value: 'tSrc' }, tBloom: { type: 'texture', role: 'lent', value: 'tBloom' }, uBloomIntensity: { type: 'float', value: bloom }, uV2Exposure: { type: 'float', value: uniforms.uV2Exposure },
-    uV2Sat: { type: 'float', value: uniforms.uV2Sat }, uV2LookSat: { type: 'float', value: uniforms.uV2LookSat } },
-  nodes: {
-    uv: { op: 'screenUV' }, src: { op: 'texture', in: ['uv'], param: 'tSrc' }, scene: { op: 'swizzle', in: ['src'], mask: 'xyz' }, a: { op: 'swizzle', in: ['src'], mask: 'w' },
-    // the desktop bloom's light (black where it does not draw), screen-blended as the bloom effect blends: a + b − min(ab, 1)
-    glow: { op: 'texture', in: ['uv'], param: 'tBloom' }, glowRgb: { op: 'swizzle', in: ['glow'], mask: 'xyz' }, gain: { op: 'param', param: 'uBloomIntensity' },
-    b: { op: 'mul', in: ['glowRgb', 'gain'] }, ab: { op: 'mul', in: ['scene', 'b'] }, abMin: { op: 'min', in: ['ab', [1, 1, 1]] }, sum: { op: 'add', in: ['scene', 'b'] },
-    rgb: { op: 'sub', in: ['sum', 'abMin'] },
-    exposure: { op: 'param', param: 'uV2Exposure' }, sat: { op: 'param', param: 'uV2Sat' }, lookSat: { op: 'param', param: 'uV2LookSat' },
-    x0: { op: 'max', in: ['rgb', [0, 0, 0]] }, x1: { op: 'mul', in: ['x0', 1.12] }, x: { op: 'mul', in: ['x1', 'exposure'] },
-    x9: { op: 'div', in: ['x', 9] }, num: { op: 'mul', in: ['x', 'x9p'] }, x9p: { op: 'add', in: ['x9', [1, 1, 1]] }, den: { op: 'add', in: ['x', [1, 1, 1]] },
-    c0: { op: 'div', in: ['num', 'den'] }, l0: { op: 'dot', in: ['c0', [...LUM]] }, l0v: { op: 'combine', in: [...third('l0')] },
-    c1: { op: 'mix', in: ['l0v', 'c0', 'sat'] }, split: { op: 'smoothstep', in: [0.05, 0.6, 'l0'] }, tone: { op: 'mix', in: [[...shadow], [...light], 'split'] },
-    c2: { op: 'mul', in: ['c1', 'tone'] }, c3: { op: 'clamp', in: ['c2', 0, 1] },
-    sq: { op: 'mul', in: ['c3', 'c3'] }, c32: { op: 'mul', in: ['c3', 2] }, knee: { op: 'sub', in: [[3, 3, 3], 'c32'] },
-    s1: { op: 'mul', in: ['sq', 'knee'] }, s2: { op: 'mul', in: ['s1', 0.35] }, s3: { op: 'mul', in: ['c3', 0.65] }, c4: { op: 'add', in: ['s2', 's3'] },
-    l1: { op: 'dot', in: ['c4', [...LUM]] }, l1v: { op: 'combine', in: [...third('l1')] }, out: { op: 'mix', in: ['l1v', 'c4', 'lookSat'] },
-  },
-  stages: { post: { colour: 'out', alpha: 'a' } } };
+  const v3 = (c: readonly number[]) => vec3(c[0] ?? 0, c[1] ?? 0, c[2] ?? 0);
+  const ONE = vec3(1, 1, 1), lum = v3(LUM);
+  const src = sample(param('tSrc', { type: 'texture', role: 'lent', value: 'tSrc' }), screenUV), scene = src.xyz;
+  // the desktop bloom's light (black where it does not draw), screen-blended as the bloom effect blends: a + b − min(ab, 1)
+  const glow = sample(param('tBloom', { type: 'texture', role: 'lent', value: 'tBloom' }), screenUV);
+  const b = glow.xyz.mul(param('uBloomIntensity', { type: 'float', value: bloom }));
+  const rgb = scene.add(b).sub(min(scene.mul(b), ONE));
+  const exposure = param('uV2Exposure', { type: 'float', value: uniforms.uV2Exposure }), sat = param('uV2Sat', { type: 'float', value: uniforms.uV2Sat });
+  const lookSat = param('uV2LookSat', { type: 'float', value: uniforms.uV2LookSat });
+  // the filmic shoulder x(1 + x/9)/(1 + x) on 1.12 × exposure
+  const x = max(rgb, vec3(0, 0, 0)).mul(1.12).mul(exposure);
+  const c0 = x.mul(x.div(9).add(ONE)).div(x.add(ONE));
+  const l0 = dot(c0, lum);
+  // the saturation, then the cool-shadow / golden-light split
+  const c1 = mix(vec3(l0, l0, l0), c0, sat), tone = mix(v3(shadow), v3(light), smoothstep(0.05, 0.6, l0));
+  const c3 = saturate(c1.mul(tone));
+  // the mild S-curve: c²(3 − 2c) × 0.35 + c × 0.65
+  const c4 = c3.mul(c3).mul(vec3(3, 3, 3).sub(c3.mul(2))).mul(0.35).add(c3.mul(0.65));
+  const l1 = dot(c4, lum);
+  return graph({ post: { colour: mix(vec3(l1, l1, l1), c4, lookSat), alpha: src.w } });
 }
 
 /** Author the painted grade as a post-graph look (G600 L1, game/looks/postGraphLook): the scene pass, the desktop bloom blur
@@ -60,8 +61,8 @@ export function postChainRows(): { readonly postGraph: PostGraphLookRow; readonl
  */
 function ungradedFog(shadow: readonly number[], light: readonly number[], lum: readonly number[], e: number, s: number): number[] {
   const luma = (c: readonly number[]): number => (c[0] ?? 0) * (lum[0] ?? 0) + (c[1] ?? 0) * (lum[1] ?? 0) + (c[2] ?? 0) * (lum[2] ?? 0);
-  const smoothstep = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const split = (l: number, k: number): number => (shadow[k] ?? 1) + ((light[k] ?? 1) - (shadow[k] ?? 1)) * smoothstep(0.05, 0.6, l);
+  const smooth = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const split = (l: number, k: number): number => (shadow[k] ?? 1) + ((light[k] ?? 1) - (shadow[k] ?? 1)) * smooth(0.05, 0.6, l);
   const colour = new THREE.Color(), out: number[] = [];
   for (let i = 0; i < PANO_FOG_SRGB.length; i += 3) {
     colour.setRGB(PANO_FOG_SRGB[i] ?? 0, PANO_FOG_SRGB[i + 1] ?? 0, PANO_FOG_SRGB[i + 2] ?? 0, THREE.SRGBColorSpace);
