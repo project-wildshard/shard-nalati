@@ -6,7 +6,7 @@ import '@wildshard/sdk/headless/scripts/sim-node-loader.mjs';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {cpSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {tmpdir} from 'node:os';
 import {dirname,join,resolve} from 'node:path';
@@ -22,8 +22,9 @@ const { serverReadsFile } = await import('@wildshard/format/serverReads');
 const {loadRapier}=await import('@wildshard/sdk/headless/physics/rapier');
 const require=createRequire(import.meta.url);
 
-// J439: the images-only cook encodes every texture cold; CI 46050865905 measured 1845.83 s, so the limit is about 1.5x.
-test('the real cooked Nalati walks and resumes using only served server files',{timeout:2_700_000},async()=>{
+// J439: the images-only cook encodes every texture cold; CI 46050865905 measured 1845.83 s, so the limit is about 1.5x,
+// plus 5 min for prepare (its recorder's limit is 300 s; Linux WebKit enters in 210 to 260 s, publish.yml FR-A13).
+test('the real cooked Nalati walks and resumes using only served server files',{timeout:3_000_000},async()=>{
  const parent=process.env.WS_PROOF_SCRATCH??tmpdir();mkdirSync(parent,{recursive:true});
  const root=mkdtempSync(join(parent,'nalati-cook-')),worlds=[];
  const previous=process.env.WILDSHARD_SPAWN_PART_CACHE;
@@ -31,13 +32,22 @@ test('the real cooked Nalati walks and resumes using only served server files',{
  try{
   const {cookShard,servedAsIs}=await import('@wildshard/sdk/headless/game/shardCook');
   const bin=join(dirname(require.resolve('@wildshard/cli/package.json')),'bin/wildshard.mjs'),tar=join(root,'dunes.tar');
-  const done=spawnSync(process.execPath,[bin,'pack',resolve('out/nalati-grasslands'),'--out',tar],{encoding:'utf8',timeout:30_000});
+  // Cook what ships: upload prepares the build in phone WebKit (publish.yml, `wildshard prepare`) before the cook, and
+  // only the prepared product fits the 100 MB zone cap (J547: refuse, never warn). The unprepared phone whole set
+  // measured 104,926,571 B (CI 47075972711). Prepare a copy, so the other Ring 2 steps keep reading out/ as built.
+  const shipped=join(root,'nalati-grasslands');cpSync(resolve('out/nalati-grasslands'),shipped,{recursive:true});
+  const prepared=spawnSync(process.execPath,[bin,'prepare',shipped],{encoding:'utf8',timeout:480_000});
+  assert.ifError(prepared.error);assert.equal(prepared.status,0,`wildshard prepare: ${prepared.stderr}`);
+  const done=spawnSync(process.execPath,[bin,'pack',shipped,'--out',tar],{encoding:'utf8',timeout:30_000});
   assert.ifError(done.error);assert.equal(done.status,0,done.stderr);
   const cooked=join(root,'cooked'),unpacked=join(root,'server-files');
   // Loose HTTP encoding is an explicit host policy, not a fake part encoder.
   const report=await cookShard(readFileSync(tar),cooked,{now:()=>performance.now(),wireBytes:(url,bytes)=>servedAsIs(url,bytes)?bytes.length:
    brotliCompressSync(bytes,{params:{[constants.BROTLI_PARAM_QUALITY]:4}}).length});
   assert.equal(report.slug,'nalati-grasslands');assert.ok(report.parts.count>0);
+  // The guard: the sets this cook measured against the cap are the prepared product's, never an unprepared build's.
+  assert.equal(report.preparation,'current','Ring 2 must cook the product as upload prepares it, never an unprepared build');
+  const phone=report.manifests.filter(row=>row.tier==='phone').map(row=>`${row.set} ${row.wireBytes.toLocaleString('en')} B`).join(', ');
   const raw=JSON.parse(readFileSync(join(cooked,report.server.index),'utf8'));
   const pack=readServerPackBook({book:'server',build:'nalati-proof',shards:{[report.slug]:raw}}).shards[report.slug];
   for(const part of [pack,...pack.more??[]]){
@@ -64,7 +74,7 @@ test('the real cooked Nalati walks and resumes using only served server files',{
    const commands=[{kind:'player',moveX:0,moveZ:-1,yaw:0}];world.step(commands);resumed.step(commands);
    assert.deepEqual(resumed.commit(),world.commit(),'The cooked world must continue identically');
   }
-  console.log(`real Nalati cook: ${report.seconds.toFixed(2)} s, ${report.server.files} server files, ${report.parts.count} client parts; live herd moved, five restored ticks`);
+  console.log(`real Nalati cook: ${report.seconds.toFixed(2)} s, ${report.server.files} server files, ${report.parts.count} client parts, prepared phone sets ${phone}; live herd moved, five restored ticks`);
  }finally{
   for(const world of worlds)await world.dispose();
   if(previous===undefined)delete process.env.WILDSHARD_SPAWN_PART_CACHE;else process.env.WILDSHARD_SPAWN_PART_CACHE=previous;

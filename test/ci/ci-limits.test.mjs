@@ -42,3 +42,21 @@ test('the jobs and the wait step cover the cook-play test limit', () => {
     'ci21-source measured about 47 min (run 46050865905)',
   )
 })
+
+// CI 47075972711: Ring 2 cooked the unprepared build, whose phone whole set is
+// over the 100 MB zone cap (J547). cook-play prepares in phone WebKit first,
+// as upload does, so every workflow that runs it installs WebKit.
+test('every workflow that runs cook-play installs phone WebKit', () => {
+  for (const name of ['ci.yml', 'ring-2-content.yml']) {
+    const text = readFileSync(`.github/workflows/${name}`, 'utf8')
+    const install = text.indexOf('playwright install --with-deps chromium webkit')
+    assert.ok(install >= 0, `${name} installs no phone WebKit for prepare`)
+    assert.ok(
+      install < text.indexOf('test/ci/cook-play.test.mjs'),
+      `${name} must install WebKit before cook-play runs`,
+    )
+  }
+  const play = readFileSync('test/ci/cook-play.test.mjs', 'utf8')
+  assert.match(play, /\[bin,'prepare',shipped\]/u)
+  assert.match(play, /report\.preparation,'current'/u)
+})

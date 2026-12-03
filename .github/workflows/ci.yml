@@ -323,9 +323,10 @@ jobs:
           fi
           echo "play=$play" >> "$GITHUB_OUTPUT"
           echo "Ring 2 play on this push: $play"
-      - name: Install the headless authoring browser
+      # cook-play prepares the product in phone WebKit before its cook, as upload does.
+      - name: Install the headless authoring browser and phone WebKit
         if: steps.ring2.outputs.play == 'true'
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium webkit
       - name: Run the three Nalati author commands
         if: steps.ring2.outputs.play == 'true'
         run: node --test test/ci/nalati-author-tools.test.mjs
@@ -392,8 +393,8 @@ jobs:
         run: node --test test/ci/nalati-walk.test.mjs
       - name: Cook and play only served live-herd files
         if: steps.ring2.outputs.play == 'true'
-        # SF24: the images-only cook encodes every texture cold; it measured 1845.83 s (run 46050865905) under a 45 min limit.
-        timeout-minutes: 47
+        # SF24: the images-only cook encodes every texture cold; it measured 1845.83 s (run 46050865905) under a 45 min limit, plus 5 min for prepare.
+        timeout-minutes: 52
         run: |
           until [ -f "$RUNNER_TEMP/cook.exit" ]; do sleep 2; done
           cat "$RUNNER_TEMP/cook.log"

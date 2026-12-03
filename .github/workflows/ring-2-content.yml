@@ -86,8 +86,9 @@ jobs:
           fi
       - name: Prove the installed global store
         run: node src/scripts/.kit/assert-store-layout.mjs
-      - name: Install the headless authoring browser
-        run: pnpm exec playwright install --with-deps chromium
+      # cook-play prepares the product in phone WebKit before its cook, as upload does.
+      - name: Install the headless authoring browser and phone WebKit
+        run: pnpm exec playwright install --with-deps chromium webkit
       - name: Run the three Nalati author commands
         run: node --test test/ci/nalati-author-tools.test.mjs
       - run: pnpm build:shards
