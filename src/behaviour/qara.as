@@ -1,34 +1,26 @@
-// Qara Batyr's night charge, on the SDK elite-script ABI-v0 used by Pine's fights.
+// Qara Batyr's night charge, on ABI v2 (the numeric frame; WASM-HOST H13 port of the ABI-v0 elite script).
 // Native authority keeps the real crew and the 3D charge endpoints. Four slots keep
 // the original clock, cooldown, phase-two pair and struck flag; no private Wasm state.
 // Inputs 19/20 are the native along-lane fraction / height above ground.
 // Parameters follow data/qaraBrain.ts in named groups below.
-export function abi_version(): i32 { return 0; }
-export function init(lo: i32, hi: i32): void {}
-export function in_ptr(): i32 { return 16384; }
-export function in_cap(): i32 { return 4096; }
-export function out_ptr(): i32 { return 24576; }
-export function out_cap(): i32 { return 64; }
-let count: i32 = 0;
-export function out_count(): i32 { return count; }
-@external("env", "query") declare function query(kind: i32, request: i32, response: i32): i32;
-@inline function input(i: i32): f64 { return load<f64>(16384 + i * 8); }
-@inline function parameter(i: i32): f64 { return load<f64>(8192 + i * 8); }
+// A query the frame has not answered yet reads zeros; the host answers it and runs the tick again, so only a
+// fully answered run counts. A refused query traps, as under ABI v0.
+import * as n from './sdk/as/wsNumeric';
+@inline function input(i: i32): f64 { return n.input(i); }
+const PARAMETERS: i32 = 31;
+// The declared parameters, read where they are used: each read finds the one answer the host gave this run (no Wasm
+// allocation holds a copy), or zero while it is still unanswered.
+function parameter(i: i32): f64 { return n.query(410) === 0 ? 0 : n.reply(i); }
 
 // Exact page Math, through the admitted host query (never AssemblyScript libm).
 function math(op: f64, x: f64, y: f64): f64 {
   const kx = Math.trunc(x / 8192), ky = Math.trunc(y / 8192);
-  store<f64>(4096, op); store<f64>(4104, kx); store<f64>(4112, x - kx * 8192);
-  store<f64>(4120, ky); store<f64>(4128, y - ky * 8192);
-  store<f64>(4136, 0); store<f64>(4144, 0); store<f64>(4152, 0);
-  if (query(1, 4096, 12288) !== 1) unreachable();
-  return load<f64>(12288);
+  const count = n.query(1, op, kx, x - kx * 8192, ky, y - ky * 8192);
+  if (count === 0) return 0;
+  if (count !== 1) unreachable();
+  return n.reply(0);
 }
-function emit(op: f64, a: f64, b: f64, c: f64): void {
-  const at = 24576 + count * 40;
-  store<f64>(at, op); store<f64>(at + 8, a); store<f64>(at + 16, b);
-  store<f64>(at + 24, c); store<f64>(at + 32, 0); count++;
-}
+function emit(op: f64, a: f64, b: f64, c: f64): void { n.effect(op, a, b, c, 0); }
 function field(id: f64, value: f64): void { emit(1, id, value, 0); }
 function verb(id: f64, value: f64): void { emit(3, id, input(3), value); }
 function args(x: f64, z: f64): void { field(41, x); field(42, z); }
@@ -42,10 +34,9 @@ function nextCharge(p2: bool): void {
   if (p2 && pairs === 0) { pairs = 1; verb(1, WHEEL); clock = 0; return; }
   pairs = 0; verb(1, CIRCLE); cooldown = p2 ? parameter(27) : parameter(26);
 }
-export function on_tick(): void {
-  count = 0;
-  for (let i: i32 = 0; i < 8; i++) store<f64>(4096 + i * 8, 0);
-  if (query(410, 4096, 8192) !== 31) unreachable();
+export function onTick(): void {
+  const answered = n.query(410);
+  if (answered !== 0 && answered !== PARAMETERS) unreachable();
   clock = input(21) + input(1); cooldown = input(22); pairs = input(23); struck = input(24);
   const mode = input(4), p2 = input(6) !== 0, px = input(9), pz = input(10), x = input(11), z = input(12);
   switch (mode) {
