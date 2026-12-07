@@ -35,3 +35,11 @@
   program set to the build's own Kokpar program, refusing unless there is
   exactly one. Guard: test/ci/taming-journey.test.mjs (every program row
   names a shipped module); the owned, stealth and aqbars journeys pass too.
+
+## sdk 0.9.20
+
+- Upgraded to sdk 0.9.20 for the cutover upload: its same-bytes pass
+  now resizes rows naming a blob by its plain name, so prepare no longer
+  refuses models/painted/horse-wild.far.glb's byte count. Typecheck,
+  build, wildshard check and the taming journey pass on it; the hero
+  re-stamps (content moved, art unchanged).
