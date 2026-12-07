@@ -49,7 +49,7 @@ export async function nalatiSimReads(ctx: Pick<ProjectGenerationContext, 'cached
   for (const read of NALATI_SIM_READS) {
     if (!sorted(read.fields) || !sorted(read.channels)) throw new Error(`Nalati sim read ${read.id} lists its names unsorted`);
     const layout = returnProjectionV2Layout(read.fields.length, 1, read.channels.length);
-    const files = await ctx.cached({ id: `sim-read-${read.id}`, inputs: [read.source] }, async inputs => {
+    const files = await ctx.cached({ id: `sim-read-${read.id.replaceAll('.', '-')}`, inputs: [read.source] }, async inputs => {
       const source = inputs.get(read.source);
       if (source === undefined) throw new Error(`Missing Nalati sim read source ${read.source}`);
       const text = new TextDecoder('utf-8', { fatal: true }).decode(source);

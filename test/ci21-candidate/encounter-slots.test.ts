@@ -1,9 +1,9 @@
 import { expect,test } from 'vitest';
 import { ProjectedState,ReturnProgram } from '@wildshard/sdk/internal/engine/game/population/returnProgram';
 import { NALATI_NIGHT as nightInput } from '../fixtures/nalati-night';
-import {withWeatherWitness} from '../fixtures/weatherInlineWitness';
+import {withWeatherModule} from '../fixtures/weatherInlineModule';
 
-const night=withWeatherWitness(nightInput);
+const night=withWeatherModule(nightInput);
 
 test('authored slot cycles wake once, rotate nights and release corpses during daylight',()=>{
   const program=ReturnProgram.page(night.program),cycle=new ProjectedState({...night.slots.cycle,signals:{step:night.slots.cycle.signal}},program);

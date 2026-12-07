@@ -12,10 +12,9 @@ const held = v.parse(v.object({ program: v.strictObject({ ...ReturnProgramSchema
 const script = parseDecisionScripts([held.script])[0];
 if (script === undefined) throw new Error('Missing actual held script');
 const artifact = held.v2.artifact;
-const modules = new Map([
-  [script.module.slice('blobs/wasm/'.length, -'.wasm'.length), originalSpeciesFile('held-witness.bin')],
-  [artifact.hash, originalSpeciesFile('held-weapons.wasm')],
-]);
+// H13: the script names the v2 module itself; no ABI-1 witness ships
+if (script.module !== `blobs/wasm/${artifact.hash}.wasm`) throw new Error('The held script names another module than its v2 one');
+const modules = new Map([[artifact.hash, originalSpeciesFile('held-weapons.wasm')]]);
 const rows = v.parse(ReturnModulesSchema, [{ id: 'nalati.held-weapons.projection', module: `blobs/wasm/${artifact.hash}.wasm`,
   side: 'sim', abi: 2, lane: 'project', pages: artifact.pages, ioBytes: artifact.ioBytes,
   compilerRevision: artifact.compilerRevision, admissionRevision: artifact.admissionRevision }]);

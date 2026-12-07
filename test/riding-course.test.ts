@@ -2,12 +2,14 @@ import { expect, test } from 'vitest';
 // oxlint-disable-next-line import/no-nodejs-modules -- Compile the same committed behaviour inputs as the author program.
 import { readFileSync, readdirSync } from 'node:fs';
 import courseSource from '@wildshard/sdk/commons/scripts/course.as?raw';
-import { compileDecisionScripts } from '@wildshard/sdk/buildDecisionScripts';
+import { compileReturnProjectionV2 } from '@wildshard/sdk/returnProjectionV2';
+import { courseProgramInputs, courseProjectionOptions } from '@wildshard/sdk/commons/courseProgram';
 import { nalatiKokparRows } from '../src/generators/kokparRows';
 const root = 'src/behaviour';
 const authored = new Map(readdirSync(root).filter(name => name.endsWith('.as')).map(name => [`behaviour/${name}`, readFileSync(`${root}/${name}`, 'utf8')]));
-const built = await nalatiKokparRows(compileDecisionScripts, authored, courseSource);
-const course = { ...built.rows.course, bytes: Buffer.from(built.courseWasm).toString('base64') };
+const built = await nalatiKokparRows(compileReturnProjectionV2, authored, courseSource);
+// WASM-HOST H13: the course runs its own v2 module (inline here); its params are compiled into that module
+const course = { ...built.rows.course, v2: { ...built.rows.course.v2, bytes: Buffer.from(built.courseWasm).toString('base64') } };
 import { ProjectedState, ReturnProgram } from '@wildshard/sdk/internal/engine/game/population/returnProgram';
 import { parseRidingPractice } from '@wildshard/format/practiceCourseRows';
 import { horseCourseRows } from '../src/generators/courseScene';
@@ -16,14 +18,16 @@ import { parseDecisionScripts } from '@wildshard/format/decisionScripts';
 const original = horseCourseRows(course);
 const originalScript = parseDecisionScripts([original.program.script])[0];
 if(originalScript===undefined)throw new Error('Missing mounted course guest');
-// An unrelated orchard shard declares its own room, mount and guest parameters.
+// An unrelated orchard shard declares its own room, mount and guest parameters, so it compiles its own course module.
+const orchardLaw = courseProgramInputs('oval', { ...originalScript.params, courseRadius: 9, courseWidth: 4, courseLine: 2 });
+const orchardBuild = await compileReturnProjectionV2(orchardLaw.row, orchardLaw.registries, new Map([[orchardLaw.source, courseSource]]), courseProjectionOptions(orchardLaw));
 const orchard = parseRidingPractice({ ...original,
   title:'Orchard circuit',chip:'Harvest run',piece:{id:'orchard-course',name:'Orchard circuit',file:'orchard.json'},
   actor:{kind:'horse',variant:'orchard-cart',name:'Orchard mare'},
   fieldAt:{x:-30,z:90},horseStart:{x:-5,z:9,yaw:Math.PI/2},riderStart:{x:-6,z:7},
   oval:{halfLen:12,radius:9,width:4},lineX:2,road:[[2,9],[12,9],[12,-9],[-12,-9],[-12,9],[2,9]],
   presentation:{parts:[],colliders:[],map:{bounds:{x0:-18,x1:18,z0:-16,z1:16},shapes:[]}},
-  program:{...original.program,script:{...originalScript,id:'orchard.course',params:{...originalScript.params,courseRadius:9,courseWidth:4,courseLine:2}}},
+  program:{...orchardBuild.program,script:{...orchardBuild.program.script,id:'orchard.course'},v2:{...orchardBuild.program.v2,bytes:Buffer.from(orchardBuild.binary).toString('base64')}},
 });
 
 for(const rows of [original,orchard])test(`${rows.title}: mounted laps require the back straight and preserve the record`,()=>{

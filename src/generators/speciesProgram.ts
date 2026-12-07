@@ -45,7 +45,7 @@ const authored = [
   'behaviour/titanWind.as',
   'behaviour/weather.as',
 ];
-const names = ['species.json', 'boot.json', 'bodies.bin', 'held-weapons.wasm', 'held-witness.bin'];
+const names = ['species.json', 'boot.json', 'bodies.bin', 'held-weapons.wasm'];
 type GuestAdmission = Parameters<typeof prepareNalatiSpecies>[3];
 
 /** Construct and persist original species outputs through explicit build inputs, never a generated species fallback.
@@ -54,7 +54,7 @@ export async function nalatiSpeciesProgram(ctx: Pick<ProjectGenerationContext, '
   admitInput: (input: unknown) => NalatiSpeciesSourceInputs, admitGuest: GuestAdmission,
   bodyFile: (hash: string) => string, shareParts = false): Promise<ReadonlyMap<string, Uint8Array>> {
   const admission = (await nalatiAdmissionProgram(ctx)).program;
-  const files = await ctx.cached({ id: shareParts ? 'species-shared-parts' : 'species', native: true, inputs: [body, ...metadata, ...authored] }, async inputs => {
+  const files = await ctx.cached({ id: shareParts ? 'species-shared-parts-v2-only' : 'species-v2-only', native: true, inputs: [body, ...metadata, ...authored] }, async inputs => {
     const required = (name: string): Uint8Array => {
       const bytes = inputs.get(name);
       if (bytes === undefined || bytes.length === 0) throw new Error(`Missing original species input: ${name}`);
@@ -76,7 +76,7 @@ export async function nalatiSpeciesProgram(ctx: Pick<ProjectGenerationContext, '
     const made = await construct(raw, sources, input, admitGuest, bodyFile, compile, shareParts);
     const encode = (value: unknown): Uint8Array => new TextEncoder().encode(`${JSON.stringify(value, null, 2)}\n`);
     return new Map([['species.json', encode(made.data)], ['boot.json', encode(made.boot)],
-      ['bodies.bin', made.body.bytes], ['held-weapons.wasm', made.selected], ['held-witness.bin', made.witness]]);
+      ['bodies.bin', made.body.bytes], ['held-weapons.wasm', made.selected]]);
   });
   if (files.size !== names.length || [...files.keys()].some(name => !names.includes(name)) || names.some(name => (files.get(name)?.length ?? 0) === 0)) {
     throw new Error('Owned species inventory differs');

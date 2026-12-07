@@ -2,7 +2,7 @@ import type { ProjectGenerationContext } from '@wildshard/sdk/projectGeneration'
 import { readNativeTerrain } from '@wildshard/sdk/bake/terrain';
 import type { DecisionScriptRow } from '@wildshard/sdk/decisionScripts';
 import { parseClientChannels } from '@wildshard/sdk/rows';
-import { weatherDecision, STORM } from './weatherDecisionSource';
+import { weatherDecision, STORM, type NalatiWeatherDecision } from './weatherDecisionSource';
 import { weatherPresentation } from './weatherPresentation';
 import { skyRows, skyChannels } from './skyPresentation';
 import { weatherFxChannels } from './weatherFxChannels';
@@ -59,6 +59,6 @@ export interface NalatiWeather {
     weather: { presentation: object; sky: object; clientChannels: ReturnType<typeof parseClientChannels> };
     herd: { presentation: object; sky: object; clientChannels: ReturnType<typeof parseClientChannels> };
   };
-  readonly rows: { script: DecisionScriptRow; bytes: string; compiled: { source: string; bytes: number } };
+  readonly rows: { script: DecisionScriptRow; bytes: string; v2: NalatiWeatherDecision['v2']; compiled: { source: string; bytes: number } };
   readonly binary: Uint8Array;
 }

@@ -7,7 +7,7 @@ import type forager from '../data/marmotForager.json';
 type Dual = Awaited<ReturnType<typeof compileReturnProjectionV2>>;
 type Rules = typeof rules;
 /** The mounts / taming / riding program: the ABI-1 row and its ABI-2 projection, both with empty inline bytes. */
-export interface NalatiRidingProgram { script: Dual['legacy']['script']; bytes: string; v2: Dual['candidate'] & { bytes: string } }
+export interface NalatiRidingProgram { script: Dual['program']['script']; bytes: string; v2: Dual['candidate'] & { bytes: string } }
 /** Population rows the native groups and the elite assembly read (the authored rows plus variants, flocks, forager). */
 export type NalatiRidingPopulation = Rules['population'] & {
   variants: { kind: string; rows: { id: string; scale: unknown }[] }[];
@@ -18,7 +18,7 @@ export type NalatiRidingPopulation = Rules['population'] & {
 export interface NalatiRidingPrograms {
   client: Rules['client']; reins: typeof reins; population: NalatiRidingPopulation; initial: Rules['initial'];
   approach: NalatiRidingProgram; breaking: NalatiRidingProgram; riding: NalatiRidingProgram;
-  compiled: { witnessBytes: number; source: string; bytes: number; hash: string };
+  compiled: { source: string; bytes: number; hash: string };
 }
 /** The ecology rows the population reads. */
 export interface NalatiRidingEcology {
@@ -29,4 +29,4 @@ export interface NalatiRidingEcology {
 export const NALATI_RIDING_SOURCES: readonly string[];
 export function nalatiRidingPopulation(ecology: NalatiRidingEcology): NalatiRidingPopulation;
 export function nalatiRidingRows(compile: typeof compileReturnProjectionV2, read: (source: string) => string, ecology: NalatiRidingEcology):
-  Promise<{ programs: NalatiRidingPrograms; wasm: Uint8Array; witness: Uint8Array }>;
+  Promise<{ programs: NalatiRidingPrograms; wasm: Uint8Array }>;

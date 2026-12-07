@@ -5,9 +5,9 @@ import { expect, test } from 'vitest';
 import { ReturnProgram } from '@wildshard/sdk/internal/engine/game/population/returnProgram';
 import { Rng } from '@wildshard/format/seededRng';
 import { NALATI_NIGHT as nightInput } from '../fixtures/nalati-night';
-import {weatherWitness as weather,withWeatherWitness} from '../fixtures/weatherInlineWitness';
+import {weatherProgram as weather,withWeatherModule} from '../fixtures/weatherInlineModule';
 
-const night=withWeatherWitness(nightInput);
+const night=withWeatherModule(nightInput);
 
 // Cold native fixture preparation precedes the catalogue's timed assertions.
 const [{ originalNalatiScriptSections }, { originalHeldMetadata }, { NALATI_KOKPAR }, { NALATI_RIDING_PROGRAMS }, { NALATI_TITAN_PROGRAMS },
@@ -76,7 +76,7 @@ test('firing policy rejects quiet and distant riders and admits a finite ballist
 });
 
 test('weather policy holds the titan storm and restores calm after its wind ends', () => {
-  const script = ReturnProgram.page({ script: weather.script, bytes: weather.bytes }), fields = { titanHeld: 1, storm: 1, gust: 0, building: 0, after: 0,
+  const script = ReturnProgram.page(weather), fields = { titanHeld: 1, storm: 1, gust: 0, building: 0, after: 0,
     phaseT: 90, phaseLen: 100, asked: 18, calmSpeed: 4, calmDir: 2, calmGust: .3, windSpeed: 18, windGustiness: .8 };
   expect(script.project('wind', fields)).toEqual({ phaseT: 70, asked: 18, speed: 18, dir: Math.PI / 4, gustiness: .8, seconds: 10 });
   expect(script.project('wind', { ...fields, titanHeld: 0, windSpeed: -1 })).toEqual({ phaseT: 90, asked: -1, speed: 4, dir: 2, gustiness: .3, seconds: 30 });
@@ -91,6 +91,6 @@ test('the actual return-script catalogue admits the shared weather/night module 
   const rows = v.parse(ReturnModulesSchema, JSON.parse(encodeCanonicalJson(sections.get('actors/return-scripts'))));
   expect(night.program.script.module).toBe(weather.script.module);
   expect(rows.filter(row => row.module === weather.script.module)).toHaveLength(1);
-  expect(rows.find(row => row.module === weather.script.module)?.abi).toBe('1.0');
+  expect(rows.find(row => row.module === weather.script.module)?.abi).toBe(2); // H13: the weather module ships as its v2 module, no ABI-1 witness
   expect(new Set(rows.map(row => row.module)).size).toBeLessThanOrEqual(8);
 });

@@ -10,7 +10,7 @@ import { hashImmutableBytes } from '@wildshard/format/immutable';
 import { nalatiSpeciesProgram } from '../../src/generators/speciesProgram';
 import pins from './nalati-species-files.json' with { type: 'json' };
 
-const names = ['species.json', 'bodies.bin', 'boot.json', 'held-weapons.wasm', 'held-witness.bin'];
+const names = ['species.json', 'bodies.bin', 'boot.json', 'held-weapons.wasm'];
 const directory = process.argv[2];
 if (directory === undefined) throw new Error('Missing original species test cache');
 const root = resolve(directory);

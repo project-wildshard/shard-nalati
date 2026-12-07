@@ -7,7 +7,6 @@ const species = v.parse(v.object({
   program: v.object({ script: v.object({ module: v.string(), pages: v.number() }), bytes: v.string(),
     v2: v.object({ artifact: v.object({ pages: v.number() }) }) }),
   compiled: v.object({ bytes: v.number() }),
-  witnessBytes: v.number(),
 }), originalSpeciesJson('species.json'));
 const source: ReturnType<typeof nalatiShardfileRows> = nalatiShardfileRows(species, {
   program: species.program, stealthProgram: species.program,

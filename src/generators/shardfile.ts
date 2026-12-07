@@ -53,10 +53,9 @@ const base = emptyShardfile({ slug: 'nalati-grasslands', name: 'Nalati Grassland
 /** Explicit species costs supplied by an admitted source construction. */
 export interface NalatiSpeciesProgramCosts {
   readonly program: { readonly script: { readonly module: string; readonly pages: number }; readonly bytes: string };
-  readonly witnessBytes: number;
 }
 
-/** Explicit held executable and legacy witness charges from the same admitted source. */
+/** Explicit held executable charges from the same admitted source (no ABI-1 witness ships, WASM-HOST H13). */
 export interface NalatiHeldProgramCosts {
   readonly program: NalatiSpeciesProgramCosts['program'];
   readonly stealthProgram: NalatiSpeciesProgramCosts['program'];
@@ -85,13 +84,12 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
   const files = [...navigation.files, ...queryTerrain.files].sort((a, b) => a.hash.localeCompare(b.hash));
   const resident = files.reduce((sum, file) => sum + file.decoded, 0);
   const renderTiles = parseShardfile({ ...base, ...renderRows(render) });
-  if (!Number.isSafeInteger(species.witnessBytes) || species.witnessBytes < 0
-    || !Number.isSafeInteger(species.program.script.pages) || species.program.script.pages < 1) throw new Error('Invalid species program costs');
+  if (!Number.isSafeInteger(species.program.script.pages) || species.program.script.pages < 1) throw new Error('Invalid species program costs');
   if (!Number.isSafeInteger(held.compiledBytes) || held.compiledBytes < 0
     || [held.projectionPages, held.program.script.pages, held.stealthProgram.script.pages].some(pages => !Number.isSafeInteger(pages) || pages < 1)) throw new Error('Invalid held program costs');
   const programs = [held.program,held.stealthProgram,species.program,weatherDecision,kokpar.program,kokpar.course, admission, pasture, titanProgram.attack,titanProgram.fire,titanProgram.wind,titanProgram.rules, ridingPrograms.approach, ridingPrograms.breaking, ridingPrograms.riding, charge];
-  const programBytes = programs.filter((program,index,all)=>all.findIndex(entry=>entry.script.module===program.script.module)===index).reduce((sum, program) => { const bytes=programByteLength(program); if(!Number.isSafeInteger(bytes)||bytes<0)throw new Error('Invalid program byte cost'); return sum+bytes; }, weatherDecision.compiled.bytes+kokpar.compiled.bytes+(kokpar.compiled.courseBytes??0)+admission.compiled.witnessBytes+titanProgram.compiled.witnessBytes+species.witnessBytes+ridingPrograms.compiled.witnessBytes+charge.compiled.bytes);
-  // Retain the legacy witness allowance and account for the one selected v2
+  const programBytes = programs.filter((program,index,all)=>all.findIndex(entry=>entry.script.module===program.script.module)===index).reduce((sum, program) => { const bytes=programByteLength(program); if(!Number.isSafeInteger(bytes)||bytes<0)throw new Error('Invalid program byte cost'); return sum+bytes; }, weatherDecision.compiled.bytes+kokpar.compiled.bytes+(kokpar.compiled.courseBytes??0)+charge.compiled.bytes);
+  // No ABI-1 witness ships (WASM-HOST H13); account for the one selected v2
   // module, shared by attack/rules in the original construction scope.
   const projection = titanProgram.attack.v2;
   const ridingProjection=ridingPrograms.approach.v2;

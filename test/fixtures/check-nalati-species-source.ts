@@ -10,7 +10,7 @@ export function checkNalatiSpeciesSource(): void {
     import {hashImmutableBytes} from './src/sdk/immutable.ts';
     import {originalSpeciesOutput} from './test/fixtures/nalati-original-species.ts';
     const pins=JSON.parse(readFileSync('test/fixtures/nalati-species-files.json','utf8'));
-    const names=['species.json','bodies.bin','boot.json','held-weapons.wasm','held-witness.bin'];
+    const names=['species.json','bodies.bin','boot.json','held-weapons.wasm'];
     const requested=[];
     const {files}=await nalatiSpeciesSource(url=>{assert.equal(url.protocol,'file:');requested.push(url.href);return readFileSync(url);});
     assert.ok(requested.length>0,'real declared source-byte reads');

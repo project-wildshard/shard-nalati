@@ -9,14 +9,14 @@ const inputs = ['src', 'package.json', 'pnpm-lock.yaml',
   'test/fixtures/native-program.ts', 'test/fixtures/nalati-native-program.ts'];
 
 /** The defining source/tool/host specification, shared with the CI input publisher. */
-export function nalatiNativeProgramSpec(name: 'kokpar' | 'titan' | 'riding' | 'charge' | 'geography' | 'view'): NativeProgramSpec {
+export function nalatiNativeProgramSpec(name: 'kokpar' | 'titan' | 'riding' | 'charge' | 'geography' | 'view' | 'weather' | 'admission'): NativeProgramSpec {
   const cacheDir = process.env.WS_NALATI_NATIVE_CACHE;
   return { ...(cacheDir === undefined || cacheDir === '' ? {} : {cacheDir}), id: `nalati-${name}`, script: `test/fixtures/nalati-${name}-compile.mjs`, inputs,
     loader: name === 'titan' || name === 'riding' ? 'simulation' : 'bake' };
 }
 
 /** One source/host-keyed construction per helper, shared across isolated suites. */
-export function nalatiNativeProgram(name: 'kokpar' | 'titan' | 'riding' | 'charge' | 'geography' | 'view'): Promise<string> {
+export function nalatiNativeProgram(name: 'kokpar' | 'titan' | 'riding' | 'charge' | 'geography' | 'view' | 'weather' | 'admission'): Promise<string> {
   return runTextSnapshot(`nalati-native-${name}`, () =>
     nativeProgramFixture(nalatiNativeProgramSpec(name)));
 }

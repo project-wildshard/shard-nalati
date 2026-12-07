@@ -3,7 +3,7 @@ import * as v from 'valibot';
 import { nalatiKokparWire } from '../../src/generators/kokparProgram';
 import type { NalatiKokpar } from '../../src/generators/kokparRows';
 
-/** GR6: Nalati's kokpar round and course rows and round module bytes, as the shard build makes them (kokparRows.ts),
+/** GR6: Nalati's kokpar round and course rows and both v2 modules' bytes, as the shard build makes them (kokparRows.ts),
  *  compiled once in a plain Node child (`nalati-kokpar-compile.mjs`); the retired job's generated files no longer exist. */
 const compiled = v.parse(v.object({ rows: v.unknown(), wasm: v.string(), courseWasm: v.string() }), JSON.parse(await nalatiNativeProgram('kokpar')));
 export const NALATI_CURRENT_KOKPAR: NalatiKokpar = nalatiKokparWire(JSON.stringify(compiled.rows));
@@ -23,6 +23,6 @@ export function predecessorKokparScript(input: unknown, current: NalatiKokpar['p
 /** Independent predecessor envelope for every retained complete legacy byte/cost oracle. */
 export const NALATI_KOKPAR: NalatiKokpar = { ...NALATI_CURRENT_KOKPAR,
   program: { ...NALATI_CURRENT_KOKPAR.program, script: predecessorKokparScript(raw.program.script, NALATI_CURRENT_KOKPAR.program.script) },
-  compiled: originalCompiled, course: { script: predecessorKokparScript(raw.course.script, NALATI_CURRENT_KOKPAR.course.script), bytes: compiled.courseWasm } };
+  compiled: originalCompiled, course: { ...NALATI_CURRENT_KOKPAR.course, script: predecessorKokparScript(raw.course.script, NALATI_CURRENT_KOKPAR.course.script) } };
 export const NALATI_COURSE_WASM: Uint8Array = new Uint8Array(Buffer.from(compiled.courseWasm, 'base64'));
 export const NALATI_KOKPAR_WASM: Uint8Array = new Uint8Array(Buffer.from(compiled.wasm, 'base64'));

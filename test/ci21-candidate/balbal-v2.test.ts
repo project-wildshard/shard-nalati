@@ -1,8 +1,8 @@
 import { originalSpeciesJson } from '../fixtures/nalati-original-species';
 import { originalSpeciesBlob } from '../fixtures/nalati-original-species-blob';
-import { heldModuleBytes, heldWitnessBytes, lendNalatiHeld } from '../fixtures/nalati-return-modules';
+import { heldModuleBytes, lendNalatiHeld } from '../fixtures/nalati-return-modules';
 import { hashImmutableBytes } from '@wildshard/sdk/immutable';
-import { array, boolean, literal, number, object, parse, strictObject, string } from 'valibot';
+import { boolean, literal, number, object, parse, strictObject, string } from 'valibot';
 import { expect, test } from 'vitest';
 import { Vector3 } from 'three';
 import { Scope } from '@wildshard/sdk/headless/app/scope';
@@ -107,33 +107,31 @@ test('ABI2 retains same-call native Wedge contact, reach refusal and both ordere
   } finally { scope.dispose(); }
 });
 
-test('the selected creature artifact is admitted in the complete emitted inventory and leaves held ABI1 intact', async () => {
+test('the selected creature artifact is admitted in the complete emitted inventory as the held v2 module', async () => {
   const row = parse(ReturnProgramSchema,generated.presentation.guest.program), candidate = parseReturnProjectionV2(row.v2);
   expect(row.script).toEqual(generated.program.script); expect(row.bytes).toBe(generated.program.bytes);
   expect(held.program.bytes).toBe(generated.program.bytes); expect(held.program.script).toEqual(generated.program.script);
   const module = nameBlob('behaviour/nalati.held-weapons.wasm','wasm',heldModuleBytes,
-    { dependencies:[hashImmutableBytes(heldWitnessBytes)],critical: true, script: { abi: 2, lane: 'project', pages: candidate.artifact.pages, ioBytes: candidate.artifact.ioBytes,
+    { critical: true, script: { abi: 2, lane: 'project', pages: candidate.artifact.pages, ioBytes: candidate.artifact.ioBytes,
       compilerRevision: candidate.artifact.compilerRevision, admissionRevision: candidate.artifact.admissionRevision } });
   expect(candidate.bytes).toBe('');expect(row.bytes).toBe('');
   expect(held.compiled.source).toBe('behaviour/held-weapons.generated.wasm'); expect(held.compiled.bytes).toBe(heldModuleBytes.length);
   expect(hashImmutableBytes(heldModuleBytes)).toBe(held.compiled.hash);
   expect(held.program.v2).toEqual(row.v2); expect(stealth.program.v2).toEqual(row.v2);
   const rows = scriptAdmissionRows(NALATI_SCRIPT_SECTIONS);
-  expect(new Set(rows.filter(item => item.side === 'sim').map(item => item.module)).size).toBe(8);
+  expect(new Set(rows.filter(item => item.side === 'sim').map(item => item.module)).size).toBe(9); // H13: eight v2 projections (the course its own) plus the qara charge
   expect(rows.some(item => item.module === module.file.path && item.abi === 2)).toBe(true);
   expect(decisionModuleContracts(rows,rows.map(item => item.module === module.file.path ? module.file : { kind: 'wasm', path: item.module, hash: item.module.slice(11,-5) })).get(candidate.artifact.hash)).toMatchObject({ abi:2,lane:'project' });
   const { output }=await import('../fixtures/nalati-output-original');
-  const declaration=parse(object({name:string(),kind:literal('wasm'),source:string(),options:object({dependencies:array(string()),critical:boolean(),
+  const declaration=parse(object({name:string(),kind:literal('wasm'),source:string(),options:object({critical:boolean(),
     script:object({abi:literal(2),lane:literal('project'),pages:number(),ioBytes:number(),compilerRevision:literal(1),admissionRevision:literal(1)})})}),
     output.blobs.find(blob=>blob.name==='behaviour/nalati.held-weapons.wasm'));
   const actual=originalSpeciesBlob(declaration);
   if(actual===undefined)throw new Error('Missing original held executable source pin');
   expect(actual.bytes).toEqual(heldModuleBytes);expect(actual.file).toEqual(module.file);
   expect(actual.script).toEqual(module.script);
-  const witness=parse(object({name:string(),kind:literal('bin'),source:string()}),output.blobs.find(blob=>blob.name==='behaviour/held-witness.bin'));
-  const raw=originalSpeciesBlob(witness);
-  if(raw===undefined)throw new Error('Missing original held witness source pin');
-  expect(raw.bytes).toEqual(heldWitnessBytes);expect(actual.file.dependencies).toEqual([raw.file.hash]);
+  // WASM-HOST H13: the held module depends on nothing and no ABI-1 witness ships
+  expect(output.blobs.some(blob=>blob.name==='behaviour/held-witness.bin')).toBe(false);expect(actual.file.dependencies ?? []).toEqual([]);
 });
 
 test('selected Balbal capture refuses missing fields and retired owners without native memory or effects', () => {
@@ -147,23 +145,6 @@ test('selected Balbal capture refuses missing fields and retired owners without 
     for (const step of retire) void step;
   } finally { scope.dispose(); }
 });
-
-test('every shared held, power, stealth and creature signal matches its unchanged ABI1 witness', () => {
-  const scope = owner(), row = generated.program, modern = ReturnProgram.page(row,scope);
-  const original = ReturnProgram.page({ script: row.script, bytes: Buffer.from(heldWitnessBytes).toString('base64') },scope);
-  let accepted = 0;
-  try {
-    for (const signal of row.v2.signals) for (const scalar of [.125,.5,1]) {
-      const fields = Object.fromEntries(row.v2.fields.map(name => [name,scalar]));
-      let expected: Readonly<Record<string,number>> | undefined;
-      try { expected = original.project(signal,fields); } catch { /* Both ABIs must refuse an invalid numeric frame. */ }
-      if (expected === undefined) expect(() => modern.project(signal,fields)).toThrow();
-      else { expect(modern.project(signal,fields)).toStrictEqual(expected); accepted++; }
-    }
-    expect(accepted).toBeGreaterThan(row.v2.signals.length);
-  } finally { scope.dispose(); }
-});
-
 
 test('retirement from native contact reach cannot publish hurt or either sound',()=>{
   const scope=owner(),actual=controls(BALBAL_SPECIES),a=fixture({init:1,st:3,hit:0});

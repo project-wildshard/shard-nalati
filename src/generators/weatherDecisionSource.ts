@@ -1,6 +1,7 @@
 import type { ProjectGenerationContext } from '@wildshard/sdk/projectGeneration';
 import { hashImmutableBytes } from '@wildshard/sdk/immutable';
 import { parseDecisionScripts, type DecisionScriptRow } from '@wildshard/sdk/decisionScripts';
+import { parseReturnProjectionV2, type ReturnProjectionV2Rows } from '@wildshard/format/returnProjectionV2';
 import { NALATI_DECISION_SOURCES } from './decisionSourceInventory';
 
 /**
@@ -35,8 +36,12 @@ const SIGNALS: readonly string[] = ["patrolMotion", "warriorCycle", "patrolFire"
 export interface NalatiWeatherDecision {
   script: DecisionScriptRow;
   bytes: '';
+  /** The program on ABI v2 (WASM-HOST H13): `script` names `binary`, its v2 module; no ABI-1 witness ships. */
+  v2: ReturnProjectionV2Rows & { readonly bytes: '' };
   binary: Uint8Array;
 }
+/** Every other listener of one weather step in one call (R1-17), each with its observations and up to eight probes. */
+const WEATHER_BATCH = { requests: 16, rows: 4096, pages: 4 } as const;
 
 const aliases = (names: readonly string[]): Record<string, string> =>
   Object.fromEntries(names.map((name): [string, string] => [name, name]));
@@ -45,10 +50,10 @@ const registry = (names: readonly string[]): Map<string, number> =>
 
 /** Compile the original weather ABI through injected capabilities and the complete literal AS inventory.
  * Keep the original registries, 3,184-line ceiling and single-signal option; no filesystem service or fallback is used. */
-export async function weatherDecision(ctx: Pick<ProjectGenerationContext, 'cached' | 'compileDecisionRows'>): Promise<NalatiWeatherDecision> {
-  const compile = ctx.compileDecisionRows;
+export async function weatherDecision(ctx: Pick<ProjectGenerationContext, 'cached' | 'compileReturnProjection'>): Promise<NalatiWeatherDecision> {
+  const compile = ctx.compileReturnProjection;
   if (compile === undefined) throw new Error('Weather source requires injected decision compilation');
-  const files = await ctx.cached({ id: 'weather-decision', inputs: NALATI_DECISION_SOURCES }, async inputs => {
+  const files = await ctx.cached({ id: 'weather-decision-v2-only', inputs: NALATI_DECISION_SOURCES }, async inputs => {
     const text = new TextDecoder('utf-8', { fatal: true });
     const authored = new Map(NALATI_DECISION_SOURCES.map((name): [string, string] => {
       const bytes = inputs.get(name);
@@ -58,18 +63,18 @@ export async function weatherDecision(ctx: Pick<ProjectGenerationContext, 'cache
     const source = { id: 'nalati.weather', abi: '1.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`, source: 'behaviour/weather.as',
       binding: { shard: true }, pages: 1, onFail: 'hold', on: ['signal'], tick: null, stateVersion: 1, state: [], params: {},
       reads: ['field', 'random', 'groundHeight', 'radial'], commands: ['channel'], fields: aliases(FIELDS), channels: aliases(CHANNELS), signals: aliases(SIGNALS) };
-    const built = await compile([source], { fields: registry(FIELDS), channels: registry(CHANNELS), signals: registry(SIGNALS) }, authored,
-      { asLineCeiling: 3184, singleSignal: true });
-    const script = built.rows.at(0), blob = built.blobs.at(0);
-    if (built.rows.length !== 1 || built.blobs.length !== 1 || script === undefined || blob === undefined) throw new Error('Missing weather reaction program');
-    return new Map([['weather.json', new TextEncoder().encode(JSON.stringify({ script, bytes: '' }))], ['weather.wasm', blob.bytes]]);
+    const dual = await compile(source, { fields: registry(FIELDS), channels: registry(CHANNELS), signals: registry(SIGNALS) }, authored,
+      { asLineCeiling: 3184, singleSignal: true, outputCapacity: CHANNELS.length, batch: WEATHER_BATCH });
+    return new Map([['weather.json', new TextEncoder().encode(JSON.stringify(dual.program))], ['weather.wasm', dual.binary]]);
   });
   const metadata = files.get('weather.json'), binary = files.get('weather.wasm');
   if (files.size !== 2 || metadata === undefined || binary === undefined || binary.length === 0) throw new Error('Owned weather inventory differs');
   const row: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(metadata));
-  if (typeof row !== 'object' || row === null || !('script' in row) || !('bytes' in row) || row.bytes !== '') throw new Error('Invalid owned weather metadata');
+  if (typeof row !== 'object' || row === null || !('script' in row) || !('bytes' in row) || !('v2' in row) || row.bytes !== '') throw new Error('Invalid owned weather metadata');
   const script = parseDecisionScripts([row.script])[0];
   if (script === undefined || script.id !== 'nalati.weather' || script.source !== 'behaviour/weather.as' || script.pages !== 1
     || script.module !== `blobs/wasm/${hashImmutableBytes(binary)}.wasm`) throw new Error('Owned weather executable identity differs');
-  return { script, bytes: '', binary };
+  const v2 = parseReturnProjectionV2(row.v2);
+  if (v2.bytes !== '' || v2.batch === undefined || v2.artifact.hash !== hashImmutableBytes(binary)) throw new Error('Owned weather projection identity differs');
+  return { script, bytes: '', v2: { ...v2, bytes: '' }, binary };
 }

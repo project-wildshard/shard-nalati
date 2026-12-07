@@ -107,13 +107,13 @@
       "sourcePath": "test/nalati-original-species.test.ts",
       "sourceBlob": "eff8a3c90a44c586236a903dbe2ac4f70e64cc7d",
       "targetPath": "test/nalati-original-species.test.ts",
-      "targetBlob": "c9c2de0d0e9cd0ed36099553d82d32acd1638ea2",
+      "targetBlob": "efedcfea77daeb942d8ba5e0a28fb4d8bd2d22b2",
       "originalTests": [
-        "cold source oracle and every detached warm loan retain all five complete original files",
+        "cold source oracle and every detached warm loan retain all four complete original files (no ABI-1 witness, WASM-HOST H13)",
         "individual original file loans are detached and unknown names refuse"
       ],
       "fixturePath": "test/fixtures/nalati-species-files.json",
-      "fixtureBlob": "a446008720dfed4163554729bef18eac95c9ff41",
+      "fixtureBlob": "22d0efcf94c0f0f6a2116b6752168d8b0e29bcdc",
       "fixtureSourceRepository": "project-wildshard/shard-nalati",
       "fixtureSourceRevision": "aa2a7d1153588897c87d4bad724f6f47e6909972",
       "observationHelper": {
@@ -122,12 +122,12 @@
         "sourceRevision": "aa2a7d1153588897c87d4bad724f6f47e6909972",
         "sourceBlob": "a37da4cc06128e9815126edfc9ea51a70f5067a6",
         "targetPath": "test/fixtures/nalati-original-species.ts",
-        "targetBlob": "a3fb75667c063c69e8b373101e5c0e2cf1dd3b7e",
+        "targetBlob": "0dcd875d68aa9f16a97adc944c0d6e4da920fd31",
         "changes": "Public installed simulation loader and unchanged 14s compiler-child caps; optional private directory memoizes one full checked map per absolute root. Both default/private paths use the same bytes.slice loan. Caller explicitly releases private memo and disk root afterAll. No fallback or pin changes."
       },
       "preparationHelper": {
         "targetPath": "test/fixtures/prepare-nalati-original-species.ts",
-        "targetBlob": "e20b04cd34d2cb2d7a18899dcc24d8a08b49854d"
+        "targetBlob": "41033c5decbf5fa1922ac0e131a7994628e9b7e5"
       },
       "changes": "Every original assertion retained in Happy DOM20.14.5. Cold source cache and loan source cache are independently constructed. Both tests loan from one memoized private map; removing slice fails case2. Cold cache cleans in finally, shared loan cache/memo clean afterAll. Original30s case cap,14s per compiler child (two cold builds fit inside28s plus assertions). Existing Ring2 only: hosted x64 run43845352388 timed out both cold source constructions at the newly introduced9s child fence; Mac mini cold constructions take3.6s each. Full five files/8.34MB and both independent real compilers retained; no production budget or other case cap changes.",
       "compilerSupport": [

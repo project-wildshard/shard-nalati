@@ -5,7 +5,7 @@ const observed = new Set(['engaged', 'leashing', 'phase2', 'clock']);
 const def = ecology.elites['qara-batyr'];
 if (def === undefined) throw new Error('Missing captain encounter');
 const script = {
-  id: 'nalati.qara-charge', abi: '1.0', side: 'sim', source: 'behaviour/qaraCharge.as', module: `blobs/wasm/${'0'.repeat(64)}.wasm`,
+  id: 'nalati.qara-charge', abi: '2.0', side: 'sim', source: 'behaviour/qaraCharge.as', module: `blobs/wasm/${'0'.repeat(64)}.wasm`,
   binding: { spawnGroup: 'nalati.qara-charge' }, pages: 1, onFail: 'hold', tick: 10, on: ['start', 'tick', 'signal'],
   reads: ['x', 'z', 'yaw', 'alive', 'nearestPlayer', 'field', 'strikeState'], commands: ['move', 'strike', 'stop', 'field', 'cue'],
   actors: { main: 'main' }, spawns: {}, moves: { steer: 'steer' }, strikes: { charge: 'strike.qara.charge' },

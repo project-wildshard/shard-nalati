@@ -12,10 +12,9 @@ const script = parseDecisionScripts([input.script])[0];
 if (script === undefined || input.v2 === undefined) throw new Error('Missing actual admission script');
 export const admission = { ...input, script, v2: input.v2 };
 const artifact = admission.v2.artifact;
-const modules = new Map([
-  [script.module.slice('blobs/wasm/'.length, -'.wasm'.length), Uint8Array.from(NALATI_ADMISSION_PROGRAM.witness)],
-  [artifact.hash, Uint8Array.from(NALATI_ADMISSION_PROGRAM.wasm)],
-]);
+// H13: the script names the v2 module itself; no ABI-1 witness ships
+if (script.module !== `blobs/wasm/${artifact.hash}.wasm`) throw new Error('The admission script names another module than its v2 one');
+const modules = new Map([[artifact.hash, Uint8Array.from(NALATI_ADMISSION_PROGRAM.wasm)]]);
 const rows = v.parse(ReturnModulesSchema, [{ id: 'nalati.admission.projection', module: `blobs/wasm/${artifact.hash}.wasm`,
   side: 'sim', abi: 2, lane: 'project', pages: artifact.pages, ioBytes: artifact.ioBytes,
   compilerRevision: artifact.compilerRevision, admissionRevision: artifact.admissionRevision }]);

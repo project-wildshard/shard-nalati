@@ -323,7 +323,7 @@
         "the generated programme stays binary through the existing project reader and original scope"
       ],
       "fixturePath": "test/fixtures/nalati-titan.ts",
-      "fixtureBlob": "4e7808f0192aec9a547fea17a1b96a8878d2ea73",
+      "fixtureBlob": "0d6942dc3323009542679327c721fcca314dcde0",
       "changes": "Whole original cases and assertions retained; imports use real public engine/SDK entries and the same owner fixtures. Real strict compiler and typed lint; no source removal/default admission before C11. OS scratch moves into repo-owned tmp; actual project reader, module bytes and scoped owner stay."
     },
     {
@@ -418,12 +418,12 @@
       "sourcePath": "test/nalati-species-product-inputs.test.ts",
       "sourceBlob": "1e5390eb46623c5627b049abd8e9310394f47b64",
       "targetPath": "test/ci21-candidate/nalati-species-product-inputs.test.ts",
-      "targetBlob": "105f9038576297a1d2138ed0db1056c58db04ee6",
+      "targetBlob": "24d5835c8fc649f323d4fa48bdc4ed482c4e30dd",
       "originalTests": [
-        "witness bytes and species pages retain their separate original budget charges",
+        "species pages retain their original budget charge",
         "original module deduplication prevents charging an existing module payload twice",
         "separate headers own their admitted file rows and budget storage",
-        "invalid explicit species page and witness costs refuse before composition",
+        "invalid explicit species page costs refuse before composition",
         "explicit held inputs retain the complete original header and separate compiled/page charges",
         "held and stealth legacy pages remain separately charged while duplicate payloads stay deduplicated",
         "invalid explicit held compiled and executable costs refuse before composition",
@@ -454,30 +454,30 @@
       "sourceRevision": "dfd9f739cd5dff2f313da8e971ebf90df12a0a2d",
       "sourceBlob": "0c960006a0ed0288f51b8d216b93594e25b96096",
       "targetPath": "test/ci21-candidate/nalati-wind-projection.test.ts",
-      "targetBlob": "b56ebbf9fbdd4c51ed22763d42d54b3e1987a7b5",
+      "targetBlob": "c06bd3f126b1835717e1c82de7e6c27b54423e46",
       "originalTests": [
         "packed wind preserves the existing native trajectory and hit clock"
       ],
-      "fixturePath": "test/fixtures/titanInlineWitness.ts",
-      "fixtureBlob": "b60888fd4cb838e818aed63efdc76a941993f356",
+      "fixturePath": "test/fixtures/titanInlinePrograms.ts",
+      "fixtureBlob": "abd60cc446b81629d1d67b9d966c307db0ed5912",
       "changes": "Whole original case and numerical oracle retained; public Scope/ReturnProgram imports and one extra fixture path segment only. Uses existing actual owner module loans, raw wind witness and unchanged compiled programme. Original stays pending until published/default admission. C4source first file."
     },
     {
       "sourcePath": "test/encounter-slots.test.ts",
       "sourceBlob": "53c034f70b40ca545f76824695f2d50fe613eaa6",
       "targetPath": "test/ci21-candidate/encounter-slots.test.ts",
-      "targetBlob": "752f62491289525a173c8813bbdd58c03313dc06",
+      "targetBlob": "729198b455e6d5c03b0569fa643a06cb6cfbfa7d",
       "originalTests": [
         "authored slot cycles wake once, rotate nights and release corpses during daylight",
         "authored slot members publish one break, retirement and a living home return"
       ],
       "fixturePath": "test/fixtures/nalati-night.ts",
-      "fixtureBlob": "00dda09173a8d2360ae02987faf145a272194dec",
+      "fixtureBlob": "ad80d9818b16c71ede75345daafd4c49336bfa7e",
       "changes": "Whole original numerical cases, loops, seeds, refusals and oracles retained. Only public engine imports, owner fixture paths and equivalent typed dot notation. Existing actual owner fixtures; weather witness reads exact frozen bytes with the original hash check. No default admission or engine removal before C10/C11.",
       "additionalFixtures": [
         {
-          "targetPath": "test/fixtures/weatherInlineWitness.ts",
-          "targetBlob": "b8aabe18c1dd82eadb140bcf7e711aa90b22fd07"
+          "targetPath": "test/fixtures/weatherInlineModule.ts",
+          "targetBlob": "e576a0bf2fc09e82655ac7f73ad727cecd802ad7"
         },
         {
           "targetPath": "test/fixtures/nalati-weather-original.json",
@@ -499,12 +499,12 @@
         "motion observations hold their scalar between ten-Hz AS projections"
       ],
       "fixturePath": "test/fixtures/nalati-admission.ts",
-      "fixtureBlob": "c789c8cf86045c2e1876157543504c55f1557615",
+      "fixtureBlob": "9eec878a545f858dfeee675d3811f6c77d720d47",
       "changes": "Whole original numerical cases, loops, seeds, refusals and oracles retained. Only public engine imports, owner fixture paths and equivalent typed dot notation. Existing actual owner fixtures; weather witness reads exact frozen bytes with the original hash check. No default admission or engine removal before C10/C11.",
       "additionalFixtures": [
         {
           "targetPath": "test/fixtures/nalati-admission-loan.ts",
-          "targetBlob": "2f13545e9ffd07dc2da16abeacfe01568e253c01"
+          "targetBlob": "5de1e336f7ea9a1a419aebaa8e106105c79be321"
         }
       ]
     },
@@ -512,7 +512,7 @@
       "sourcePath": "test/nalati-night-decisions.test.ts",
       "sourceBlob": "c6e50f3d2d26dcafcb4be292949854e4a3ddb1ef",
       "targetPath": "test/ci21-candidate/nalati-night-decisions.test.ts",
-      "targetBlob": "89b155168885533d374c1a9239781202d0a0b1ee",
+      "targetBlob": "b7d6ca97a95dd25966013f1a976fd8063cf158ec",
       "originalTests": [
         "ridge slots wrap and the night line engages and retreats with hysteresis",
         "roster holds, rider death and warrior retirement publish once",
@@ -522,12 +522,12 @@
         "the actual return-script catalogue admits the shared weather/night module once"
       ],
       "fixturePath": "test/fixtures/nalati-night.ts",
-      "fixtureBlob": "00dda09173a8d2360ae02987faf145a272194dec",
+      "fixtureBlob": "ad80d9818b16c71ede75345daafd4c49336bfa7e",
       "changes": "Whole original numerical cases, loops, seeds, refusals and oracles retained. Only public engine imports, owner fixture paths and equivalent typed dot notation. Existing actual owner fixtures; weather witness reads exact frozen bytes with the original hash check. No default admission or engine removal before C10/C11.",
       "additionalFixtures": [
         {
-          "targetPath": "test/fixtures/weatherInlineWitness.ts",
-          "targetBlob": "b8aabe18c1dd82eadb140bcf7e711aa90b22fd07"
+          "targetPath": "test/fixtures/weatherInlineModule.ts",
+          "targetBlob": "e576a0bf2fc09e82655ac7f73ad727cecd802ad7"
         },
         {
           "targetPath": "test/fixtures/nalati-weather-original.json",
@@ -553,12 +553,12 @@
         "existing sheepdog decision still fits the unchanged return fuel budget"
       ],
       "fixturePath": "test/fixtures/nalati-admission.ts",
-      "fixtureBlob": "c789c8cf86045c2e1876157543504c55f1557615",
+      "fixtureBlob": "9eec878a545f858dfeee675d3811f6c77d720d47",
       "changes": "Whole original numerical cases, loops, seeds, refusals and oracles retained. Only public engine imports, owner fixture paths and equivalent typed dot notation. Existing actual owner fixtures; weather witness reads exact frozen bytes with the original hash check. No default admission or engine removal before C10/C11.",
       "additionalFixtures": [
         {
           "targetPath": "test/fixtures/nalati-admission-loan.ts",
-          "targetBlob": "2f13545e9ffd07dc2da16abeacfe01568e253c01"
+          "targetBlob": "5de1e336f7ea9a1a419aebaa8e106105c79be321"
         }
       ]
     },
@@ -566,7 +566,7 @@
       "sourcePath": "test/nalati-titan-decisions.test.ts",
       "sourceBlob": "5aceb3b6dec8788acd618c6afd6188d9f620af8c",
       "targetPath": "test/ci21-candidate/nalati-titan-decisions.test.ts",
-      "targetBlob": "35836c9869718f3c083ef4ec77110e9e8be1c94c",
+      "targetBlob": "20335ad6a553a3ef4e05dbc296ac4aa88a43c04c",
       "originalTests": [
         "selected Titan spear retains the frozen 10 Hz trace, lock point, strike window and borrowed RNG",
         "storm riders complete circle, committed charge and open flank without a second state owner",
@@ -576,16 +576,16 @@
         "the native world receives bounded wind positions and doorway decisions"
       ],
       "fixturePath": "test/fixtures/nalati-titan.ts",
-      "fixtureBlob": "4e7808f0192aec9a547fea17a1b96a8878d2ea73",
+      "fixtureBlob": "0d6942dc3323009542679327c721fcca314dcde0",
       "changes": "Whole original numerical cases, loops, seeds, refusals and oracles retained. Only public engine imports, owner fixture paths and equivalent typed dot notation. Existing actual owner fixtures; weather witness reads exact frozen bytes with the original hash check. No default admission or engine removal before C10/C11.",
       "additionalFixtures": [
         {
-          "targetPath": "test/fixtures/titanInlineWitness.ts",
-          "targetBlob": "b60888fd4cb838e818aed63efdc76a941993f356"
+          "targetPath": "test/fixtures/titanInlinePrograms.ts",
+          "targetBlob": "abd60cc446b81629d1d67b9d966c307db0ed5912"
         },
         {
           "targetPath": "test/fixtures/nalati-return-modules.ts",
-          "targetBlob": "8f08d2e1e489d75342b0cbe615835d734bda53c2"
+          "targetBlob": "b17c225cdbfb94a97252886209aa14331caf5482"
         }
       ]
     },
@@ -593,18 +593,17 @@
       "sourcePath": "test/balbal-v2.test.ts",
       "sourceBlob": "fb4e968f7b038400297f027d3bbc6f7fc655ea23",
       "targetPath": "test/ci21-candidate/balbal-v2.test.ts",
-      "targetBlob": "cd0f84bbb97871c64004c6fb9e84f4e6ce1fb48f",
+      "targetBlob": "c5513a2edab7acb1eae5fe2822f4b5b518829153",
       "originalTests": [
         "Balbal ABI2 preserves the frozen callback trace, twenty defaults and original memory continuation",
         "ABI2 retains same-call native Wedge contact, reach refusal and both ordered sounds",
-        "the selected creature artifact is admitted in the complete emitted inventory and leaves held ABI1 intact",
+        "the selected creature artifact is admitted in the complete emitted inventory as the held v2 module",
         "selected Balbal capture refuses missing fields and retired owners without native memory or effects",
-        "every shared held, power, stealth and creature signal matches its unchanged ABI1 witness",
         "retirement from native contact reach cannot publish hurt or either sound",
         "AS request-tag policy retains legacy equipment fallback, visibility and stow precedence"
       ],
       "fixturePath": "test/fixtures/balbal-projection-original.json",
-      "fixtureBlob": "49204ed246bcc68b3ecfee11351f89ed8014f05d",
+      "fixtureBlob": "49d5c95d7db8d7c8b6b1163f61cdbc9ec69095b0",
       "changes": "All seven original cases, 3000 callback frames, complete ABI1 oracle, signals and native retirement/refusal checks retained. Public engine/SDK imports, fixture path depth and typed property spelling only. Real ActorProjectionV2 consumes the same original frozen author JSON, now pinned at the owner. No engine removal/default admission before C10/C11.",
       "additionalFixtures": [
         {
@@ -945,7 +944,7 @@
       "sourcePath": "test/native-oracle.test.ts",
       "sourceBlob": "06d68e9e94ea5850fc9281cebbf7f0f3f5566222",
       "targetPath": "test/ci21-candidate/nalati-native-oracle.test.ts",
-      "targetBlob": "7debf7097b2b5390d6270c849c62106137ef65bf",
+      "targetBlob": "30cea57e630c1ee7fc328a70bcf59f2760f5d4ce",
       "originalTests": [
         "the fenced typed Nalati oracle retains every former boot byte",
         "the fenced typed Nalati oracle retains every former assembly byte"
@@ -963,7 +962,7 @@
     },
     {
       "targetPath": "test/fixtures/check-nalati-species-source.ts",
-      "targetBlob": "6a7dd8f4f9ec1f27d344805da6556051ea31fb7e"
+      "targetBlob": "00f2e0d001cddc18005f1a5354f2e712a0f3e573"
     },
     {
       "targetPath": "test/fixtures/geometry-cache-author-observation.ts",
@@ -1003,7 +1002,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-admission-loan.ts",
-      "targetBlob": "2f13545e9ffd07dc2da16abeacfe01568e253c01"
+      "targetBlob": "5de1e336f7ea9a1a419aebaa8e106105c79be321"
     },
     {
       "targetPath": "test/fixtures/nalati-admission-original.json",
@@ -1019,7 +1018,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-admission.ts",
-      "targetBlob": "c789c8cf86045c2e1876157543504c55f1557615"
+      "targetBlob": "9eec878a545f858dfeee675d3811f6c77d720d47"
     },
     {
       "targetPath": "test/fixtures/nalati-ambient-observation.ts",
@@ -1175,11 +1174,11 @@
     },
     {
       "targetPath": "test/fixtures/nalati-held-files.json",
-      "targetBlob": "a31f323af84df41ac6184e5d13c2a4113b363769"
+      "targetBlob": "c6ec66508f27276e81000067e62bacb6b85b6d00"
     },
     {
       "targetPath": "test/fixtures/nalati-held-loan.ts",
-      "targetBlob": "59b99cf3d06cf272489e108c90a5d51dbf96eb76"
+      "targetBlob": "d1e9487b8c8279a0c938b2f010471fbe84879f77"
     },
     {
       "targetPath": "test/fixtures/nalati-held-original.ts",
@@ -1207,11 +1206,11 @@
     },
     {
       "targetPath": "test/fixtures/nalati-kokpar-compile.mjs",
-      "targetBlob": "3f2c386641c28c5f1b582854e8c63e6f773115c8"
+      "targetBlob": "62e4acf0526e4f69df14e9c43a934b5df8775149"
     },
     {
       "targetPath": "test/fixtures/nalati-kokpar-loan.ts",
-      "targetBlob": "6a63cb1c79e8d7d213584a6f65ff9f3732148580"
+      "targetBlob": "e4f484619c34907523188653bcf33a5138b77e60"
     },
     {
       "targetPath": "test/fixtures/nalati-kokpar-oracle.ts",
@@ -1219,7 +1218,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-kokpar.ts",
-      "targetBlob": "01f9bb170c1f68b8045d4bd0ed1555e688cb1b78"
+      "targetBlob": "7e2baf6e678ee5d8ff264be448068ea246cf5be5"
     },
     {
       "targetPath": "test/fixtures/nalati-kurganLayout-original.json",
@@ -1243,7 +1242,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-native-assembly.ts",
-      "targetBlob": "b6a94f5c037fba999f7a76d01d2cb6582f98f51f"
+      "targetBlob": "7106762178bf8836d933f61c59a48e5498a483f5"
     },
     {
       "targetPath": "test/fixtures/nalati-native-boot-compile.mjs",
@@ -1255,7 +1254,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-native-boot.ts",
-      "targetBlob": "0328fa79a55b8b90666a98b50f4f68e2b37923ae"
+      "targetBlob": "9e192dc866594252a27114d7e412931ebd879c57"
     },
     {
       "targetPath": "test/fixtures/nalati-native-oracle-pasture-compile.mjs",
@@ -1279,7 +1278,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-native-program.ts",
-      "targetBlob": "32440c523aec00316b660087708cd2917c49206e"
+      "targetBlob": "5b15ab28f92641b6e274f4867230840b1411032b"
     },
     {
       "targetPath": "test/fixtures/nalati-navigation-original.json",
@@ -1287,7 +1286,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-night.ts",
-      "targetBlob": "00dda09173a8d2360ae02987faf145a272194dec"
+      "targetBlob": "ad80d9818b16c71ede75345daafd4c49336bfa7e"
     },
     {
       "targetPath": "test/fixtures/nalati-original-place-binary.ts",
@@ -1303,7 +1302,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-original-species.ts",
-      "targetBlob": "a3fb75667c063c69e8b373101e5c0e2cf1dd3b7e"
+      "targetBlob": "0dcd875d68aa9f16a97adc944c0d6e4da920fd31"
     },
     {
       "targetPath": "test/fixtures/nalati-output-cache.ts",
@@ -1459,19 +1458,19 @@
     },
     {
       "targetPath": "test/fixtures/nalati-return-modules.ts",
-      "targetBlob": "8f08d2e1e489d75342b0cbe615835d734bda53c2"
+      "targetBlob": "b17c225cdbfb94a97252886209aa14331caf5482"
     },
     {
       "targetPath": "test/fixtures/nalati-riding-compile.mjs",
-      "targetBlob": "668831d02d5d89e33d20122c4879a624c46ccd14"
+      "targetBlob": "17949c5db69c296448fa0eb92834d7b543294445"
     },
     {
       "targetPath": "test/fixtures/nalati-riding-loan.ts",
-      "targetBlob": "eef07906f37a127e6583b0d663ef7a74193907eb"
+      "targetBlob": "0728e6f0b92f2f5b32af03455f607764304390d4"
     },
     {
       "targetPath": "test/fixtures/nalati-riding.ts",
-      "targetBlob": "6a45323812d333e4210217f42a950d7373736d18"
+      "targetBlob": "a7448ecd80051ce8db22c3d2cc40132d4c13d9b8"
     },
     {
       "targetPath": "test/fixtures/nalati-rifle-original.json",
@@ -1523,7 +1522,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-shardfile-source.ts",
-      "targetBlob": "4d9c83cacc3cb3b42aee1c92742dcc4755be31bd"
+      "targetBlob": "cdefe773b8477f740c3441056a86ecf12e6dcad6"
     },
     {
       "targetPath": "test/fixtures/nalati-sky-ports-original.json",
@@ -1535,7 +1534,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-species-files.json",
-      "targetBlob": "a446008720dfed4163554729bef18eac95c9ff41"
+      "targetBlob": "22d0efcf94c0f0f6a2116b6752168d8b0e29bcdc"
     },
     {
       "targetPath": "test/fixtures/nalati-specimens-original.json",
@@ -1571,11 +1570,11 @@
     },
     {
       "targetPath": "test/fixtures/nalati-titan-compile.mjs",
-      "targetBlob": "029fe15f74a0d97debc1b58e6f1c5d10e1d8a7d2"
+      "targetBlob": "a52d2f52c3d4f58b85e2290e8ed04402598bf1d2"
     },
     {
       "targetPath": "test/fixtures/nalati-titan.ts",
-      "targetBlob": "4e7808f0192aec9a547fea17a1b96a8878d2ea73"
+      "targetBlob": "0d6942dc3323009542679327c721fcca314dcde0"
     },
     {
       "targetPath": "test/fixtures/nalati-view-compile.mjs",
@@ -1603,7 +1602,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-weather.ts",
-      "targetBlob": "ec8f963ce031ab5b17cce163db7bc2b112ee5043"
+      "targetBlob": "89629e2f0abf5bf7383f783fb1e8738e15cb2da9"
     },
     {
       "targetPath": "test/fixtures/nalati-weatherChannels-original.d.json.ts",
@@ -1647,7 +1646,7 @@
     },
     {
       "targetPath": "test/fixtures/prepare-nalati-original-species.ts",
-      "targetBlob": "e20b04cd34d2cb2d7a18899dcc24d8a08b49854d"
+      "targetBlob": "41033c5decbf5fa1922ac0e131a7994628e9b7e5"
     },
     {
       "targetPath": "test/fixtures/productFile.ts",
@@ -1670,8 +1669,8 @@
       "targetBlob": "e54ca209f7640eeb2c15ee93a69c5bf17112f88e"
     },
     {
-      "targetPath": "test/fixtures/titanInlineWitness.ts",
-      "targetBlob": "b60888fd4cb838e818aed63efdc76a941993f356"
+      "targetPath": "test/fixtures/titanInlinePrograms.ts",
+      "targetBlob": "abd60cc446b81629d1d67b9d966c307db0ed5912"
     },
     {
       "targetPath": "test/fixtures/view-author-original.json",
@@ -1802,8 +1801,8 @@
       "targetBlob": "664e4c1269d1e452bbad91247e20bd50ce8164d2"
     },
     {
-      "targetPath": "test/fixtures/weatherInlineWitness.ts",
-      "targetBlob": "b8aabe18c1dd82eadb140bcf7e711aa90b22fd07"
+      "targetPath": "test/fixtures/weatherInlineModule.ts",
+      "targetBlob": "e576a0bf2fc09e82655ac7f73ad727cecd802ad7"
     },
     {
       "targetPath": "test/proof/nalati-grasslands/titanCombat.ts",
@@ -2038,8 +2037,8 @@
     "test/fixtures/projectedCreature.ts",
     "test/fixtures/restoreEncounterBrains.ts",
     "test/fixtures/runSnapshot.ts",
-    "test/fixtures/titanInlineWitness.ts",
-    "test/fixtures/weatherInlineWitness.ts",
+    "test/fixtures/titanInlinePrograms.ts",
+    "test/fixtures/weatherInlineModule.ts",
     "test/proof/nalati-grasslands/chapterOne.ts",
     "test/proof/nalati-grasslands/chapterTwo.ts",
     "test/proof/nalati-grasslands/horsePlainsWalk.ts",

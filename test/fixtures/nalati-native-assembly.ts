@@ -10,8 +10,7 @@ export const NALATI_NATIVE_ASSEMBLY_SPEC: NativeProgramSpec = { id: 'nalati-nati
       'test/fixtures/nalati-native-assembly.ts', 'test/fixtures/nalati-native-assembly-inputs.ts',
       'test/fixtures/nalati-native-place-files.ts', 'test/fixtures/nalati-native-places-compile.mjs',
       'test/fixtures/nalati-place-wires.json', 'test/fixtures/nalati-places-original.json',
-      'test/fixtures/nalati-admission.ts', 'test/fixtures/nalati-admission-original.json',
-      'test/fixtures/nalati-admission-original.wasm', 'test/fixtures/nalati-admission-witness-original.bin',
+      'test/fixtures/nalati-admission.ts', 'test/fixtures/nalati-admission-compile.mjs',
       'test/fixtures/nalati-titan.ts', 'test/fixtures/nalati-titan-compile.mjs', 'test/fixtures/nalati-native-program.ts', 'test/fixtures/runSnapshot.ts'],
   };
 

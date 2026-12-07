@@ -1,11 +1,10 @@
-// oxlint-disable-next-line import/no-nodejs-modules -- Frozen fixtures resolve from the native test repository, not Vite's HTTP module URL.
-import { resolve } from 'node:path';
-// oxlint-disable-next-line import/no-nodejs-modules -- Keep independent original executable bytes as the existing assertions' oracle.
-import { readFileSync } from 'node:fs';
-import original from './nalati-admission-original.json' with { type: 'json' };
+import { nalatiNativeProgram } from './nalati-native-program';
+import * as v from 'valibot';
 import { nalatiAdmissionRows, type NalatiAdmissionProgram } from '../../src/generators/admissionProgram';
 
-const wasm = Uint8Array.from(readFileSync(resolve('test/fixtures', 'nalati-admission-original.wasm')));
-const witness = Uint8Array.from(readFileSync(resolve('test/fixtures', 'nalati-admission-witness-original.bin')));
-export const NALATI_ADMISSION = nalatiAdmissionRows(original, wasm, witness);
-export const NALATI_ADMISSION_PROGRAM: NalatiAdmissionProgram = { program: NALATI_ADMISSION, wasm, witness };
+/** WASM-HOST H13: Nalati's admission program and its v2 module as the shard build makes them (admissionProgram.ts),
+ *  compiled once in a plain Node child (`nalati-admission-compile.mjs`); no ABI-1 witness ships. */
+const compiled = v.parse(v.object({ program: v.unknown(), wasm: v.string() }), JSON.parse(await nalatiNativeProgram('admission')));
+const wasm = new Uint8Array(Buffer.from(compiled.wasm, 'base64'));
+export const NALATI_ADMISSION = nalatiAdmissionRows(compiled.program, wasm);
+export const NALATI_ADMISSION_PROGRAM: NalatiAdmissionProgram = { program: NALATI_ADMISSION, wasm };

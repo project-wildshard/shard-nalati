@@ -7,7 +7,7 @@ import { resolve as resolvePath } from 'node:path';
 import { hashImmutableBytes } from '@wildshard/format/immutable';
 import pins from './nalati-species-files.json' with { type: 'json' };
 
-const names = ['species.json', 'bodies.bin', 'boot.json', 'held-weapons.wasm', 'held-witness.bin'];
+const names = ['species.json', 'bodies.bin', 'boot.json', 'held-weapons.wasm'];
 const metadata = pins[0];
 if (metadata === undefined || pins.length !== names.length) throw new Error('Missing original species file inventory');
 const original = metadata;

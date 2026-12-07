@@ -17,7 +17,7 @@ export function nalatiRidingPopulation(ecology) {
 }
 
 /** Compile the program (`compile`: the build's return-projection compiler) from `read(source)` texts of
- *  NALATI_RIDING_SOURCES; returns the riding rows and the module and witness bytes. */
+ *  NALATI_RIDING_SOURCES; returns the riding rows and the v2 module bytes (no ABI-1 witness, WASM-HOST H13). */
 export async function nalatiRidingRows(compile, read, ecology) {
   const canonical = name => name;
   const aliases = names => Object.fromEntries(names.map(name => [name, canonical(name)]));
@@ -35,8 +35,8 @@ export async function nalatiRidingRows(compile, read, ecology) {
   const coordinator = authored.get('behaviour/tamingCoordinator.as') ?? '';
   const dual = await compile(row, { fields: registry(fields), channels: registry(channels), signals: registry(signals) }, authored, { asLineCeiling: 3184, projectSource: 'behaviour/mountsProject.as', worldActions: true,
     capture: { fields: [...new Set([...coordinator.matchAll(/set\(Field\.([A-Za-z0-9_]+)/g)].map(match => match[1]))], channels: [...new Set([...coordinator.matchAll(/out\(Channel\.([A-Za-z0-9_]+)/g)].map(match => match[1]))] }, outputCapacity: 96 });
-  const program = { ...dual.legacy, bytes: '', v2: { ...dual.candidate, bytes: '' } };
-  const compiled = { witnessBytes: dual.witness.length, source: 'behaviour/nalati.mounts.wasm', bytes: dual.binary.length, hash: dual.candidate.artifact.hash };
+  const program = dual.program;
+  const compiled = { source: 'behaviour/nalati.mounts.wasm', bytes: dual.binary.length, hash: dual.candidate.artifact.hash };
   const programs = { client: data.client, reins, population: nalatiRidingPopulation(ecology), initial: data.initial, approach: program, breaking: program, riding: program, compiled };
-  return { programs, wasm: dual.binary, witness: dual.witness };
+  return { programs, wasm: dual.binary };
 }

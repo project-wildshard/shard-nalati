@@ -13,12 +13,12 @@ beforeAll(()=>{const root=mkdtempSync(resolve('tmp/nalati-species-loans-'));owne
 afterAll(()=>{if(owner!==undefined){forgetOriginalSpeciesLoans(owner.cache);rmSync(owner.root,{recursive:true,force:true});}});
 function loanCache():string{if(owner===undefined)throw new Error('Missing private species loan owner');return owner.cache;}
 
-const names = ['species.json', 'bodies.bin', 'boot.json', 'held-weapons.wasm', 'held-witness.bin'];
-test('cold source oracle and every detached warm loan retain all five complete original files', () => {
+const names = ['species.json', 'bodies.bin', 'boot.json', 'held-weapons.wasm'];
+test('cold source oracle and every detached warm loan retain all four complete original files (no ABI-1 witness, WASM-HOST H13)', () => {
   const directory = mkdtempSync(resolve('tmp/nalati-species-oracle-')), cache = resolve(directory, 'files');
   try {
     const cold = originalSpeciesFiles(cache);
-    expect(cold.size).toBe(5);
+    expect(cold.size).toBe(4);
     for (const [index, pin] of pins.entries()) {
       const name = names[index], bytes = name === undefined ? undefined : cold.get(name);
       if (bytes === undefined) throw new Error('Missing complete original species fixture');

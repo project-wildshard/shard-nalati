@@ -3,7 +3,7 @@ import {lendNalatiPasture} from '../fixtures/nalati-return-modules';
 import { expect, test, beforeEach, afterEach } from 'vitest';
 import { ReturnProgram } from '@wildshard/sdk/internal/engine/game/population/returnProgram';
 import { Rng } from '@wildshard/format/seededRng';
-import {titanPrograms as program} from '../fixtures/titanInlineWitness';
+import {titanPrograms as program} from '../fixtures/titanInlinePrograms';
 
 let programmeScope:Scope;
 beforeEach(()=>{programmeScope=new Scope('original-pasture-fixture');lendNalatiPasture(programmeScope);});

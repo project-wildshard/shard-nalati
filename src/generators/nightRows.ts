@@ -3,10 +3,12 @@ import { BOWL } from './layout';
 import { NALATI_ECOLOGY as ecology } from './ecology.mjs';
 import { ghostArrowKind, nightCues } from './nightGeometry';
 import type { DecisionScriptRow } from '@wildshard/sdk/decisionScripts';
+import type { ReturnProjectionV2Rows } from '@wildshard/format/returnProjectionV2';
 import type { BufferGeometryJSON } from 'three';
 
-/** The night roster's ABI-1 return programme: the shard's weather decision (its script; the bytes stay a named file). */
-export interface NalatiNightProgram { readonly script: DecisionScriptRow; readonly bytes: string }
+/** The night roster's return programme: the shard's weather decision (its names-only script and the v2 candidate it
+ * runs, WASM-HOST H13; the bytes stay a named file). */
+export interface NalatiNightProgram { readonly script: DecisionScriptRow; readonly bytes: string; readonly v2?: ReturnProjectionV2Rows & { readonly bytes: '' } }
 
 function nightRowsOf(program: NalatiNightProgram) {
   const ridge = Array.from({length:16}, (_,i): [number, number] => {
@@ -46,4 +48,13 @@ export function nalatiNightRows(program: NalatiNightProgram): ReturnType<typeof 
   // the rows read exactly as the job's JSON did (-0 as 0, no undefined fields)
   const wire = JSON.stringify(nightRowsOf(program)), exact: unknown = JSON.parse(wire);
   return exact as ReturnType<typeof nightRowsOf>;
+}
+
+/** The written `combat/timed-encounters.json` document: the night roster around the weather programme, which runs its
+ *  ABI v2 module (WASM-HOST H13), which its script names; no ABI-1 witness ships. The night slots and riders call the
+ *  module one request at a time. */
+export function nalatiTimedEncounters(program: NalatiNightProgram, contact: unknown): Omit<ReturnType<typeof nightRowsOf>, 'cues'> & { presentation: 'night'; contact: unknown } {
+  if (program.v2 === undefined) throw new Error('The night programme needs its v2 module');
+  const { cues: _cues, ...rows } = nalatiNightRows(program);
+  return { ...rows, presentation: 'night', program: { script: program.script, bytes: program.bytes, v2: program.v2 }, contact };
 }

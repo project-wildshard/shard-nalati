@@ -25,7 +25,7 @@ export interface NalatiSpeciesSourceInputs {
 export interface NalatiSpeciesPreparation {
   data: unknown; boot: unknown;
   body: { file: string; bytes: Uint8Array<ArrayBuffer> };
-  selected: Uint8Array<ArrayBuffer>; witness: Uint8Array<ArrayBuffer>;
+  selected: Uint8Array<ArrayBuffer>;
 }
 
 /** Construct from explicit source inputs. The adapter owns guest admission and publication naming. */
@@ -78,7 +78,7 @@ export async function prepareNalatiSpecies(raw: Uint8Array, sources: ReadonlyMap
     for (const bytes of blocks) { crackBytes.set(bytes, at); at += bytes.length; }
     const crackRow = { attrs: crackAttrs, count: cracks.getAttribute('position').count, index: 'u32', indexCount: index.count, box: false };
     const compiled = { source: 'behaviour/held-weapons.generated.wasm', bytes: dual.binary.length, hash: dual.candidate.artifact.hash };
-    const projection = { ...dual.legacy, bytes: '', v2: { ...dual.candidate, bytes: '' } };
+    const projection = dual.program;
     const program = wireProgram(projection);
     const guest = admitGuest({ ...speciesRows.balbalGuest, program, strike: input.strike });
     const lookBookRows = [];
@@ -86,9 +86,9 @@ export async function prepareNalatiSpecies(raw: Uint8Array, sources: ReadonlyMap
     const { compiled: _admissionCompiled, ...admission } = input.admission;
     const presentation = { packedBodies: compactBodies, poses: poseConfigs, guest, lookBook: { slug: 'nalati-grasslands', rows: lookBookRows, program: wireProgram(admission) } };
     const { hullBook, looks } = prepareNalatiSpeciesLooks(compactBodies, input.kingPose, crackRow);
-    const data = { packedBodies, poses: SPECIES_POSES, presentation, hullBook, looks, crackBytes: Array.from(crackBytes), program, compiled, witnessBytes: dual.witness.length };
+    const data = { packedBodies, poses: SPECIES_POSES, presentation, hullBook, looks, crackBytes: Array.from(crackBytes), program, compiled };
     const { balbal, king, slam } = speciesRows;
     return { data: structuredClone(data), boot: structuredClone({ balbal: { kind: balbal.kind }, king: { kind: king.kind }, slam }),
-      body: { file, bytes: Uint8Array.from(compressed) }, selected: Uint8Array.from(dual.binary), witness: Uint8Array.from(dual.witness) };
+      body: { file, bytes: Uint8Array.from(compressed) }, selected: Uint8Array.from(dual.binary) };
   } finally { cracks.dispose(); }
 }

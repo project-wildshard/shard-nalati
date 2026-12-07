@@ -11,7 +11,7 @@ const decode = new TextDecoder('utf-8', { fatal: true }), encode = new TextEncod
 export async function nalatiChargeProgram(ctx: Pick<ProjectGenerationContext, 'cached' | 'compileDecisionRows'>): Promise<NalatiChargeProgram> {
   const compile = ctx.compileDecisionRows;
   if (compile === undefined) throw new Error('Nalati charge needs decision-row compilation');
-  const files = await ctx.cached({ id: 'charge-program', inputs: NALATI_DECISION_SOURCES }, async read => {
+  const files = await ctx.cached({ id: 'charge-program-v2', inputs: NALATI_DECISION_SOURCES }, async read => {
     const authored = new Map(NALATI_DECISION_SOURCES.map((name): [string, string] => {
       const bytes = read.get(name); if (bytes === undefined) throw new Error(`Missing Nalati charge source ${name}`);
       return [name, decode.decode(bytes)];

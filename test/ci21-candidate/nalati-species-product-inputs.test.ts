@@ -6,7 +6,6 @@ import { originalNalatiShardfileRows as nalatiProductRows } from '../fixtures/na
 
 const original = v.parse(v.object({
   program: v.object({ script: v.object({ module: v.string(), pages: v.number() }), bytes: v.string() }),
-  witnessBytes: v.number(),
 }), originalSpeciesJson('species.json'));
 const heldSource = v.parse(v.object({
   program: v.object({ script: v.object({ module: v.string(), pages: v.number() }), bytes: v.string(),
@@ -17,11 +16,8 @@ const held = { program: heldSource.program, stealthProgram: heldSource.program,
   compiledBytes: heldSource.compiled.bytes, projectionPages: heldSource.program.v2.artifact.pages };
 const product = nalatiProductRows(original, held, render);
 
-test('witness bytes and species pages retain their separate original budget charges', () => {
-  const witness = nalatiProductRows({ ...original, witnessBytes: original.witnessBytes + 7 }, held, render);
-  expect(witness.serverBudget.memory - product.serverBudget.memory).toBe(7);
-  expect(witness.budgets.sim.resident - product.budgets.sim.resident).toBe(7);
-  expect(witness.budgets.sim.compressed - product.budgets.sim.compressed).toBe(7);
+// WASM-HOST H13: no ABI-1 witness ships, so the species program charges only its pages and module.
+test('species pages retain their original budget charge', () => {
   const pages = nalatiProductRows({ ...original, program: { ...original.program, script: { ...original.program.script, pages: original.program.script.pages + 1 } } }, held, render);
   expect(pages.serverBudget.memory - product.serverBudget.memory).toBe(2 * 65536);
   expect(pages.budgets.sim.resident - product.budgets.sim.resident).toBe(2 * 65536);
@@ -48,9 +44,7 @@ test('separate headers own their admitted file rows and budget storage', () => {
   expect(again).toStrictEqual(product);
 });
 
-test('invalid explicit species page and witness costs refuse before composition', () => {
-  for (const witnessBytes of [-1, Number.NaN, Infinity, 0.5, Number.MAX_SAFE_INTEGER + 1])
-    expect(() => nalatiProductRows({ ...original, witnessBytes }, held, render)).toThrow('Invalid species program costs');
+test('invalid explicit species page costs refuse before composition', () => {
   for (const pages of [0, -1, Number.NaN, Infinity, 0.5])
     expect(() => nalatiProductRows({ ...original, program: { ...original.program, script: { ...original.program.script, pages } } }, held, render)).toThrow('Invalid species program costs');
 });
