@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { parseHeldSlots } from '@wildshard/format/heldArms';
-import slots from '../src/boot/mountedLoadout.json' with { type: 'json' };
+import slots from '../src/data/mountedLoadout.json' with { type: 'json' };
 import { nalatiLateHeldNames } from '../src/generators/modelBindings';
 
 const file = 'weapons/spear.json', pool = 'models/held/spear.glb';

@@ -24,3 +24,14 @@
 - Checked: `wildshard check`, `pnpm check`, `pnpm test:shards` (45
   files), and the CI21 candidate suite on a locally sealed producer
   (42 files, 113 tests).
+
+## Held slots ship the build's own Kokpar program
+
+- Nalati's ring-2 taming journey went red on 069cf8b: held/slots.json
+  shipped boot/mountedLoadout.json raw, and the golden bow's reward kept a
+  frozen ABI-1 copy of the Kokpar round program naming the retired witness
+  module 73c2e912, which the shard file no longer ships.
+- The build now writes held/slots.json from that file with the reward's
+  program set to the build's own Kokpar program, refusing unless there is
+  exactly one. Guard: test/ci/taming-journey.test.mjs (every program row
+  names a shipped module); the owned, stealth and aqbars journeys pass too.

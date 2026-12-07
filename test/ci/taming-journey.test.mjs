@@ -146,7 +146,7 @@ export async function earnTameKokparTitan(t, finish) {
     console.log(`taming-journey ${JSON.stringify({ walkTicks, promptTick, breakingTick, bondedTick: host.state.tick, throws, elapsedMs: Math.round(performance.now() - started) })}`);
     });
     await t.test('every program row names a module the shard file ships', () => {
-      // The held bow carries a frozen copy of the kokpar row (boot/mountedLoadout.json, boot/bowVariant.json): a kokpar
+      // The held bow fires the kokpar row (the build swaps its own into data/mountedLoadout.json's reward; boot/bowVariant.json): a kokpar
       // change that leaves it behind ships a bow naming a module the shard file no longer has (KOK-1 review).
       const json = readdirSync(directory, { recursive: true }).filter(name => name.endsWith('.json')).map(name => readFileSync(join(directory, name), 'utf8'));
       // By hash: the Titan's combined row names its module under wasm/ while the bytes ship as a bin blob.

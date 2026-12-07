@@ -37,6 +37,7 @@ import { nalatiGeographyProgram } from './geographyProgram';
 import { CAIRN, EAGLE_ROCK } from './layout';
 import crowdProjection from '../data/crowdProjection.json' with {type:'json'};
 import crowdView from '../data/crowdView.json' with { type: 'json' };
+import mountedLoadout from '../data/mountedLoadout.json' with { type: 'json' };
 import { buildEliteEntryPageRows } from './eliteEntryRows';
 import { nalatiStrikeRows, nalatiGoldenKingRows } from './kurganRows';
 import { strike } from '@wildshard/sdk/species';
@@ -192,6 +193,23 @@ export function nalatiChargeBlob(charge: NalatiChargeProgram): NamedBlob {
   // WASM-HOST H13: the charge runs as an ABI v2 sim module; its contract is the decision frame's own
   return nameBlob(NALATI_CHARGE_MODULE, 'wasm', charge.wasm, { critical: true, script: decisionContract(charge.rows.script) });
 }
+/** The golden bow's reward fires the Kokpar round program. The slots ship the build's own program, never the frozen copy
+ *  in data/mountedLoadout.json: after WASM-HOST H13 that copy named the retired ABI-1 module, which the shard file no
+ *  longer ships (ring-2 taming journey, ci 47726682209). */
+export function nalatiHeldSlotsBlob(kokpar: NalatiKokpar): NamedBlob {
+  const rows: unknown = structuredClone(mountedLoadout);
+  let swapped = 0;
+  const visit = (value: unknown): void => {
+    if (Array.isArray(value)) { for (const item of value) visit(item); return; }
+    if (value === null || typeof value !== 'object') return;
+    const program: unknown = Reflect.get(value, 'program');
+    if (program !== null && typeof program === 'object' && Reflect.get(program, 'script') !== undefined) { Reflect.set(value, 'program', kokpar.program); swapped++; }
+    for (const item of Object.values(value)) visit(item);
+  };
+  visit(rows);
+  if (swapped !== 1) throw new Error(`Nalati held slots carry ${String(swapped)} programs; the bow reward carries exactly one`);
+  return nameBlob('held/slots.json', 'json', new TextEncoder().encode(encodeCanonicalJson(rows)), { critical: true, jsonSchema: registeredJsonSchema('held/slots.json') });
+}
 function heldModule(held: NalatiHeldRows['held']): PhysicalOutput {
   const selected = held.program.v2.artifact;
   return {name:'behaviour/nalati.held-weapons.wasm',kind:'wasm',source:held.compiled.source,
@@ -205,7 +223,7 @@ const NALATI_L1_PAIRS=[0,1,2,3].flatMap(z=>[0,1].map(x=>({name:`world/terrain/gr
 const audioFieldSources=Object.entries(audioSceneInput.fields.channels).map(([id,row])=>({name:row.data.file,kind:'bin' as const,source:`data/audio-${id}.bin`,options:{critical:true,decoded:row.count*4}}));
 /** Keep the original intake order when fresh metadata supplies the existing shape locators. */
 type PhysicalOutput = NonNullable<ProjectOutput['blobs']>[number];
-const outputBlobs = <Floor extends NamedBlob>(shapeSources: readonly (PhysicalOutput | Floor)[], floors: readonly Floor[], carried: readonly (PhysicalOutput | Floor)[], carvings: readonly (PhysicalOutput | Floor)[], held: readonly (PhysicalOutput | Floor)[], render: readonly (PhysicalOutput | Floor)[], geography: readonly (PhysicalOutput | Floor)[], views: readonly (PhysicalOutput | Floor)[] = [], kokparModule: readonly (PhysicalOutput | Floor)[] = [], ridingModules: readonly (PhysicalOutput | Floor)[] = [], titanModules: readonly (PhysicalOutput | Floor)[] = [], admissionModules: readonly (PhysicalOutput | Floor)[] = [], chargeModules: readonly (PhysicalOutput | Floor)[] = []): readonly (PhysicalOutput | Floor)[] => [{name:'held/slots.json',kind:'json' as const,source:'boot/mountedLoadout.json',options:{critical:true,jsonSchema:registeredJsonSchema('held/slots.json')}},...chargeModules,...kokparModule,...audioFieldSources,...views,...nalatiPhysicsSources(),...geography,...DRESSING_CONTACT_SOURCES,...carried,...floors,...carvings,...DRESSING_ATLAS_SOURCES,...shapeSources,...titanModules,...held,...ridingModules,...admissionModules,{name:"practice/card.webp",kind:"image",source:"explore/playground-horse.webp"},...render];
+const outputBlobs = <Floor extends NamedBlob>(shapeSources: readonly (PhysicalOutput | Floor)[], floors: readonly Floor[], carried: readonly (PhysicalOutput | Floor)[], carvings: readonly (PhysicalOutput | Floor)[], held: readonly (PhysicalOutput | Floor)[], render: readonly (PhysicalOutput | Floor)[], geography: readonly (PhysicalOutput | Floor)[], views: readonly (PhysicalOutput | Floor)[] = [], kokparModule: readonly (PhysicalOutput | Floor)[] = [], ridingModules: readonly (PhysicalOutput | Floor)[] = [], titanModules: readonly (PhysicalOutput | Floor)[] = [], admissionModules: readonly (PhysicalOutput | Floor)[] = [], chargeModules: readonly (PhysicalOutput | Floor)[] = []): readonly (PhysicalOutput | Floor)[] => [...chargeModules,...kokparModule,...audioFieldSources,...views,...nalatiPhysicsSources(),...geography,...DRESSING_CONTACT_SOURCES,...carried,...floors,...carvings,...DRESSING_ATLAS_SOURCES,...shapeSources,...titanModules,...held,...ridingModules,...admissionModules,{name:"practice/card.webp",kind:"image",source:"explore/playground-horse.webp"},...render];
 /** Full original output template, with the defining species source supplied explicitly. */
 export interface NalatiOutputRows {
   blobs: readonly PhysicalOutput[];
@@ -459,7 +477,7 @@ export async function prepareOutput(ctx: ProjectGenerationContext): Promise<Nala
     const bytes = paintFiles.get(row.source);
     if (bytes === undefined) throw new Error(`Missing owned paint shape ${row.source}`);
     return nameBlob(row.name, row.kind, bytes);
-  })], runtime.floors.map(floor => nameBlob(floor.name, 'bin', floor.bytes)), [propBlob,phoneCrags], carvings, held, [...renderPairs, ...coarseTiles], ownedGeography, views, [kokpar.blob, kokpar.courseBlob], ridingModules, nalatiTitanBlobs(titan), nalatiAdmissionBlobs(admissionBank), [nalatiChargeBlob(charge)]));
+  })], runtime.floors.map(floor => nameBlob(floor.name, 'bin', floor.bytes)), [propBlob,phoneCrags], carvings, held, [...renderPairs, ...coarseTiles], ownedGeography, views, [nalatiHeldSlotsBlob(kokpar.rows), kokpar.blob, kokpar.courseBlob], ridingModules, nalatiTitanBlobs(titan), nalatiAdmissionBlobs(admissionBank), [nalatiChargeBlob(charge)]));
   const publishedFiles=[...sources.map(source=>source.file),...modelBlobs.map(blob=>blob.file),...namedFiles,...taming.files,places.file,crags.file,dressingBlob.file,specimenBank.file,speciesBank.file,...people.map(blob=>blob.file),...terrainDraws.map(blob=>blob.file),...grassBlobs.map(blob=>blob.file)];
   const fileByName=new Map(publishedFiles.flatMap(file=>file.name===undefined?[]:[[file.name,file] as const]));
   const slotSource=sources.find(source=>source.file.name==='held/slots.json');
