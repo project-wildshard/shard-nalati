@@ -241,7 +241,7 @@ jobs:
     runs-on: ubuntu-latest
     # SF24: the images-only cook encodes every texture cold; its wait timed out at 10 min (run 46005149140), and the cook
     # measured 1845.83 s (run 46050865905). It starts about 10 min in; its test limit is 45 min (J439).
-    timeout-minutes: 70
+    timeout-minutes: 85
     env:
       APP_CLIENT_ID: ${{ secrets.APP_CLIENT_ID }}
     steps:
@@ -394,7 +394,8 @@ jobs:
       - name: Cook and play only served live-herd files
         if: steps.ring2.outputs.play == 'true'
         # SF24: the images-only cook encodes every texture cold; it measured 1845.83 s (run 46050865905) under a 45 min limit, plus 5 min for prepare.
-        timeout-minutes: 52
+        # HOST-AUDIT (2026-12-09): 2267 to 2967 s on engine 0.1.130 under runner load, so the test's limit is 65 min.
+        timeout-minutes: 67
         run: |
           until [ -f "$RUNNER_TEMP/cook.exit" ]; do sleep 2; done
           cat "$RUNNER_TEMP/cook.log"
