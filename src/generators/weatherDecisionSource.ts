@@ -60,7 +60,7 @@ export async function weatherDecision(ctx: Pick<ProjectGenerationContext, 'cache
       if (bytes === undefined || bytes.length === 0) throw new Error(`Missing original weather source: ${name}`);
       return [name, text.decode(bytes)];
     }));
-    const source = { id: 'nalati.weather', abi: '1.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`, source: 'behaviour/weather.as',
+    const source = { id: 'nalati.weather', abi: '2.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`, source: 'behaviour/weather.as',
       binding: { shard: true }, pages: 1, onFail: 'hold', on: ['signal'], tick: null, stateVersion: 1, state: [], params: {},
       reads: ['field', 'random', 'groundHeight', 'radial'], commands: ['channel'], fields: aliases(FIELDS), channels: aliases(CHANNELS), signals: aliases(SIGNALS) };
     const dual = await compile(source, { fields: registry(FIELDS), channels: registry(CHANNELS), signals: registry(SIGNALS) }, authored,

@@ -482,10 +482,6 @@
         {
           "targetPath": "test/fixtures/nalati-weather-original.json",
           "targetBlob": "bb05687dfded1913f22bad7fa0b299ebad1856ff"
-        },
-        {
-          "targetPath": "test/fixtures/nalati-weather-original.wasm",
-          "targetBlob": "5b6e72e08d0f946542922facc906ab8ae5551be2"
         }
       ]
     },
@@ -532,10 +528,6 @@
         {
           "targetPath": "test/fixtures/nalati-weather-original.json",
           "targetBlob": "bb05687dfded1913f22bad7fa0b299ebad1856ff"
-        },
-        {
-          "targetPath": "test/fixtures/nalati-weather-original.wasm",
-          "targetBlob": "5b6e72e08d0f946542922facc906ab8ae5551be2"
         }
       ]
     },
@@ -1534,7 +1526,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-species-files.json",
-      "targetBlob": "22d0efcf94c0f0f6a2116b6752168d8b0e29bcdc"
+      "targetBlob": "edc8903189fdd1e55f1320ddf1849ba8af65ebc7"
     },
     {
       "targetPath": "test/fixtures/nalati-specimens-original.json",
@@ -1595,10 +1587,6 @@
     {
       "targetPath": "test/fixtures/nalati-weather-original.json",
       "targetBlob": "bb05687dfded1913f22bad7fa0b299ebad1856ff"
-    },
-    {
-      "targetPath": "test/fixtures/nalati-weather-original.wasm",
-      "targetBlob": "5b6e72e08d0f946542922facc906ab8ae5551be2"
     },
     {
       "targetPath": "test/fixtures/nalati-weather.ts",

@@ -45,7 +45,7 @@ export async function nalatiKokparRows(project: ProjectionCompiler, authored: Re
     ...quest.featherElites.map((_, i) => `qElite${i}`)], signals = ['bow', 'step', 'win', 'quest', 'carving', 'feathers'];
   const aliases = (values: readonly string[]): Record<string, string> => Object.fromEntries(values.map(name => [name, name]));
   const registry = (values: readonly string[]): Map<string, number> => new Map([...values].sort((a, b) => a < b ? -1 : a > b ? 1 : 0).map((name, i) => [name, i + 1]));
-  const row = { id: 'nalati.kokpar', abi: '1.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`, source: 'behaviour/kokpar.as',
+  const row = { id: 'nalati.kokpar', abi: '2.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`, source: 'behaviour/kokpar.as',
     binding: { shard: true }, pages: 1, onFail: 'hold', on: ['signal'], tick: null, stateVersion: 1, state: [],
     params: { clues: quest.clueFlags.length, elites: quest.featherElites.length, feathers: quest.featherFlags.length, homeX: k.x, homeZ: k.z, fieldRadius: Math.max(k.rx, k.rz) + 22,
       goal0X: goals[0]?.x ?? 0, goal0Z: goals[0]?.z ?? 0, goal1X: goals[1]?.x ?? 0, goal1Z: goals[1]?.z ?? 0, goalReach: KOKPAR_GOAL_REACH },

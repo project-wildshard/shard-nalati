@@ -30,7 +30,7 @@ export async function nalatiRidingRows(compile, read, ecology) {
   }));
   const text = [...authored.values()].join('\n'), names = prefix => [...new Set([...text.matchAll(new RegExp(`${prefix}\\.([A-Za-z0-9_]+)`, 'g'))].map(match => match[1]))];
   const fields = names('Field'), channels = names('Channel'), signals = names('Signal');
-  const row = { id: 'nalati.mounts', abi: '1.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`, source: 'behaviour/mounts.as', binding: { shard: true }, pages: 1, onFail: 'hold', on: ['signal'], tick: null,
+  const row = { id: 'nalati.mounts', abi: '2.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`, source: 'behaviour/mounts.as', binding: { shard: true }, pages: 1, onFail: 'hold', on: ['signal'], tick: null,
     stateVersion: 1, state: [], params: {}, reads: ['field', 'radial'], commands: ['channel'], fields: aliases(fields), channels: aliases(channels), signals: aliases(signals) };
   const coordinator = authored.get('behaviour/tamingCoordinator.as') ?? '';
   const dual = await compile(row, { fields: registry(fields), channels: registry(channels), signals: registry(signals) }, authored, { asLineCeiling: 3184, projectSource: 'behaviour/mountsProject.as', worldActions: true,

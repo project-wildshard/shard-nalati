@@ -16,7 +16,7 @@ const channels=['x','z','accept','attempts','yaw','start','count','variant','rad
 const signals=['steer','riderDamage','spot','accept','begin','yaw','packPlan','dogPlan','herdStart','herdMember','foal','pack','bond','dog','restoreBounds','restorePack','restoreBody','restoreBond','speed','whistle','scare','firstRaid','damage','dispatch','argymaqTick','eliteRule','eliteAux','eliteDamage','visibility','downwind','hearing'];
 const aliases=(values: readonly string[]): Record<string, string> =>Object.fromEntries(values.map(name=>[name,name]));
 const registry=(values: readonly string[]): ReadonlyMap<string, number> =>new Map([...values].sort((a,b)=>a<b?-1:a>b?1:0).map((name,index)=>[name,index+1]));
-const source={id:'nalati.admission',abi:'1.0',side:'sim',module:`blobs/wasm/${'0'.repeat(64)}.wasm`,source:'behaviour/admission.as',
+const source={id:'nalati.admission',abi:'2.0',side:'sim',module:`blobs/wasm/${'0'.repeat(64)}.wasm`,source:'behaviour/admission.as',
   binding:{shard:true},pages:1,onFail:'hold',on:['signal'],tick:null,stateVersion:1,state:[],params:{},
   reads:['field','random','radial'],commands:['channel'],fields:aliases(fields),channels:aliases(channels),signals:aliases(signals)};
 const registries={fields:registry(fields),channels:registry(channels),signals:registry(signals)};

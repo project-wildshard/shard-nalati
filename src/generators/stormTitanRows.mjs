@@ -24,7 +24,7 @@ fields.push('zzzLandSeconds','zzzLandRadius','zzzLandingCapacity',...Array.from(
 channels.push(...Array.from({length:8},(_,i)=>['on','t','x','z','strike','hurt'].map(key=>`zzzLanding${i}${key}`)).flat());
 const aliases = names => Object.fromEntries(names.map(name => [name,name]));
 const registry = names => new Map([...names].sort((a,b) => a < b ? -1 : a > b ? 1 : 0).map((name,index) => [name,index+1]));
-const source = { id:'nalati.titan',abi:'1.0',side:'sim',module:`blobs/wasm/${'0'.repeat(64)}.wasm`,source:'behaviour/titan.as',
+const source = { id:'nalati.titan',abi:'2.0',side:'sim',module:`blobs/wasm/${'0'.repeat(64)}.wasm`,source:'behaviour/titan.as',
   binding:{shard:true},pages:1,onFail:'hold',on:['signal'],tick:null,stateVersion:1,state:[],params:{},
   reads:['field','random'],commands:['channel'],fields:aliases(fields),channels:aliases(channels),signals:aliases(signals) };
 

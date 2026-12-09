@@ -113,7 +113,7 @@
         "individual original file loans are detached and unknown names refuse"
       ],
       "fixturePath": "test/fixtures/nalati-species-files.json",
-      "fixtureBlob": "22d0efcf94c0f0f6a2116b6752168d8b0e29bcdc",
+      "fixtureBlob": "edc8903189fdd1e55f1320ddf1849ba8af65ebc7",
       "fixtureSourceRepository": "project-wildshard/shard-nalati",
       "fixtureSourceRevision": "aa2a7d1153588897c87d4bad724f6f47e6909972",
       "observationHelper": {

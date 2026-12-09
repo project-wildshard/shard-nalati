@@ -2,7 +2,7 @@
   {
     "path": "src/shards/nalati-grasslands/data/species.generated.json",
     "bytes": 5696308,
-    "sha256": "55964d07c8780d3eaa9bd1c272c34766fd0b02925680a88a57d749efd074a8c1"
+    "sha256": "6fc8940716421b9c4a03a1f19feadcce5ed457edf7d4e9b5b9482d05b448bd28"
   },
   {
     "path": "src/static/assets/nalati-grasslands/baked/bodies-e726016c96012cee10c1b352bca450cccda2dc387410a11732a26edab74235b6.bin",
@@ -16,7 +16,7 @@
   },
   {
     "path": "src/shards/nalati-grasslands/behaviour/held-weapons.generated.wasm",
-    "bytes": 19976,
-    "sha256": "a35c2e6a3527a6e3509d7df83b76c203878bba6b806eb92ef03de1b963d316d5"
+    "bytes": 20145,
+    "sha256": "75026c7f5a72d8a34b7108fb67b0acef34b7f3c7ae1952012b187f9b4e2d2c4e"
   }
 ]

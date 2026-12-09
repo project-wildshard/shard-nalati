@@ -39,12 +39,12 @@
     "check:candidate": "node --test test/select-candidate.test.mjs test/installed-engine.test.mjs"
   },
   "dependencies": {
-    "@wildshard/build": "0.9.21",
-    "@wildshard/cli": "0.9.21",
-    "@wildshard/dev": "0.9.21",
-    "@wildshard/format": "npm:@wildshard/shard-format@0.87.1",
-    "@wildshard/kit": "0.9.21",
-    "@wildshard/sdk": "0.9.21",
+    "@wildshard/build": "0.10.0",
+    "@wildshard/cli": "0.10.0",
+    "@wildshard/dev": "0.10.0",
+    "@wildshard/format": "npm:@wildshard/shard-format@0.88.3",
+    "@wildshard/kit": "0.10.0",
+    "@wildshard/sdk": "0.10.0",
     "playwright": "1.65.0",
     "three": "0.186.0",
     "valibot": "1.5.0"
@@ -146,19 +146,19 @@
     "overrides": {
       "binaryen": "npm:@pre-bundled/binaryen@132.0.0-patch-1",
       "assemblyscript>binaryen": "npm:@pre-bundled/binaryen@131.0.0-nightly.20260721-patch-1",
-      "@wildshard/sdk>@wildshard/format": "npm:@wildshard/shard-format@0.87.1",
-      "@wildshard/build>@wildshard/format": "npm:@wildshard/shard-format@0.87.1",
-      "@wildshard/dev>@wildshard/format": "npm:@wildshard/shard-format@0.87.1",
-      "@wildshard/upload>@wildshard/format": "npm:@wildshard/shard-format@0.87.1",
-      "@wildshard/kit>@wildshard/shard-format": "0.87.1",
-      "@wildshard/build": "0.9.21",
-      "@wildshard/upload": "0.9.21",
-      "@wildshard/sdk": "0.9.21",
-      "@wildshard/kit": "0.9.21",
-      "@wildshard/dev": "0.9.21",
-      "@wildshard/format": "npm:@wildshard/shard-format@0.87.1",
-      "@wildshard/cli": "0.9.21",
-      "@wildshard/engine": "0.1.125"
+      "@wildshard/sdk>@wildshard/format": "npm:@wildshard/shard-format@0.88.3",
+      "@wildshard/build>@wildshard/format": "npm:@wildshard/shard-format@0.88.3",
+      "@wildshard/dev>@wildshard/format": "npm:@wildshard/shard-format@0.88.3",
+      "@wildshard/upload>@wildshard/format": "npm:@wildshard/shard-format@0.88.3",
+      "@wildshard/kit>@wildshard/shard-format": "0.88.3",
+      "@wildshard/build": "0.10.0",
+      "@wildshard/upload": "0.10.0",
+      "@wildshard/sdk": "0.10.0",
+      "@wildshard/kit": "0.10.0",
+      "@wildshard/dev": "0.10.0",
+      "@wildshard/format": "npm:@wildshard/shard-format@0.88.3",
+      "@wildshard/cli": "0.10.0",
+      "@wildshard/engine": "0.1.129"
     }
   },
   "binDependencies": {
@@ -168,7 +168,7 @@
   },
   "binDependenciesInstaller": "pnpm",
   "wildshard": {
-    "migrated": "0.9.21"
+    "migrated": "0.10.0"
   },
   "binDependenciesProjectSettings": false
 }

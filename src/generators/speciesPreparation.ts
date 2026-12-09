@@ -45,7 +45,7 @@ export async function prepareNalatiSpecies(raw: Uint8Array, sources: ReadonlyMap
   const fields = names('Field'), channels = names('Channel'), signals = names('Signal');
   const aliases = (values: readonly string[]): Record<string, string> => Object.fromEntries(values.map(name => [name, name]));
   const registry = (values: readonly string[]): Map<string, number> => new Map([...values].sort((a, b) => a < b ? -1 : a > b ? 1 : 0).map((name, index) => [name, index + 1]));
-  const source = { id: 'nalati.held-weapons', abi: '1.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`, source: 'behaviour/heldWeapons.as',
+  const source = { id: 'nalati.held-weapons', abi: '2.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`, source: 'behaviour/heldWeapons.as',
     binding: { shard: true }, pages: 1, onFail: 'hold', on: ['signal'], tick: null, stateVersion: 1, state: [], params: {}, reads: ['field'], commands: ['channel'],
     fields: aliases(fields), channels: aliases(channels), signals: aliases(signals) };
   // 3,184 checked-in lines plus the same five generated weak-point lines.
