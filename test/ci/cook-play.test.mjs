@@ -24,7 +24,10 @@ const require=createRequire(import.meta.url);
 
 // J439: the images-only cook encodes every texture cold; CI 46050865905 measured 1845.83 s, so the limit is about 1.5x,
 // plus 5 min for prepare (its recorder's limit is 300 s; Linux WebKit enters in 210 to 260 s, publish.yml FR-A13).
-test('the real cooked Nalati walks and resumes using only served server files',{timeout:3_000_000},async()=>{
+// HOST-AUDIT (2026-12-09): on engine 0.1.130 the same cook measured 2267 to 2967 s as hosted-runner load rose
+// (CI 48354982915, 48372721210), and twice the 3000 s limit cut a passing run off after "live herd moved, five
+// restored ticks". 3900 s keeps it inside the job's 70 min.
+test('the real cooked Nalati walks and resumes using only served server files',{timeout:3_900_000},async()=>{
  const parent=process.env.WS_PROOF_SCRATCH??tmpdir();mkdirSync(parent,{recursive:true});
  const root=mkdtempSync(join(parent,'nalati-cook-')),worlds=[];mkdirSync(resolve('tmp'),{recursive:true});
  // The product copy stays in the repo: pack reads the shard version from the nearest package.json (CI 47089192288).
