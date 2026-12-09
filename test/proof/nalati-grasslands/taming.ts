@@ -44,7 +44,10 @@ export async function nalatiTamingWitness(rapier: Rapier, assets: ReadonlyMap<st
   // Declared assembly reads the product's shardfile, including its spawn.
   // Keep every shipped section/blob; replace only this documented fixture start.
   const x = spawnX + 2, z = spawnZ, fixture = { ...product.shardfile, spawn: { x, y: heightAt(x, z) + 0.1, z, yaw: 0 } };
-  const preparation = { shard: fixture, assets, rapier, product: { ...product, shardfile: fixture } }, entry = prepareHeadlessRuntime;
+  // HOST-AUDIT HA29: the native start is `world/waypoints`' start post, so the documented start moves that post too
+  const start = { id: 'start', kind: 'respawn', at: [x, fixture.spawn.y, z], yaw: 0, start: true };
+  const section = ((name: string): unknown => name === 'world/waypoints' ? { posts: [start] } : product.section(name as never)) as typeof product.section;
+  const preparation = { shard: fixture, assets, rapier, product: { ...product, shardfile: fixture, section } }, entry = prepareHeadlessRuntime;
   const first = await createNativeProofResident(preparation, entry);
   let restored: Awaited<ReturnType<typeof createNativeProofResident>> | undefined;
   try {

@@ -2,11 +2,11 @@
   {
     "path": "src/shards/nalati-grasslands/data/heldWeapons.generated.json",
     "bytes": 47462,
-    "sha256": "9bae4ff0a967fdffe73e090df869e8519674fc42174813bb5999584a9e292700"
+    "sha256": "760c383897a15891cb622c4573859b2219eb0800fd38a03f45bf39a0338f1b0f"
   },
   {
     "path": "src/shards/nalati-grasslands/data/stealth.generated.json",
     "bytes": 18415,
-    "sha256": "37961b023e0255a78528d1de3ff6a643684c68e982a7c6e97fe0606aa60df2fe"
+    "sha256": "f5a4e93b7292a7a4f7123d49fe72d38c0977dbe3f23d95cb6db6243d3271cf86"
   }
 ]

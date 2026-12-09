@@ -5,6 +5,7 @@ import type {PrepareHeadlessRuntime} from '@wildshard/sdk/headless/host/headless
 import {ledgerPorts} from '@wildshard/sdk/internal/engine/game/plugin/simulation';
 import {openArenaArrows,openArenaOf,prepareOpenArena,type NativeOpenArena} from '@wildshard/sdk/internal/engine/game/boss/openArenaNative';
 import {HEADLESS_ARENA} from '@wildshard/sdk/internal/engine/game/boss/headlessArenaViews';
+import {installSimReads,simReadsSection} from '@wildshard/engine/game/shardfile/simReads';
 import {prepareNalatiPatrol,nalatiPatrolOf,type NalatiPatrolExtras} from './nalati-patrol-native';
 import {withNalatiCompanions} from './nalati-companions-native';
 import {withNalatiWeapons} from './nalati-weapons-native';
@@ -27,6 +28,9 @@ export async function prepareNalatiTitan(preparation:Parameters<PrepareHeadlessR
   const composed=withNalatiWeapons(withNalatiCompanions(async input=>{
     const base=await patrol(input);
     return {...base,install:(host,context)=>{
+      // WASM-HOST H18: the product's sim reads go first, as the tick worker's resident installs them; the arena refuses a
+      // frame slot no sim read covers (the server runs no view module). The proof resident installs none of its own.
+      installSimReads(host,simReadsSection(undefined,input.product));
       // Bind before base.install registers that same native weather clock.
       arena.cover(host);base.install(host,context);
       arena.install(host,{presentation:HEADLESS_ARENA,commands:context.commands,ledger:ledgerPorts(context.emit),restoring:context.restoring,closedInputOwner:extras?.closedInputOwner});

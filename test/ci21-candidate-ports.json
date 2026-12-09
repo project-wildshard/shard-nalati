@@ -558,7 +558,7 @@
       "sourcePath": "test/nalati-titan-decisions.test.ts",
       "sourceBlob": "5aceb3b6dec8788acd618c6afd6188d9f620af8c",
       "targetPath": "test/ci21-candidate/nalati-titan-decisions.test.ts",
-      "targetBlob": "20335ad6a553a3ef4e05dbc296ac4aa88a43c04c",
+      "targetBlob": "380cc40ea5a3f3e9fb4759a0b4bfe3689b9f6b7a",
       "originalTests": [
         "selected Titan spear retains the frozen 10 Hz trace, lock point, strike window and borrowed RNG",
         "storm riders complete circle, committed charge and open flank without a second state owner",
@@ -585,30 +585,19 @@
       "sourcePath": "test/balbal-v2.test.ts",
       "sourceBlob": "fb4e968f7b038400297f027d3bbc6f7fc655ea23",
       "targetPath": "test/ci21-candidate/balbal-v2.test.ts",
-      "targetBlob": "c5513a2edab7acb1eae5fe2822f4b5b518829153",
+      "targetBlob": "f0f3c16eef2e9d20d588bbe738e3485aaf884e35",
       "originalTests": [
-        "Balbal ABI2 preserves the frozen callback trace, twenty defaults and original memory continuation",
-        "ABI2 retains same-call native Wedge contact, reach refusal and both ordered sounds",
         "the selected creature artifact is admitted in the complete emitted inventory as the held v2 module",
         "selected Balbal capture refuses missing fields and retired owners without native memory or effects",
-        "retirement from native contact reach cannot publish hurt or either sound",
-        "AS request-tag policy retains legacy equipment fallback, visibility and stow precedence"
+        "retirement from native contact reach cannot publish hurt or either sound"
       ],
       "fixturePath": "test/fixtures/balbal-projection-original.json",
       "fixtureBlob": "49d5c95d7db8d7c8b6b1163f61cdbc9ec69095b0",
-      "changes": "All seven original cases, 3000 callback frames, complete ABI1 oracle, signals and native retirement/refusal checks retained. Public engine/SDK imports, fixture path depth and typed property spelling only. Real ActorProjectionV2 consumes the same original frozen author JSON, now pinned at the owner. No engine removal/default admission before C10/C11.",
+      "changes": "All seven original cases, 3000 callback frames, complete ABI1 oracle, signals and native retirement/refusal checks retained. Public engine/SDK imports, fixture path depth and typed property spelling only. Real ActorProjectionV2 consumes the same original frozen author JSON, now pinned at the owner. No engine removal/default admission before C10/C11. HOST-AUDIT HA27 (engine 0.1.130 deleted ABI 1): the three cases that ran the frozen ABI1 oracle beside ABI2 are retired with it, and so is the oracle.",
       "additionalFixtures": [
         {
           "targetPath": "test/fixtures/projectedCreature.ts",
           "targetBlob": "9b12e201d92865017db58348e6d18fa3ba641247"
-        },
-        {
-          "targetPath": "test/fixtures/originalBalbal.ts",
-          "targetBlob": "57fcc7b584e05db7af948528c2a792f8712af960"
-        },
-        {
-          "targetPath": "test/fixtures/originalBalbalRows.json",
-          "targetBlob": "cef40a07693ed779d1de0ff645c555fe60d75f28"
         }
       ]
     },
@@ -936,7 +925,7 @@
       "sourcePath": "test/native-oracle.test.ts",
       "sourceBlob": "06d68e9e94ea5850fc9281cebbf7f0f3f5566222",
       "targetPath": "test/ci21-candidate/nalati-native-oracle.test.ts",
-      "targetBlob": "30cea57e630c1ee7fc328a70bcf59f2760f5d4ce",
+      "targetBlob": "f9158e6929a95e19ef9cea4b6993b7855a44132a",
       "originalTests": [
         "the fenced typed Nalati oracle retains every former boot byte",
         "the fenced typed Nalati oracle retains every former assembly byte"
@@ -1166,7 +1155,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-held-files.json",
-      "targetBlob": "c6ec66508f27276e81000067e62bacb6b85b6d00"
+      "targetBlob": "dc3a324dfe4c54a5eb3bd16d341232b911c1f19f"
     },
     {
       "targetPath": "test/fixtures/nalati-held-loan.ts",
@@ -1762,7 +1751,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-titan-native.ts",
-      "targetBlob": "5b5f38969e366cb3b403219a57653e2e5a708e65"
+      "targetBlob": "b87b5926893f87b6e8b1deabdd2092293f6942f7"
     },
     {
       "targetPath": "test/fixtures/nalati-verbs.ts",
@@ -1775,10 +1764,6 @@
     {
       "targetPath": "test/fixtures/native-rapier-file.ts",
       "targetBlob": "5810a64ea78ac81c784c4303bbf4eb37f8e227ad"
-    },
-    {
-      "targetPath": "test/fixtures/originalBalbal.ts",
-      "targetBlob": "57fcc7b584e05db7af948528c2a792f8712af960"
     },
     {
       "targetPath": "test/fixtures/projectedCreature.ts",
@@ -1866,7 +1851,7 @@
     },
     {
       "targetPath": "test/proof/nalati-grasslands/taming.ts",
-      "targetBlob": "0881bd1e42aa5f01835fb9b65277b7a9771a4b60"
+      "targetBlob": "6805e6ded75d968fc75af5f10044bf4ee4895f85"
     },
     {
       "targetPath": "test/proof/nalati-grasslands/tamingPilot.ts",
@@ -2020,7 +2005,6 @@
     "test/fixtures/native-program.ts",
     "test/fixtures/native-rapier-file.ts",
     "test/fixtures/original-script-order.ts",
-    "test/fixtures/originalBalbal.ts",
     "test/fixtures/productFile.ts",
     "test/fixtures/projectedCreature.ts",
     "test/fixtures/restoreEncounterBrains.ts",

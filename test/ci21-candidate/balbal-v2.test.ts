@@ -9,10 +9,8 @@ import { Scope } from '@wildshard/sdk/headless/app/scope';
 import { app } from '@wildshard/sdk/internal/engine/app/runtime';
 import type { Animal } from '@wildshard/sdk/internal/engine/entities/AnimalView';
 import type { ThinkCtx } from '@wildshard/sdk/internal/engine/entities/species/registry';
-import type { DamageRequest } from '@wildshard/sdk/internal/engine/combat/pipeline';
 import { ReturnProgram } from '@wildshard/sdk/internal/engine/game/population/returnProgram';
 import { BALBAL_SPECIES } from '../fixtures/projectedCreature';
-import { BALBAL_SPECIES as ORIGINAL } from '../fixtures/originalBalbal';
 import { legacyDouble } from '@wildshard/sdk/headless/test/FakeGame';
 import { CreatureGuestSchema } from '@wildshard/format/speciesBookRows';
 import { ReturnProgramSchema } from '@wildshard/format/namedJsonContracts';
@@ -59,54 +57,6 @@ function owner(): Scope {
   const scope = new Scope('fixture.balbal-v2'); lendNalatiHeld(scope); scope.expose(app, 'levelScope', scope); scope.expose(app, 'equipment', null); return scope;
 }
 
-test('Balbal ABI2 preserves the frozen callback trace, twenty defaults and original memory continuation', () => {
-  const scope = owner(), actual = controls(BALBAL_SPECIES), oracle = controls(ORIGINAL);
-  try {
-    const memories: Record<string, number>[] = [{}, { field: 1, rise: 0 }, { init: 1, field: 1, minX: -2, maxX: 2, minZ: -2, maxZ: 2 }];
-    for (const memory of memories) {
-      const a = fixture(memory), b = fixture(memory);
-      for (let tick = 0; tick < 1000; tick++) {
-        const time = (tick + 1) * .02;
-        for (const f of [a,b]) {
-          f.context.t = time; f.context.calm = tick >= 400 && tick < 500;
-          f.context.player.set(Math.sin(tick * .013) * 3, tick >= 600 && tick < 700 ? 12 : 0, Math.cos(tick * .017) * 3);
-          f.body.mem.dawn = Number(tick >= 800);
-        }
-        oracle.think(b.body,b.context); actual.think(a.body,a.context);
-        expect(a.snapshot()).toStrictEqual(b.snapshot());
-        if (tick % 17 === 0) {
-          const at = new Vector3(.4 + tick % 3,.8,1), request = legacyDouble<DamageRequest>({ sourceTags: tick % 2 === 0 ? ['weapon.javelin'] : ['weapon.sabre'] });
-          expect(actual.damageMul(a.body,at,new Vector3(),request)).toBe(oracle.damageMul(b.body,at,new Vector3(),request));
-        }
-        a.advance(); b.advance();
-      }
-      expect(a.body.mem.balbalThinkAt).toBe(b.body.mem.balbalThinkAt);
-      expect(a.body.mem.balbalPlayerX).toBe(b.body.mem.balbalPlayerX);
-      expect(a.body.mem.balbalPlayerZ).toBe(b.body.mem.balbalPlayerZ);
-    }
-  } finally { scope.dispose(); }
-});
-
-test('ABI2 retains same-call native Wedge contact, reach refusal and both ordered sounds', () => {
-  const scope = owner(), actual = controls(BALBAL_SPECIES), oracle = controls(ORIGINAL);
-  try {
-    for (const reach of [true,false]) for (const radius of [1,3.5 - 1e-9,3.5,3.5 + 1e-9]) for (const angle of [0,.96 - 1e-9,.96,.96 + 1e-9]) {
-      const a = fixture({ init: 1, st: 3, hit: 0 }), b = fixture({ init: 1, st: 3, hit: 0 });
-      for (const f of [a,b]) {
-        f.setAttack(.55); f.context.dt = .1; f.context.t = 7;
-        f.context.player.set(Math.sin(angle) * radius,0,Math.cos(angle) * radius);
-        f.context.reach = () => reach;
-      }
-      oracle.think(b.body,b.context); actual.think(a.body,a.context);
-      expect(a.snapshot()).toStrictEqual(b.snapshot());
-      if (radius === 1 && angle === 0) {
-        expect(a.trace.slice(-2)).toEqual([['sound','sailor_slash'],['sound','coconut_land']]);
-        expect(a.trace.filter(row => row[0] === 'hurt')).toHaveLength(Number(reach));
-      }
-    }
-  } finally { scope.dispose(); }
-});
-
 test('the selected creature artifact is admitted in the complete emitted inventory as the held v2 module', async () => {
   const row = parse(ReturnProgramSchema,generated.presentation.guest.program), candidate = parseReturnProjectionV2(row.v2);
   expect(row.script).toEqual(generated.program.script); expect(row.bytes).toBe(generated.program.bytes);
@@ -150,24 +100,7 @@ test('retirement from native contact reach cannot publish hurt or either sound',
   const scope=owner(),actual=controls(BALBAL_SPECIES),a=fixture({init:1,st:3,hit:0});
   a.setAttack(.55);a.context.dt=.1;a.context.t=7;
   a.context.reach=()=>{scope.dispose();return true;};
-  try{expect(()=>actual.think(a.body,a.context)).toThrow('disposed');expect(a.trace.filter(value=>value[0]==='hurt'||value[0]==='sound')).toEqual([]);}
+  // Engine 0.1.130: a disposed owner holds no raw return module loan, so the refusal names the loan.
+  try{expect(()=>actual.think(a.body,a.context)).toThrow('Missing admitted raw return module loan');expect(a.trace.filter(value=>value[0]==='hurt'||value[0]==='sound')).toEqual([]);}
   finally{scope.dispose();}
-});
-
-
-test('AS request-tag policy retains legacy equipment fallback, visibility and stow precedence',()=>{
-  type Equipment=NonNullable<typeof app.equipment>;
-  const scope=owner(),actual=controls(BALBAL_SPECIES),oracle=controls(ORIGINAL);
-  const tagSets:DamageRequest['sourceTags'][]=[[],['dmg.legacy'],['weapon.javelin'],['weapon.sabre'],['dmg.legacy','weapon.javelin']];
-  const requests:(DamageRequest|undefined)[]=[undefined,...tagSets.map(sourceTags=>legacyDouble<DamageRequest>({sourceTags}))];
-  const equipmentIds:Equipment['current']['row']['id'][]=['weapon.spear','weapon.sabre'];
-  try{
-    for(const id of equipmentIds)for(const visible of [true,false])for(const stowed of [true,false]){
-      const loan=scope.child('equipment');
-      const current=legacyDouble<Equipment['current']>({row:legacyDouble<Equipment['current']['row']>({id})});
-      loan.expose(app,'equipment',legacyDouble<Equipment>({visible,stowed,current}));
-      try{for(const request of requests){const a=fixture({open:1}),b=fixture({open:1}),hit=new Vector3(.4,1,1);expect(actual.damageMul(a.body,hit,new Vector3(),request)).toBe(oracle.damageMul(b.body,hit,new Vector3(),request));}}
-      finally{loan.dispose();}
-    }
-  }finally{scope.dispose();}
 });
