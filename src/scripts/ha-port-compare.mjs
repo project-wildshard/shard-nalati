@@ -1,0 +1,102 @@
+// HOST-AUDIT Z step port proof (lanes ha-zones, w2-nalati; Driftwood's pattern): play two built products side by side over the proof tape plus a walk, then a fight, and
+// compare every body (place, hp, life) and the player every tick, and every blow and death. WS_ENGINE: an engine
+// checkout to run (its own sources), else the installed sdk's engine. WS_WALK_FROM=x,z: stand the player there before the
+// walk (a ford, a camp). WS_PROBE=<module>: its default export (host, tick) => string is compared every tick too (a
+// weather state, a water depth grid). Usage, from the shard repo:
+//   node --experimental-transform-types src/scripts/ha-port-compare.mjs <old dir> <new dir> [walk ticks] [fight body id] [fight ticks]
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+const engineRoot = process.env.WS_ENGINE;
+// the engine this run plays, by its commit (rule 2 of HOST-AUDIT's waves: a proof names the engine it ran)
+const engineSha = engineRoot === undefined ? 'installed sdk engine'
+  : `${execFileSync('git', ['-C', engineRoot, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()}${execFileSync('git', ['-C', engineRoot, 'status', '--porcelain', '--untracked-files=no'], { encoding: 'utf8' }).trim() === '' ? '' : ' (dirty)'}`;
+console.log(`engine ${engineSha}`);
+await import(engineRoot === undefined ? '@wildshard/sdk/headless/scripts/sim-node-loader.mjs' : join(engineRoot, 'src/scripts/sim-node-loader.mjs'));
+const at = file => import(join(engineRoot, file));
+const [oldDir, newDir, walkArg = '1200', fightId, fightArg = '1500'] = process.argv.slice(2);
+let open;
+if (engineRoot !== undefined) {
+  const [folder, desc, phys, runtime] = await Promise.all(['src/server/host/headlessFolder.ts', 'src/shared/game/shardfile/outputDescriptor.ts',
+    'src/shared/engine/physics/rapier.ts', 'src/server/host/headlessRuntime.ts'].map(at));
+  // the copy a dev build makes, else the package's own (a fresh worktree has no public copy)
+  const copied = join(engineRoot, 'public/assets/physics/rapier.wasm');
+  const rapierBytes = readFileSync(existsSync(copied) ? copied : join(engineRoot, 'node_modules/@dimforge/rapier3d-simd/rapier_wasm3d_bg.wasm'));
+  open = async dir => {
+    const directory = resolve(dir), product = await folder.loadHeadlessFolder(directory), shard = product.shardfile;
+    const descriptor = desc.outputDescriptor(shard);
+    const assets = new Map(descriptor.index.files.map(file => [file.commons === true ? `commons:${file.hash}` : file.hash, Uint8Array.from(readFileSync(join(directory, file.path)))]));
+    const rapier = await phys.loadRapier(rapierBytes);
+    return runtime.createNativeHeadlessResident({ shard, assets, rapier, product }, undefined, { room: true });
+  };
+} else {
+  const { loadHeadlessFolder } = await import('@wildshard/sdk/headless/host/headlessFolder');
+  const { outputDescriptor } = await import('@wildshard/sdk/headless/game/shardfile/outputDescriptor');
+  const { loadRapier } = await import('@wildshard/sdk/headless/physics/rapier');
+  const { openWorld } = await import('@wildshard/sdk/internal/engine/host/openWorld');
+  const { engineRequire } = await import('@wildshard/sdk/headless');
+  const rapierBytes = readFileSync(engineRequire.resolve('@dimforge/rapier3d-simd/rapier_wasm3d_bg.wasm'));
+  open = async dir => {
+    const directory = resolve(dir), product = await loadHeadlessFolder(directory), shard = product.shardfile;
+    const descriptor = outputDescriptor(shard);
+    const assets = new Map(descriptor.index.files.map(file => [file.commons === true ? `commons:${file.hash}` : file.hash, readFileSync(join(directory, file.path))]));
+    const rapier = await loadRapier(rapierBytes);
+    return (await openWorld({ shard, assets, product, rapier }, { room: true })).resident;
+  };
+}
+const probe = process.env.WS_PROBE === undefined ? undefined : (await import(resolve(process.env.WS_PROBE))).default;
+const proof = JSON.parse(readFileSync('src/proof.json', 'utf8')).tape;
+const walk = Array.from({ length: Number(walkArg) }, (_, tick) => [{ kind: 'player', moveX: Math.sin(tick / 200), moveZ: -1, yaw: tick / 300, ...(tick % 90 === 10 ? { jump: true } : {}) }]);
+const tape = [...proof, ...walk];
+const round = n => (process.env.WS_FULL ? String(n) : n.toFixed(4));
+const snap = host => [...host.entities.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+  .map(([id, body]) => `${id}:${round(body.position.x)},${round(body.position.y)},${round(body.position.z)}:${round(body.hp)}:${body.alive ? 1 : 0}`).join(' ');
+const me = lead => lead === undefined ? '-' : `${round(lead.position.x)},${round(lead.position.y)},${round(lead.position.z)}:${round(lead.hp ?? 0)}`;
+async function trace(dir) {
+  const resident = await open(dir), { host } = resident, bodies = [], events = [], players = [];
+  host.events.on('damage.dealt', ({ req, killed }) => {
+    const target = req.target === undefined ? '?' : String(req.target.id ?? '?');
+    events.push(`${host.state.tick} blow ${req.source === 'env' ? 'env' : String(req.source.id)}>${target} ${round(req.amount)}${killed ? ' killed' : ''}`);
+  }, host.scope);
+  host.events.on('actor.died', ({ actor }) => { events.push(`${host.state.tick} died ${String(actor.id)}`); }, host.scope);
+  const from = process.env.WS_WALK_FROM?.split(',').map(Number), probes = [];
+  for (const [index, commands] of tape.entries()) {
+    if (index === proof.length && from !== undefined) {
+      const lead = [...host.players.values()][0], [x = 0, z = 0] = from;
+      lead?.resetPose({ x, y: host.groundHeightAt(x, z) + .2, z }, 0);
+    }
+    resident.step([...commands]); bodies.push(`${host.state.tick} ${snap(host)}`); players.push(me([...host.players.values()][0]));
+    if (probe !== undefined) probes.push(`${host.state.tick} ${probe(host, host.state.tick)}`);
+  }
+  let fightBlows = 0;
+  if (fightId !== undefined) {
+    const lead = [...host.players.values()][0], body = host.entities.get(fightId); if (lead === undefined || body === undefined) throw new Error(`No lead or ${fightId}`);
+    lead.resetPose({ x: body.position.x + 3, y: host.groundHeightAt(body.position.x + 3, body.position.z) + .2, z: body.position.z }, 0);
+    const before = events.length;
+    for (let index = 0; index < Number(fightArg); index++) {
+      resident.step([]); bodies.push(`${host.state.tick} ${snap(host)}`); players.push(me(lead));
+    }
+    fightBlows = events.length - before;
+  }
+  const count = host.entities.size;
+  resident.dispose();
+  return { bodies, events, count, players, fightBlows, probes };
+}
+const a = await trace(oldDir), b = await trace(newDir);
+console.log(`engine ${engineSha}; ticks ${a.bodies.length}, bodies old ${a.count} new ${b.count}, events old ${a.events.length} new ${b.events.length}, fight blows old ${a.fightBlows} new ${b.fightBlows}`);
+const firstEvent = a.events.findIndex((row, i) => row !== b.events[i]);
+console.log(firstEvent === -1 && a.events.length === b.events.length ? 'events: identical' : `events: first differ at #${firstEvent}: old ${a.events[firstEvent]} new ${b.events[firstEvent]}`);
+const firstPlayer = a.players.findIndex((row, i) => row !== b.players[i]);
+console.log(firstPlayer === -1 ? 'player: identical every tick' : `player: first differ at row ${firstPlayer}: ${a.players[firstPlayer]} vs ${b.players[firstPlayer]}`);
+const firstBody = a.bodies.findIndex((row, i) => row !== b.bodies[i]);
+if (firstBody === -1) console.log('bodies: identical every tick');
+else {
+  const oa = a.bodies[firstBody].split(' '), ob = (b.bodies[firstBody] ?? '').split(' ');
+  console.log(`bodies: first differ at row ${firstBody} (${oa[0]}): old ${oa.filter(c => !ob.includes(c)).slice(0, 4).join(' ')} | new ${ob.filter(c => !oa.includes(c)).slice(0, 4).join(' ')}`);
+}
+if (probe !== undefined) {
+  const firstProbe = a.probes.findIndex((row, i) => row !== b.probes[i]);
+  console.log(firstProbe === -1 ? `probe: identical every tick (${a.probes.length} rows; last ${a.probes.at(-1)})` : `probe: first differ at row ${firstProbe}: old ${a.probes[firstProbe]} new ${b.probes[firstProbe]}`);
+}
+if (process.env.WS_EVENTS) console.log(a.events.slice(-12).join('\n'));

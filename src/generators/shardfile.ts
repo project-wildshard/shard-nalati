@@ -33,6 +33,8 @@ import type { NalatiAdmission } from './admissionProgram';
 import type { CreatureLookRows } from './declaredCreatureLook';
 import { nalatiDeclaredBootSpawns } from './physics';
 import { nalatiDaysRow } from './dayClock';
+import { haPort } from './haPorts';
+import { nalatiRiverBody } from './riverBody';
 
 const kingPose = nalatiGoldenKingPose();
 
@@ -117,6 +119,8 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
     rows: { ...base.rows, days: [...base.rows.days, nalatiDaysRow()], species: [...base.rows.species, ...withGuestProjection(creatureLooks?.species ?? [], guestProjection)], looks: [...base.rows.looks, ...creatureLooks?.looks ?? []] },
     creatures: { ...base.creatures, spawns: creatureLooks === undefined ? [] : nalatiDeclaredBootSpawns() },
     tiles: renderTiles.tiles, props: renderTiles.props,
+    // HOST-AUDIT HA10 (switch `water`): the Kunes is a declared stream body, paired with its `world.water` draw row by id
+    ...haPort('water') ? { water: [nalatiRiverBody(), ...base.water] } : {},
     // DL17 (G1000, G872): the level is complete at control: the entered cell attaches every fine tile before control and
     // none retires in play
     ring: 'cell',
