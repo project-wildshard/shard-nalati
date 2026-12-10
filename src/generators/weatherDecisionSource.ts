@@ -3,6 +3,7 @@ import { hashImmutableBytes } from '@wildshard/sdk/immutable';
 import { parseDecisionScripts, type DecisionScriptRow } from '@wildshard/sdk/decisionScripts';
 import { parseReturnProjectionV2, type ReturnProjectionV2Rows } from '@wildshard/format/returnProjectionV2';
 import { NALATI_DECISION_SOURCES } from './decisionSourceInventory';
+import { haPort } from './haPorts';
 
 /**
  * The steppe storm as weather reactions (G474, engine `game/weather/reactions` WeatherReactions) at 10 Hz: the bolt clock runs
@@ -29,9 +30,14 @@ export const STORM={version:1,hz:10,hud:{chips:[{state:'building',within:45,titl
 
 
 
-const FIELDS: readonly string[] = ["phase", "living", "kills", "empty", "killed", "hidden", "active", "after", "armed", "asked", "bearing", "bestIndex", "bestKind", "bestScore", "bestX", "bestY", "bestZ", "blocked", "building", "calmDir", "calmGust", "calmSpeed", "count", "crouched", "cx", "cz", "dt", "first", "gust", "index", "kind", "lowFor", "mounted", "pendingT", "phaseLen", "phaseT", "px", "py", "pz", "radius", "ready", "scan", "sheltered", "storm", "titanHeld", "top", "windGustiness", "windSpeed", "x", "y", "z", "at", "slot", "s", "ax", "az", "mode", "theta", "dir", "t", "respawn", "hold", "night", "alive", "dead", "dying", "fade", "fadeTarget", "vx", "vz", "gone", "fireT", "quiet", "distance", "engaged", "flash", "canter", "center", "x0", "x1", "x2", "x3", "z1", "z2", "z3", "z4", "d1", "d2", "d3", "d4"];
-const CHANNELS: readonly string[] = ["vx", "vz", "first", "phase", "kills", "dissolve", "arm", "armed", "burn", "asked", "bearing", "damage", "dir", "distance", "flash", "gustiness", "index", "kind", "land", "low", "lowFor", "pendingT", "phaseT", "radius", "score", "seconds", "speed", "x", "y", "z", "s", "yaw", "mode", "theta", "t", "turn", "respawn", "spawn", "killed", "dead", "dying", "fade", "fadeTarget", "retire", "dx", "dy", "dz", "broken", "statue", "fireT", "shoot"];
-const SIGNALS: readonly string[] = ["patrolMotion", "warriorCycle", "patrolFire", "patrolCycle", "patrolEmpty", "patrolDissolve", "arm", "hit", "low", "pick", "tick", "wind", "lineStart", "lineSlot", "line", "target", "roster", "rider", "aim", "tonight", "warrior", "fire", "retry"];
+const FIELDS_OFF: readonly string[] = ["phase", "living", "kills", "empty", "killed", "hidden", "active", "after", "armed", "asked", "bearing", "bestIndex", "bestKind", "bestScore", "bestX", "bestY", "bestZ", "blocked", "building", "calmDir", "calmGust", "calmSpeed", "count", "crouched", "cx", "cz", "dt", "first", "gust", "index", "kind", "lowFor", "mounted", "pendingT", "phaseLen", "phaseT", "px", "py", "pz", "radius", "ready", "scan", "sheltered", "storm", "titanHeld", "top", "windGustiness", "windSpeed", "x", "y", "z", "at", "slot", "s", "ax", "az", "mode", "theta", "dir", "t", "respawn", "hold", "night", "alive", "dead", "dying", "fade", "fadeTarget", "vx", "vz", "gone", "fireT", "quiet", "distance", "engaged", "flash", "canter", "center", "x0", "x1", "x2", "x3", "z1", "z2", "z3", "z4", "d1", "d2", "d3", "d4"];
+const CHANNELS_OFF: readonly string[] = ["vx", "vz", "first", "phase", "kills", "dissolve", "arm", "armed", "burn", "asked", "bearing", "damage", "dir", "distance", "flash", "gustiness", "index", "kind", "land", "low", "lowFor", "pendingT", "phaseT", "radius", "score", "seconds", "speed", "x", "y", "z", "s", "yaw", "mode", "theta", "t", "turn", "respawn", "spawn", "killed", "dead", "dying", "fade", "fadeTarget", "retire", "dx", "dy", "dz", "broken", "statue", "fireT", "shoot"];
+const SIGNALS_OFF: readonly string[] = ["patrolMotion", "warriorCycle", "patrolFire", "patrolCycle", "patrolEmpty", "patrolDissolve", "arm", "hit", "low", "pick", "tick", "wind", "lineStart", "lineSlot", "line", "target", "roster", "rider", "aim", "tonight", "warrior", "fire", "retry"];
+/** HOST-AUDIT HA9 (switch `weather`): the names behaviour/climate.as adds (none the storm already has). */
+const CLIMATE_SOURCE = 'behaviour/climate.as';
+const CLIMATE_FIELDS: readonly string[] = ['clear', 'clearing', 'nextBolt', 'nextGust', 'prevWet', 'u', 'windTarget'];
+const CLIMATE_CHANNELS: readonly string[] = ['front', 'nextBolt', 'nextGust', 'overcast', 'rain', 'rainbow', 'ready', 'wet', 'windGustiness', 'windSpeed', 'windTarget'];
+const CLIMATE_SIGNALS: readonly string[] = ['actions', 'enter', 'force', 'lightning', 'values'];
 /** Original admitted weather script plus its owned executable bytes. */
 export interface NalatiWeatherDecision {
   script: DecisionScriptRow;
@@ -53,13 +59,22 @@ const registry = (names: readonly string[]): Map<string, number> =>
 export async function weatherDecision(ctx: Pick<ProjectGenerationContext, 'cached' | 'compileReturnProjection'>): Promise<NalatiWeatherDecision> {
   const compile = ctx.compileReturnProjection;
   if (compile === undefined) throw new Error('Weather source requires injected decision compilation');
-  const files = await ctx.cached({ id: 'weather-decision-v2-only', inputs: NALATI_DECISION_SOURCES }, async inputs => {
+  // HOST-AUDIT HA9 (switch `weather`): behaviour/climate.as (the sky's numbers and register actions) compiles onto the end
+  // of weather.as, one module, so the climate program and the storm share the module the return scripts lend
+  const climate = haPort('weather'), FIELDS = climate ? [...FIELDS_OFF, ...CLIMATE_FIELDS] : FIELDS_OFF;
+  const CHANNELS = climate ? [...CHANNELS_OFF, ...CLIMATE_CHANNELS] : CHANNELS_OFF, SIGNALS = climate ? [...SIGNALS_OFF, ...CLIMATE_SIGNALS] : SIGNALS_OFF;
+  const files = await ctx.cached({ id: climate ? 'weather-decision-v2-climate' : 'weather-decision-v2-only', inputs: climate ? [...NALATI_DECISION_SOURCES, CLIMATE_SOURCE] : NALATI_DECISION_SOURCES }, async inputs => {
     const text = new TextDecoder('utf-8', { fatal: true });
     const authored = new Map(NALATI_DECISION_SOURCES.map((name): [string, string] => {
       const bytes = inputs.get(name);
       if (bytes === undefined || bytes.length === 0) throw new Error(`Missing original weather source: ${name}`);
       return [name, text.decode(bytes)];
     }));
+    if (climate) {
+      const own = inputs.get(CLIMATE_SOURCE), weather = authored.get('behaviour/weather.as'), call = 'resultCount=0;decide(signal,value,source);';
+      if (own === undefined || weather?.includes(call) !== true) throw new Error('Missing climate source or its call site');
+      authored.set('behaviour/weather.as', `${weather.replace(call, `${call}climate(signal);`)}\n${text.decode(own)}`);
+    }
     const source = { id: 'nalati.weather', abi: '2.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`, source: 'behaviour/weather.as',
       binding: { shard: true }, pages: 1, onFail: 'hold', on: ['signal'], tick: null, stateVersion: 1, state: [], params: {},
       reads: ['field', 'random', 'groundHeight', 'radial'], commands: ['channel'], fields: aliases(FIELDS), channels: aliases(CHANNELS), signals: aliases(SIGNALS) };

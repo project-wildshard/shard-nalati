@@ -1,3 +1,4 @@
+import { nalatiClimateRow } from './climateProgram';
 import type { NalatiGrassCover } from './grassCover';
 import type { NalatiWeather } from './weatherProgram';
 import { NALATI_VIEW_PAGES } from './viewPrograms';
@@ -117,7 +118,9 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
     // ONE-FORMAT OF30: the balbal's declared row carries the night riders' guest projection (format fbbd778c)
     // HOST-AUDIT HA27: Nalati's day is its own world/days row (the forest-weather sky clock's), so the engine needs no
     // clock fallback
-    rows: { ...base.rows, days: [...base.rows.days, nalatiDaysRow()], species: [...base.rows.species, ...withGuestProjection(creatureLooks?.species ?? [], guestProjection)], looks: [...base.rows.looks, ...creatureLooks?.looks ?? []] },
+    rows: { ...base.rows, days: [...base.rows.days, nalatiDaysRow()],
+      // HOST-AUDIT HA9 (switch `weather`): the steppe sky's climate row, its program Nalati's (climateProgram.ts)
+      ...haPort('weather') ? { weather: [...base.rows.weather, nalatiClimateRow()] } : {}, species: [...base.rows.species, ...withGuestProjection(creatureLooks?.species ?? [], guestProjection)], looks: [...base.rows.looks, ...creatureLooks?.looks ?? []] },
     creatures: { ...base.creatures, spawns: creatureLooks === undefined ? [] : nalatiDeclaredBootSpawns() },
     tiles: renderTiles.tiles, props: renderTiles.props,
     // HOST-AUDIT HA10 (switch `water`): the Kunes is a declared stream body, paired with its `world.water` draw row by id

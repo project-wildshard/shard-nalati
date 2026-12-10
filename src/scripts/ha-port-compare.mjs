@@ -47,7 +47,8 @@ if (engineRoot !== undefined) {
 }
 const probe = process.env.WS_PROBE === undefined ? undefined : (await import(resolve(process.env.WS_PROBE))).default;
 const proof = JSON.parse(readFileSync('src/proof.json', 'utf8')).tape;
-const walk = Array.from({ length: Number(walkArg) }, (_, tick) => [{ kind: 'player', moveX: Math.sin(tick / 200), moveZ: -1, yaw: tick / 300, ...(tick % 90 === 10 ? { jump: true } : {}) }]);
+// WS_IDLE=1: the walk's ticks pass with no input (a long idle run: the sky's whole cycle, say)
+const walk = Array.from({ length: Number(walkArg) }, (_, tick) => process.env.WS_IDLE ? [] : [{ kind: 'player', moveX: Math.sin(tick / 200), moveZ: -1, yaw: tick / 300, ...(tick % 90 === 10 ? { jump: true } : {}) }]);
 const tape = [...proof, ...walk];
 const round = n => (process.env.WS_FULL ? String(n) : n.toFixed(4));
 const snap = host => [...host.entities.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)

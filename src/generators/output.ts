@@ -1,3 +1,5 @@
+import { NALATI_CLIMATE_FILE, nalatiClimateFile } from './climateProgram';
+import { NATIVE_ASSEMBLY_DATA_SCHEMA } from '@wildshard/format/nativeAssembly';
 import { nalatiWeatherProgram, type NalatiWeather } from './weatherProgram';
 import { nalatiSpawnPackLateNames } from './spawnPackDemand';
 import { nalatiRenderTileProgram } from './renderTileProgram';
@@ -111,7 +113,7 @@ import { WATER_SURFACE } from './waterStrips';
 import { parseWeatherProgram } from '@wildshard/format/weatherProgram';
 import { ForestWeatherSchema } from '@wildshard/format/forestWeather';
 import { nalatiWeatherPage } from './weatherPage';
-import { nameBlob, emitNamedBlobs, type NamedBlob, type ServerBlob } from '@wildshard/sdk/blobs';
+import { nameBlob, emitNamedBlobs, serverBlob, type NamedBlob, type ServerBlob } from '@wildshard/sdk/blobs';
 import { nalatiHostSections, nalatiServerFiles } from './nativeServer';
 import { decisionContract } from '@wildshard/format/decisionFrameV2';
 import { SCRIPT_V2_REVISIONS } from '@wildshard/format/scriptAdmissionV2';
@@ -515,7 +517,9 @@ export async function prepareOutput(ctx: ProjectGenerationContext): Promise<Nala
   const late=[...new Set([...lateNames].map(name=>{
     const file=fileByName.get(name);if(file===undefined)throw new Error('Missing late model source');return file.hash;
   }))].map(hash=>({hash}));
-  return { ...template, platform, late, blobs: [], namedFiles: publishedFiles, assets, server: nalatiServerFiles(titan.programs.wind, admissionBank.program, riding.programs, nativeShelters) };
+  return { ...template, platform, late, blobs: [], namedFiles: publishedFiles, assets, server: [...nalatiServerFiles(titan.programs.wind, admissionBank.program, riding.programs, nativeShelters),
+    // HOST-AUDIT HA9 (switch `weather`): the sky's climate program file (climateProgram.ts)
+    ...haPort('weather') ? [serverBlob(NALATI_CLIMATE_FILE, { schema: NATIVE_ASSEMBLY_DATA_SCHEMA, value: nalatiClimateFile(weather.rows, nativeShelters) })] : []] };
 }
 
 /** GR6: Nalati's boot declaration as discovery (bootProgram.ts; the retired nalati-boot-metadata job's rows). */
