@@ -19,7 +19,10 @@ chapter page to match (its chapter chip and reward caption are HUD), so there is
 
 Argymaq, the elite stallion: it must be beaten under a quarter of its hp before it can be broken, and the default
 pilot was thrown at round 5. The ride harness now beats it first (WS_STALLION=argymaq), and waits 150 ticks for the
-mount (WS_WAIT): that pilot bonds, and both builds break it alike (see the lane's Z-NALATI note for the numbers).
+mount (WS_WAIT): that pilot bonds. Off build against the ride build (engine 54d21c9be): beaten at tick 833 (683 fight
+ticks, 166 of 750 hp), breaking from 1050, bonded at 1884 in both, 3684 ticks with 0 rows differing and the 23 blows
+identical; the new build saved mid-breaking and restored, and the old build's saves mid-breaking and mid-ride restored
+in the new, go on identical (2600, 2600 and 1100 rows).
 
 Found on the way, the old host's too: after a failed breaking the stallion's `beaten` flag stays set while its state
 leaves `beaten`, so in that world it can never be beaten or broken again.

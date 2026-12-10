@@ -30,6 +30,9 @@ const open = (prep, saved) => runtime.createNativeHeadlessResident(prep, saved, 
 
 /** The engine's own taming pilot (test/proof/plains/tamingPilot.ts): walk at the stallion crouched, offer, take the
  *  prompt, and lean against the balance gauge while it bucks. */
+// WS_LEAN=<balance gain>,<speed gain>[,<cue gain>]: the breaking lean's gains (the engine pilot's 2 and 1.1 break the
+// plains stallion); a cue gain also leans into the kick the page telegraphs (`view.cue`), as a player reads the tilt
+const LEAN = (process.env.WS_LEAN ?? '2,1.1').split(',').map(Number);
 function pilot() {
   let breaking = false, balance = 0, speed = 0, sampled = 0;
   return (host, stallionId) => {
@@ -46,7 +49,7 @@ function pilot() {
     else {
       if (!breaking) { breaking = true; balance = now; speed = 0; sampled = host.state.tick; }
       if (now !== balance) { speed = (now - balance) / ((host.state.tick - sampled) / 60); balance = now; sampled = host.state.tick; }
-      lean = Math.max(-1, Math.min(1, balance * 2 + speed * 1.1));
+      lean = Math.max(-1, Math.min(1, balance * LEAN[0] + speed * LEAN[1] + taming.view.cue * (LEAN[2] ?? 0)));
     }
     return [{ kind: 'player', moveX: x, moveZ: z, yaw: 0, commandVersion: 1, crouch: sneak, steer: { keyX: x, keyY: -z, stickX: 0, stickY: 0 } },
       { kind: 'script', actorId: 'nalati.taming.offer', value: 1 }, { kind: 'script', actorId: 'nalati.taming.lean', value: lean },
@@ -56,7 +59,7 @@ function pilot() {
 /** The ride: the stick forward and a little steer, GALLOP tapped then held, an attack press every 90 ticks, a crouch
  *  asked. WS_FIGHT: first the horse stands while the nearest wolf is held at the sabre's reach on the rider's right (1.6 m
  *  ahead, 0.9 m aside), the look pitched at it; the rider swaps to the sabre and swings every 30 ticks for 600 ticks. */
-const fight = process.env.WS_FIGHT !== undefined, HOLD = 600, AHEAD = 1.6, ASIDE = 0.9;
+const fight = process.env.WS_FIGHT !== undefined, HOLD = 600, AHEAD = 1.6, ASIDE = 0.9, WS_ELITE = process.env.WS_STALLION === 'argymaq';
 const rideTape = tick => [{ kind: 'player', commandVersion: 1, moveX: 0, moveZ: 0, yaw: tick / 400, sprint: tick % 400 > 120 || tick % 24 < 6, crouch: tick % 300 > 250,
   steer: { keyX: 0, keyY: 0, stickX: Math.sin(tick / 150) * 0.4, stickY: tick % 600 < 300 ? 1 : 0.3 } },
   ...(tick % 90 === 45 ? [{ kind: 'script', actorId: 'nalati.weapon.attack', value: 1 }] : [])];
@@ -103,9 +106,22 @@ async function play(prep, saveAt, into = prep) {
   let restored, restoredRows = [], breakingTicks = 0, savedTick = -1, bondTick = -1;
   const step = commands => { resident.step(commands); rows.push(row(host)); if (restored !== undefined) { restored.step(commands); restoredRows.push(row(restored.host)); } };
   const save = async () => { savedTick = host.state.tick; restored = await open(into, snap.serializeSimSnapshot(snap.snapshotSimHostBytes(host))); restoredRows = []; listen(restored.host, []); };
-  for (let tick = 0; tick < 40000 && tamingMod.nativeTamingOf(host).phase !== 'bonded'; tick++) {
+  // WS_STALLION=argymaq: the elite's herd takes no offer until its stallion is beaten (under a quarter of its hp, the
+  // herd's own rule), so the pilot first fights it: held at the sabre's reach as WS_FIGHT holds the wolf, a swing every
+  // 30 ticks, until it drops under the quarter; then the taming pilot walks at it, takes the prompt and leans
+  let beatTicks = WS_ELITE ? 0 : -1, waited = 0;
+  for (let tick = 0; tick < Number(process.env.WS_TAME_TICKS ?? 40000) && tamingMod.nativeTamingOf(host).phase !== 'bonded'; tick++) {
     if (tamingMod.nativeTamingOf(host).phase === 'breaking') breakingTicks++;
+    if (beatTicks >= 0 && stallion.alive && stallion.hp >= stallion.maxHp * 0.25) {
+      const pitch = hold(host, stallion, beatTicks);
+      if (restored !== undefined) hold(restored.host, restored.host.entities.get(id), beatTicks);
+      step(holdTape(beatTicks++, pitch)); continue;
+    }
+    // WS_WAIT: the pilot stands that many ticks once the stallion is beaten (the kicks' draws follow the tick it mounts)
+    if (beatTicks > 0 && waited++ < Number(process.env.WS_WAIT ?? 0)) { step(holdTape(beatTicks, 0).map(c => c.kind === 'player' ? c : { ...c, value: 0 }).filter(c => c.kind === 'player')); continue; }
+    if (beatTicks > 0) { console.log(`beaten after ${String(beatTicks)} fight ticks at tick ${String(host.state.tick)}, hp ${f(stallion.hp)}/${f(stallion.maxHp)}`); beatTicks = -1; }
     step(drive(host, id));
+    if (process.env.WS_TRACE !== undefined && restored === undefined) { const t = tamingMod.nativeTamingOf(host); if (t.phase === 'breaking' && host.state.tick % 10 === 0 || t.phase !== (play.last ?? t.phase)) console.log(`${String(host.state.tick)} ${t.phase} r${String(t.view.round)} b${f(t.view.balance)} d${String(t.view.danger)} tr${String(t.view.trust)} hp${f(stallion.hp)}`); play.last = t.phase; }
     if (saveAt !== undefined && restored === undefined && breakingTicks === saveAt) await save();
   }
   bondTick = host.state.tick;
