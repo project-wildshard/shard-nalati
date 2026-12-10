@@ -1,3 +1,4 @@
+import type { NalatiGrassCover } from './grassCover';
 import type { NalatiWeather } from './weatherProgram';
 import { NALATI_VIEW_PAGES } from './viewPrograms';
 import { parseClientChannels } from '@wildshard/sdk/rows';
@@ -79,10 +80,10 @@ function renderRows(value: unknown): { files: readonly unknown[]; tiles: readonl
 /** Compose the complete header with caller-owned byte lengths; retain module deduplication and page charges.
  * Named source programs carry empty inline bytes; historical fixture transport is measured by its fixture owner. */
 export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: NalatiHeldProgramCosts, render: unknown,
-  queryTerrain: Omit<BakedQueryTerrain, 'assets'>, navigation: Awaited<ReturnType<typeof nalatiNavigationProgram>>, kokpar: Pick<NalatiKokpar, 'program' | 'course' | 'compiled'>, ridingPrograms: Pick<NalatiRidingPrograms, 'approach' | 'breaking' | 'riding' | 'compiled'>, titanProgram: NalatiTitanPrograms, weather: Pick<NalatiWeather, 'rows' | 'channels'>, admission: NalatiAdmission, charge: Pick<NalatiCharge, 'script' | 'bytes' | 'compiled'>, programByteLength: (program: NalatiSpeciesProgramCosts['program']) => number, creatureLooks?: CreatureLookRows, guestProjection?: unknown, asset?: (bytes: Uint8Array) => string): ReturnType<typeof parseShardfile> {
+  queryTerrain: Omit<BakedQueryTerrain, 'assets'>, navigation: Awaited<ReturnType<typeof nalatiNavigationProgram>>, kokpar: Pick<NalatiKokpar, 'program' | 'course' | 'compiled'>, ridingPrograms: Pick<NalatiRidingPrograms, 'approach' | 'breaking' | 'riding' | 'compiled'>, titanProgram: NalatiTitanPrograms, weather: Pick<NalatiWeather, 'rows' | 'channels'>, admission: NalatiAdmission, charge: Pick<NalatiCharge, 'script' | 'bytes' | 'compiled'>, programByteLength: (program: NalatiSpeciesProgramCosts['program']) => number, creatureLooks?: CreatureLookRows, guestProjection?: unknown, asset?: (bytes: Uint8Array) => string, grassCover?: NalatiGrassCover): ReturnType<typeof parseShardfile> {
   const weatherDecision = weather.rows, weatherChannels = weather.channels.weather, herdChannels = weather.channels.herd;
   const pasture = titanProgram.wind;
-  const files = [...navigation.files, ...queryTerrain.files].sort((a, b) => a.hash.localeCompare(b.hash));
+  const files = [...navigation.files, ...queryTerrain.files, ...grassCover === undefined ? [] : [grassCover.file]].sort((a, b) => a.hash.localeCompare(b.hash));
   const resident = files.reduce((sum, file) => sum + file.decoded, 0);
   const renderTiles = parseShardfile({ ...base, ...renderRows(render) });
   if (!Number.isSafeInteger(species.program.script.pages) || species.program.script.pages < 1) throw new Error('Invalid species program costs');
@@ -108,7 +109,7 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
   const lookResident = lookFiles.reduce((sum, file) => sum + file.decoded + file.gpu, 0);
   const lookWire = lookFiles.reduce((sum, file) => sum + file.compressed, 0);
   return parseLowered({ ...base,
-    navigation: navigation.navigation, terrain: queryTerrain.terrain, files: [...files, ...renderTiles.files, ...lookFiles].sort((a, b) => a.hash.localeCompare(b.hash)), critical: [...navigation.critical, ...queryTerrain.critical],
+    navigation: navigation.navigation, terrain: queryTerrain.terrain, files: [...files, ...renderTiles.files, ...lookFiles].sort((a, b) => a.hash.localeCompare(b.hash)), critical: [...navigation.critical, ...queryTerrain.critical, ...grassCover === undefined ? [] : [grassCover.file.hash]],
     library: [...base.library, ...creatureLooks?.library ?? []],
     // ONE-FORMAT OF30: the balbal's declared row carries the night riders' guest projection (format fbbd778c)
     // HOST-AUDIT HA27: Nalati's day is its own world/days row (the forest-weather sky clock's), so the engine needs no
@@ -122,7 +123,9 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
     // ONE-FORMAT OF31h3: the awake cost, engine's measured SC8 table (v0.1.19): 2.741 ms per tick with one player
     serverBudget: { ...base.serverBudget, awakeMicros: 2741, memory: base.serverBudget.memory + resident + programMemory },
     budgets: { ...base.budgets, tier: 'large', library: { ...base.budgets.library, resident: base.budgets.library.resident + viewMemory + lookResident, compressed: base.budgets.library.compressed + lookWire }, sim: { resident: files.reduce((sum, file) => sum + file.decoded + file.gpu, 0) + programMemory, compressed: files.reduce((sum, file) => sum + file.compressed, 0) + programBytes + held.compiledBytes + ridingPrograms.compiled.bytes+titanProgram.compiled.pasture.bytes+admission.compiled.bytes } },
-    look: { ...base.look, materials: { ...base.look.materials, ...Object.fromEntries(Object.entries({ ...lookGraphs, ...presentationGraphs, 'nalati-sky-dome': skyDome }).map(([id, graph]) => [id, { family: 'graph' as const, graph }])) } },
+    look: { ...base.look, materials: { ...base.look.materials, ...Object.fromEntries(Object.entries({ ...lookGraphs, ...presentationGraphs, 'nalati-sky-dome': skyDome }).map(([id, graph]) => [id, { family: 'graph' as const, graph }])) },
+      // HOST-AUDIT HA20: the baked grass the senses' field cover reads (grassCover.ts)
+      ...grassCover === undefined ? {} : { fields: [grassCover.field] } },
     accent: 'ember', runtime: { kind: 'client-plan', cost: NALATI_RUNTIME_COST, binds: ['quests', 'ledger', 'state', 'items', 'spawns', 'modes', 'clientChannels', 'terrain', 'props'], spawns: NALATI_RUNTIME_SPAWNS },
     clientChannels: compactChannels([...Object.values(SPECIES_POSES).flatMap(pose => parseClientChannels(pose.programs)),...kingPose.programs,...herdChannels.clientChannels,...weatherChannels.clientChannels,...Object.values(peoplePrograms).flat()]),
     modes: ecology.modes, quests: {...questContent.quests,achievements:NALATI_FEATS}, ledger: parseLedgerRules(NALATI_LEDGER), state: NALATI_STATE, items, audio: {...audioRows,sceneFile:'audio/scene.json'}, spawn: { x: 0, y: 0, z: 232, yaw: 0 },
