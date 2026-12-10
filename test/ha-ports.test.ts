@@ -12,6 +12,8 @@ import headlessBoot from '../src/data/headlessBoot.json' with { type: 'json' };
 import { spawnGroupCamps } from '@wildshard/sdk/hostRows';
 import { nalatiDeclaredBootSpawns, nalatiHerdSpawns } from '../src/generators/physics';
 import { nalatiFindsBook, nalatiFindsCatalogue, nalatiFindsPanel } from '../src/generators/finds';
+import { nalatiDayClockRow, nalatiDaysRow } from '../src/generators/dayClock';
+import { nalatiWeatherPage } from '../src/generators/weatherPage';
 
 const saved = process.env['WS_HA_PORTS'];
 afterEach(() => { if (saved === undefined) delete process.env['WS_HA_PORTS']; else process.env['WS_HA_PORTS'] = saved; });
@@ -89,4 +91,13 @@ test('HA19/HA28: the panels switch keeps every find as a collection, declared, a
   const panel = JSON.stringify(nalatiFindsPanel());
   for (const section of sections) for (const item of section.items) expect(panel).toContain(JSON.stringify(item.label));
   expect(nalatiFindsPanel()).toMatchObject({ kind: 'panel', id: 'nalati.finds', source: 'quests' });
+});
+
+test('HA6: the sky switch drops the page clock, and the days row keeps its pause on a pin', () => {
+  process.env['WS_HA_PORTS'] = '';
+  expect(nalatiWeatherPage([]).sky.clock).toEqual(nalatiDayClockRow());
+  expect('pauseOnPin' in nalatiDaysRow()).toBe(false);
+  process.env['WS_HA_PORTS'] = 'sky';
+  expect(nalatiWeatherPage([]).sky.clock).toBeUndefined();
+  expect(nalatiDaysRow().pauseOnPin).toBe(nalatiDayClockRow().pauseOnPin);
 });

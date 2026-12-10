@@ -26,3 +26,12 @@ in the new, go on identical (2600, 2600 and 1100 rows).
 
 Found on the way, the old host's too: after a failed breaking the stallion's `beaten` flag stays set while its state
 leaves `beaten`, so in that world it can never be beaten or broken again.
+
+HA6 sky, the part the lane could do: Nalati's painted sky ran its own hour clock beside the `world/days` row. The
+engine's painted sky now falls back to the first days row when it names no clock (engine ec51ea1fd, format b8ac53e,
+both additive), and the `sky` switch drops the page clock and gives the days row the page clock's `pauseOnPin`.
+src/scripts/ha-sky-clock-compare.mjs reads both builds' clocks through the engine's own `paintedSkyClock`: 32,004
+readings, 0 differ. That is the clock the sky's keys, dome and badge read, not a captured frame: a browser frame probe
+needs a build on the linked format, which waits on the pin. The rest of the painted look (elevation keys, the
+sun/moon switch, night key colour, stars, grade, flash, the fog/shade/rim overrides) has no `world/days` field yet; that
+is w2-generic's painted-look work, not duplicated here.
