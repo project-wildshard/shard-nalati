@@ -1751,7 +1751,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-titan-native.ts",
-      "targetBlob": "b87b5926893f87b6e8b1deabdd2092293f6942f7"
+      "targetBlob": "6849a3a60c857c5c89a69e7672b43ae0dee493b9"
     },
     {
       "targetPath": "test/fixtures/nalati-verbs.ts",
@@ -1847,7 +1847,7 @@
     },
     {
       "targetPath": "test/proof/nalati-grasslands/nativeAssets.ts",
-      "targetBlob": "e3376d05c25f63420b97a504bfb86eed8fc02a99"
+      "targetBlob": "d744a420accf056c3977ac57664a187044e9cf48"
     },
     {
       "targetPath": "test/proof/nalati-grasslands/taming.ts",

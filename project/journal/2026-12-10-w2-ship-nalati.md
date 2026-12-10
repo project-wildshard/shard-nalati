@@ -45,3 +45,17 @@ passes the flag, so that one runs on Node 24), and an engine clone's `@wildshard
 (the format's `CreatureMount` now types it, as a plain `string[]`). The roads are mapped into tuples now and
 `signals` is a plain array; the values are the same, so the build is too. Fixed forward with the flip, since publish
 gates on a green main.
+
+## Main's ci, the rest of it
+
+With the types fixed, `ci21-source` ran its vitest for the first time since ffb00a2 and `ring-2-content` ran on the
+switched build. Three causes, none the ports' behaviour:
+
+- engine v0.1.138's headless resident installs the product's `sim/reads` itself (`headlessRuntime` `first`), and the
+  Titan fixture installed them again: "Invalid simulation registration sim-read.nalati.balbal-heights", which took
+  the whole chapter-one chain down. The fixture now installs them only when the resident has not.
+- the native assets fixture handed the senses (HA20, 0.0.14) no grass cover file: it now lends the committed bake.
+- ring-2's owned journey compares the product's quest table with an independent read of the author leaves; with
+  `panels` on the table has the finds book's two collections and their flags, so the leaves read now builds them too.
+
+The two retained fixtures' blobs move in `test/ci21-candidate-ports.json` with them (as fe09e7f did).

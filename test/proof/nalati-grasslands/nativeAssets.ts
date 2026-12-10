@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import type { Shardfile } from '@wildshard/format/shardSchema';
 import { nalatiQueryTerrain } from '../../../src/generators/terrain';
+import { GRASS_COVER_HASH } from '../../../src/generators/grassCover';
 
 const root = new URL('../../../', import.meta.url);
 const read = (path: string): Uint8Array => new Uint8Array(readFileSync(new URL(path, root)));
@@ -17,7 +18,8 @@ export function nalatiDeclaredAssets(source: Pick<Shardfile, 'navigation' | 'ter
   }
   return result;
 }
-/** Nalati's native inputs: its declared assets, unless the host handed them over. */
+/** Nalati's native inputs: its declared assets, the senses' baked grass cover (HA20, its committed bake), unless the
+ *  host handed them over. */
 export function nalatiNativeAssets(source: Pick<Shardfile, 'navigation' | 'terrain'>, assets: ReadonlyMap<string, Uint8Array> = new Map()): Map<string, Uint8Array> {
-  return new Map([...nalatiDeclaredAssets(source), ...assets]);
+  return new Map([...nalatiDeclaredAssets(source), [GRASS_COVER_HASH, read(`src/assets/grass-cover-${GRASS_COVER_HASH}`)], ...assets]);
 }
