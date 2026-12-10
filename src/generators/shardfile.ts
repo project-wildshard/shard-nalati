@@ -36,6 +36,7 @@ import { nalatiDeclaredBootSpawns, nalatiHerdSpawns } from './physics';
 import { spawnGroupCamps } from '@wildshard/sdk/hostRows';
 import { nalatiDaysRow } from './dayClock';
 import { haPort } from './haPorts';
+import { nalatiFindsBook, nalatiFindsPanel } from './finds';
 import { nalatiRiverBody } from './riverBody';
 
 const kingPose = nalatiGoldenKingPose();
@@ -135,7 +136,7 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
     ...haPort('water') ? { water: [nalatiRiverBody(), ...base.water] } : {},
     // HOST-AUDIT HA28 (switch `hud`): the day badge as the `ui/ui` row format's ha28-hud-rows writes for `hud.dayBadge`
     // (a clock readout in the mini slot, the map's sun or moon); the manifest flag stays until the D step
-    ...haPort('hud') ? { widgets: [...base.widgets ?? [], NALATI_DAY_READOUT] } : {},
+    ...haPort('hud') || haPort('panels') ? { widgets: [...base.widgets ?? [], ...haPort('hud') ? [NALATI_DAY_READOUT] : [], ...haPort('panels') ? [nalatiFindsPanel()] : []] } : {},
     // DL17 (G1000, G872): the level is complete at control: the entered cell attaches every fine tile before control and
     // none retires in play
     ring: 'cell',
@@ -147,7 +148,7 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
       ...grassCover === undefined ? {} : { fields: [grassCover.field] } },
     accent: 'ember', runtime: { kind: 'client-plan', cost: NALATI_RUNTIME_COST, binds: ['quests', 'ledger', 'state', 'items', 'spawns', 'modes', 'clientChannels', 'terrain', 'props'], spawns: NALATI_RUNTIME_SPAWNS },
     clientChannels: compactChannels([...Object.values(SPECIES_POSES).flatMap(pose => parseClientChannels(pose.programs)),...kingPose.programs,...herdChannels.clientChannels,...weatherChannels.clientChannels,...Object.values(peoplePrograms).flat()]),
-    modes: ecology.modes, quests: {...questContent.quests,achievements:NALATI_FEATS}, ledger: parseLedgerRules(NALATI_LEDGER), state: NALATI_STATE, items, audio: {...audioRows,sceneFile:'audio/scene.json'}, spawn: { x: 0, y: 0, z: 232, yaw: 0 },
+    modes: ecology.modes, quests: {...questContent.quests,achievements:NALATI_FEATS,...haPort('panels')?nalatiFindsBook(questContent.quests.flags):{}}, ledger: parseLedgerRules(NALATI_LEDGER), state: NALATI_STATE, items, audio: {...audioRows,sceneFile:'audio/scene.json'}, spawn: { x: 0, y: 0, z: 232, yaw: 0 },
     edge: { north: row('north'), east: row('east'), south: row('south'), west: row('west') } }, asset);
 }
 

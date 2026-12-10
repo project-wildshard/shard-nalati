@@ -11,6 +11,7 @@ import nativeRiding from '../src/data/nativeRiding.json' with { type: 'json' };
 import headlessBoot from '../src/data/headlessBoot.json' with { type: 'json' };
 import { spawnGroupCamps } from '@wildshard/sdk/hostRows';
 import { nalatiDeclaredBootSpawns, nalatiHerdSpawns } from '../src/generators/physics';
+import { nalatiFindsBook, nalatiFindsCatalogue, nalatiFindsPanel } from '../src/generators/finds';
 
 const saved = process.env['WS_HA_PORTS'];
 afterEach(() => { if (saved === undefined) delete process.env['WS_HA_PORTS']; else process.env['WS_HA_PORTS'] = saved; });
@@ -76,4 +77,16 @@ test('HA15: the camps switch gathers each herd of the boot rows into one camp, e
   const out = new Map([...spawns.map(row => [row.id, [row.at, row.yaw, row.variant, row.scale, row.seed]] as const),
     ...camps.flatMap(camp => (camp.points ?? []).map(point => [point.id ?? '', [point.at, point.yaw, point.variant, point.scale, point.seed]] as const))]);
   expect(out).toEqual(new Map(rows.map(row => [row.id, [row.at, row.yaw, row.variant, row.scale, row.seed]] as const)));
+});
+
+test('HA19/HA28: the panels switch keeps every find as a collection, declared, and the book panel names each one', () => {
+  const sections = nalatiFindsCatalogue().sections, book = nalatiFindsBook(['felled:aqbars']);
+  expect(book.collections.map(row => [row.title, row.finds.length, row.rewards.length])).toEqual(sections.map(section => [section.title, section.items.length, 0]));
+  const finds = book.collections.flatMap(row => row.finds);
+  expect(finds).toEqual(sections.flatMap(section => section.items.map(item => ('flag' in item ? item.flag : item.owned))));
+  expect(new Set(book.flags)).toEqual(new Set(['felled:aqbars', ...finds]));
+  expect(book.flags.filter(flag => flag === 'felled:aqbars')).toHaveLength(1);
+  const panel = JSON.stringify(nalatiFindsPanel());
+  for (const section of sections) for (const item of section.items) expect(panel).toContain(JSON.stringify(item.label));
+  expect(nalatiFindsPanel()).toMatchObject({ kind: 'panel', id: 'nalati.finds', source: 'quests' });
 });
