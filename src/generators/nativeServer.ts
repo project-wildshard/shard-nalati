@@ -13,6 +13,7 @@ import { nalatiHeadlessAssembly } from './nativeGroups';
 import { nalatiDeclaredBootSpawns, nalatiPhysics } from './physics';
 import { nalatiRidingPopulation, type NalatiRidingPrograms } from './ridingRows.mjs';
 import type { NalatiTitanProgram } from './stormTitanRows.mjs';
+import { haPort } from './haPorts';
 
 function declared<T>(value: T | undefined, message: string): T { if (value === undefined) throw new Error(message); return value; }
 
@@ -83,7 +84,9 @@ function nalatiFamilyHosts(rows: { readonly herds: string; readonly groups: stri
       { host: 'riding.trample', id: 'nalati.trample', radius: 0.55, strength: 1, speedLimit: 30 }, { host: 'riding.environment', wind: { x: -0.8, z: 0.6, strength: 0.5 }, flatten: 0.85 },
       { host: 'riding.groups', rows: { file: 'server/groups.json' } },
       { host: 'riding.elites', rows: { file: 'server/elites.json' }, strikes: { file: 'server/elite-strikes.json' }, projected: 2, conditions: NALATI_ELITE_CONDITIONS },
-      { host: 'riding.hunt', config: { file: 'server/population.json' } }, { host: 'riding.mounted', profile: { file: 'server/ride.json' } },
+      { host: 'riding.hunt', config: { file: 'server/population.json' } },
+      // HOST-AUDIT HA17 (switch `ride`): no riding.mounted row; the engine rides the horse's declared mount in its place
+      ...haPort('ride') ? [] : [{ host: 'riding.mounted', profile: { file: 'server/ride.json' } } as const],
       { host: 'boss.arena', id: 'nalati.king', file: 'combat/room-entry.json', body: { kind: 'golden-king', variant: 'king' }, reward: 'goldenBow',
         entrance: [GREAT_KURGAN.x - Math.sin(GREAT_KURGAN_DOOR) * (GREAT_KURGAN.r + 3), 0, GREAT_KURGAN.z - Math.cos(GREAT_KURGAN_DOOR) * (GREAT_KURGAN.r + 3), GREAT_KURGAN_DOOR] },
       { host: 'riding.elites-ready' },
@@ -119,9 +122,11 @@ export function nalatiServerFiles(pasture: NalatiTitanProgram, admission: Nalati
   const elites = nalatiEliteRows({ ...constants, nativeKnockdown: parsePopulationKnockdownSource(bootFile.riding) },
     { swipe: declared(swipe, 'swipe'), pounce: declared(pounce, 'pounce'), bite: declared(bite, 'bite') });
   // FORMAT-PRUNE FP21: no plan file; the world's settings are the server/world section (nalatiHostSections)
-  const rows = new Map<string, unknown>([['server/physics.json', physics], ['server/boot.json', { ...bootFile, roster: bodyState }],
+  // HOST-AUDIT HA17 (switch `ride`): the saddled camp horses are the roster's own (boot.json `mountable`), with no ride file
+  const ride = haPort('ride');
+  const rows = new Map<string, unknown>([['server/physics.json', physics], ['server/boot.json', { ...bootFile, roster: bodyState, ...ride ? { mountable } : {} }],
     ['server/groups.json', constants.groupRows], ['server/elites.json', elites],
     ['server/elite-strikes.json', strikes], ['server/population.json', constants.nativePopulation],
-    ['server/ride.json', { ...constants.nativeRide, mountable }], ['server/taming.json', constants.nativeTaming]]);
+    ...ride ? [] : [['server/ride.json', { ...constants.nativeRide, mountable }] as const], ['server/taming.json', constants.nativeTaming]]);
   return [...rows].map(([name, value]) => serverBlob(name, { schema: NATIVE_ASSEMBLY_DATA_SCHEMA, value }));
 }
