@@ -17,6 +17,8 @@ import bakedBodies from '../data/bodies.json' with { type: 'json' };
 import boot from '../data/headlessBoot.json' with { type: 'json' };
 import authoredLooks from '../data/speciesLooks.json' with { type: 'json' };
 import { NALATI_ECOLOGY as ecology } from './ecology.mjs';
+import { haPort } from './haPorts';
+import { nalatiRideFields } from './rideRows';
 import { CREATURE_HULLS, NALATI_HULL_BOOK } from './riggedHulls';
 import { nalatiRigFile } from './rigSources';
 
@@ -219,7 +221,8 @@ export async function declaredCreatureLooks(ctx: Pick<ProjectGenerationContext, 
   const wolf = await declaredLook('wolf', ctx), horse = await declaredLook('horse', ctx);
   const ride = ecology.modes.ride.find((row: { readonly id: string }) => row.id === 'ride');
   if (ride === undefined) throw new Error('Missing authored horse gaits');
-  for (const row of horse.species) row.mount = { gaits: ride.gaits };
+  // HOST-AUDIT HA17 (switch `ride`): the old ride host's stride, roads and riding rules as the horse's own mount fields
+  for (const row of horse.species) row.mount = { gaits: ride.gaits, ...haPort('ride') ? nalatiRideFields() : {} };
   // ONE-FORMAT OF38c (J420 (2)): a hidden or owned wolf or horse cannot be aimed at or hit; the creature says so, where the
   // page's old `combat.targets` aim list said it for every target
   for (const row of [...wolf.species, ...horse.species]) row.attackable = { unless: [{ field: 'hidden', equals: 1 }, { field: 'owned', equals: 1 }] };

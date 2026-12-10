@@ -5,6 +5,10 @@ import { nalatiRiverBody } from '../src/generators/riverBody';
 import { nalatiClimateFile, nalatiClimateRow } from '../src/generators/climateProgram';
 import weatherData from '../src/data/weather.json' with { type: 'json' };
 import { RIVER_LEVEL, riverHalfAt, riverZAt } from '../src/generators/layout';
+import { nalatiRideFields, nalatiRoadTags } from '../src/generators/rideRows';
+import ridingRules from '../src/data/ridingRules.json' with { type: 'json' };
+import nativeRiding from '../src/data/nativeRiding.json' with { type: 'json' };
+import headlessBoot from '../src/data/headlessBoot.json' with { type: 'json' };
 
 const saved = process.env['WS_HA_PORTS'];
 afterEach(() => { if (saved === undefined) delete process.env['WS_HA_PORTS']; else process.env['WS_HA_PORTS'] = saved; });
@@ -39,4 +43,24 @@ test('HA9: the sky\'s climate row keeps the old program\'s states, lengths, salt
   const file = nalatiClimateFile({ script: {}, bytes: '', v2: {} }, [[1, 2, 3]]) as { points: number[][]; shelters: { circles: number[][]; margin: number } };
   expect(file.points.length).toBeGreaterThan(100);
   expect(file.shelters).toEqual({ circles: [[1, 2, 3]], margin: 1.5 });
+});
+
+test('HA17: the ride switch carries the old host\'s stride, roads and riding rules, and leaves the throw off', () => {
+  const fields = nalatiRideFields(), p = ridingRules.params;
+  expect(fields.stride).toEqual(nativeRiding.pose.gait);
+  expect(fields.dismount).toEqual({ side: p.sideDismount, thrown: p.sideThrown });
+  expect(fields.spook).toEqual({ signals: ['scare', 'lightning'], near: p.boltNear, far: p.boltRange, long: p.boltLong, short: p.boltShort,
+    bite: { signal: 'rider-bitten', seconds: p.bitePanic } });
+  expect('thrown' in fields).toBe(false);
+  // the road links, chained in order, draw the old host's road lines again
+  const tags = nalatiRoadTags(), at = new Map(tags.points.map(row => [row.id, row.at]));
+  const lines: number[][][] = [];
+  let end: string | null = null;
+  for (const link of tags.links) {
+    const from = at.get(link.from), to = at.get(link.to);
+    if (from === undefined || to === undefined) throw new Error('A road link names an unknown point');
+    if (end !== link.from) lines.push([[from[0], from[2]]]);
+    lines.at(-1)?.push([to[0], to[2]]); end = link.to;
+  }
+  expect(lines).toEqual(headlessBoot.roads);
 });
