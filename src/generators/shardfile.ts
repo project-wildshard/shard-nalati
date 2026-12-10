@@ -32,12 +32,18 @@ import type { NalatiTitanPrograms } from './stormTitanRows.mjs';
 import { nalatiGoldenKingPose } from './kurganRows';
 import type { NalatiAdmission } from './admissionProgram';
 import type { CreatureLookRows } from './declaredCreatureLook';
-import { nalatiDeclaredBootSpawns } from './physics';
+import { nalatiDeclaredBootSpawns, nalatiHerdSpawns } from './physics';
+import { spawnGroupCamps } from '@wildshard/sdk/hostRows';
 import { nalatiDaysRow } from './dayClock';
 import { haPort } from './haPorts';
 import { nalatiRiverBody } from './riverBody';
 
 const kingPose = nalatiGoldenKingPose();
+// HOST-AUDIT HA15: the camps' population row; the herds' bodies carry no strike, so the least wind-up is the format's
+// floor Driftwood's camps take when none strikes (HD40)
+const CAMP_POPULATION = { seed: 0, windup: { min: 0.05 } };
+/** The herds as camps and the rows left over. */
+function herdCamps(): Pick<ReturnType<typeof spawnGroupCamps>, 'camps' | 'spawns'> { const { camps, spawns } = spawnGroupCamps(nalatiHerdSpawns()); return { camps, spawns }; }
 const NALATI_DAY_READOUT = { kind: 'readout', id: 'hud.day', slot: 'mini', value: { read: 'clock.phase' }, format: 'clock' } as const;
 
 // The declared client plan owns the world and play phases; original runtime binds retain their data authority.
@@ -121,7 +127,9 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
     rows: { ...base.rows, days: [...base.rows.days, nalatiDaysRow()],
       // HOST-AUDIT HA9 (switch `weather`): the steppe sky's climate row, its program Nalati's (climateProgram.ts)
       ...haPort('weather') ? { weather: [...base.rows.weather, nalatiClimateRow()] } : {}, species: [...base.rows.species, ...withGuestProjection(creatureLooks?.species ?? [], guestProjection)], looks: [...base.rows.looks, ...creatureLooks?.looks ?? []] },
-    creatures: { ...base.creatures, spawns: creatureLooks === undefined ? [] : nalatiDeclaredBootSpawns() },
+    // HOST-AUDIT HA15 (switch `camps`): each herd of the boot rows is one camp with a point per body
+    creatures: creatureLooks !== undefined && haPort('camps') ? { ...base.creatures, ...herdCamps(), population: CAMP_POPULATION }
+      : { ...base.creatures, spawns: creatureLooks === undefined ? [] : nalatiDeclaredBootSpawns() },
     tiles: renderTiles.tiles, props: renderTiles.props,
     // HOST-AUDIT HA10 (switch `water`): the Kunes is a declared stream body, paired with its `world.water` draw row by id
     ...haPort('water') ? { water: [nalatiRiverBody(), ...base.water] } : {},

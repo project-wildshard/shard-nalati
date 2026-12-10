@@ -40,3 +40,15 @@ export function nalatiDeclaredBootSpawns(): Shardfile['creatures']['spawns'] {
       scale: actor.scale, seed, brain: null, strike: null }];
   });
 }
+
+/** HOST-AUDIT HA15 (switch `camps`, generators/haPorts.ts): the same boot rows, each tagged with its herd as a spawn group,
+ *  so sdk `spawnGroupCamps` makes one camp per herd with a point per body (place, yaw, variant, scale, seed, id kept). A
+ *  body in no herd (the camp's own saddled horses, far apart) stays a row. The roster still drives every body: it adopts
+ *  a camp's points by id as it adopted the rows. */
+export function nalatiHerdSpawns(): Shardfile['creatures']['spawns'] {
+  const herd = new Map(rows.actors.map(actor => [actor.id, actor.herd]));
+  return nalatiDeclaredBootSpawns().map(spawn => {
+    const index = herd.get(spawn.id);
+    return index === undefined || index === null || index < 0 ? spawn : Object.assign(spawn, { group: `herd.${String(index)}` });
+  });
+}

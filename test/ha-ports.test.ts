@@ -9,6 +9,8 @@ import { nalatiRideFields, nalatiRoadTags } from '../src/generators/rideRows';
 import ridingRules from '../src/data/ridingRules.json' with { type: 'json' };
 import nativeRiding from '../src/data/nativeRiding.json' with { type: 'json' };
 import headlessBoot from '../src/data/headlessBoot.json' with { type: 'json' };
+import { spawnGroupCamps } from '@wildshard/sdk/hostRows';
+import { nalatiDeclaredBootSpawns, nalatiHerdSpawns } from '../src/generators/physics';
 
 const saved = process.env['WS_HA_PORTS'];
 afterEach(() => { if (saved === undefined) delete process.env['WS_HA_PORTS']; else process.env['WS_HA_PORTS'] = saved; });
@@ -65,4 +67,13 @@ test('HA17: the ride switch carries the old host\'s stride, roads and riding rul
     lines.at(-1)?.push([to[0], to[2]]); end = link.to;
   }
   expect(lines).toEqual(headlessBoot.roads);
+});
+
+test('HA15: the camps switch gathers each herd of the boot rows into one camp, every body a point with its own id', () => {
+  const rows = nalatiDeclaredBootSpawns(), { camps, spawns } = spawnGroupCamps(nalatiHerdSpawns());
+  expect(camps.map(camp => [camp.id, camp.points?.length])).toEqual([['herd.0', 5], ['herd.1', 15], ['herd.3', 9]]);
+  // nothing lost or moved: the points and the rows left are the boot rows, place, yaw, variant, scale and seed kept
+  const out = new Map([...spawns.map(row => [row.id, [row.at, row.yaw, row.variant, row.scale, row.seed]] as const),
+    ...camps.flatMap(camp => (camp.points ?? []).map(point => [point.id ?? '', [point.at, point.yaw, point.variant, point.scale, point.seed]] as const))]);
+  expect(out).toEqual(new Map(rows.map(row => [row.id, [row.at, row.yaw, row.variant, row.scale, row.seed]] as const)));
 });
