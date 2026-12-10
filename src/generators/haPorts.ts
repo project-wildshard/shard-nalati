@@ -4,7 +4,8 @@
 // Off, the build is byte for byte the shipped one.
 export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | 'panels' | 'sky';
 
-const ON: ReadonlySet<HaPort> = new Set<HaPort>();
+// Wave 2 (sdk 0.10.8, format 0.110.0, engine v0.1.138): every proven port on. `thrown` stays off in the ride fields.
+const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'camps', 'panels', 'sky']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
 export function haPort(port: HaPort): boolean {

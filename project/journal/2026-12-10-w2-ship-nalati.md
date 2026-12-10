@@ -5,3 +5,35 @@ Written by: Claude (agent), lane w2-ship-nalati.
 `wildshard upgrade 0.10.8` (format 0.110.0, engine 0.1.138): no migrations, check pass, every switch still off, the
 hero's look hash re-recorded. This commit is the plain upgrade; the switch flip is the next one, so a red in the flip
 reverts on its own.
+
+## The flip
+
+`generators/haPorts.ts` ON now holds every proven port: water, held, hud, weather, ride, camps, panels, sky (senses
+went in with 0.0.14 and has no switch). `thrown` stays off in the ride fields (the old stampede never threw anyone on
+the server); bonds stay book flags plus room bodies. Version 0.0.15. `test/ha-ports.test.ts` now checks every port is
+on; the off halves of the switches stay in the generators until Wave 3's D deletes the old hosts, but no env can turn
+one off any more: holding a port is an edit to ON.
+
+Proof: the all-off build (the 0.0.14 source on sdk 0.10.8) against the all-on build, both built here, played by the
+lane's harnesses on an engine clone at tag v0.1.138 (26c3feb2247c38dd40115c178863d28e7fcca5a2, the engine live on
+staging and production), under `engine/tmp/w2-ship-nalati/`:
+
+| Proof (`src/scripts/`)               | Ticks | Result                      |
+|---------------------------------------|-------|-----------------------------|
+| port-compare: tape + 1200 walk, sky   | 1440  | player, 36 bodies, sky same |
+| port-compare WS_IDLE: weather cycle   | 96240 | same; 14 strikes, 28 flash  |
+| port-compare: wolf pack (creature:0)  | 3240  | same; 3 blows each          |
+| ride-compare WS_FIGHT: taming, bond   | 13736 | same; bonded 12236, 21 evts |
+| the same: blows from the saddle       | (600) | 4 blows, 114 damage, same   |
+| the same: old saves (break 250, ride) | 9915  | same in the new build       |
+| ride-compare argymaq, WS_WAIT=150     | 3684  | same; beaten 833, 23 blows  |
+| panels-compare: tab bar and page DOM  | 8     | byte for byte, 0 to 22 finds|
+| sky-clock-compare                     | 32004 | 0 differ                    |
+
+The old saves restoring are the `nalati.mounted` -> `riding.declared` alias (engine `adoptAdapter`), now on the release.
+`wildshard check .` passes (the walk tape plays, checkpoint 120 replays exactly; the tape needs no change),
+`pnpm test:shards` 46 files, 110 tests green.
+
+Harness notes: Node 26 has no `--experimental-transform-types` (run the harnesses bare; ha-panels-compare's child still
+passes the flag, so that one runs on Node 24), and an engine clone's `@wildshard/format` from the pnpm store sits under
+`node_modules`, where Node will not strip types: the panels harness needs it linked from a copy outside one.

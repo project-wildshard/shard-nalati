@@ -1,4 +1,4 @@
-// HOST-AUDIT Z step (lane w2-nalati): ports land behind generators/haPorts.ts switches, off until the pin that reads them.
+// HOST-AUDIT Z step (lane w2-nalati): ports land behind generators/haPorts.ts switches, on from the pin that reads them.
 import { afterEach, expect, test } from 'vitest';
 import { haPort } from '../src/generators/haPorts';
 import { nalatiRiverBody } from '../src/generators/riverBody';
@@ -18,11 +18,11 @@ import { nalatiWeatherPage } from '../src/generators/weatherPage';
 const saved = process.env['WS_HA_PORTS'];
 afterEach(() => { if (saved === undefined) delete process.env['WS_HA_PORTS']; else process.env['WS_HA_PORTS'] = saved; });
 
-test('a port is off until the pin, and WS_HA_PORTS switches it on for a proof build', () => {
+test('Wave 2 (sdk 0.10.8) turns every proven port on, whatever WS_HA_PORTS says', () => {
   delete process.env['WS_HA_PORTS'];
-  expect(haPort('water')).toBe(false);
-  process.env['WS_HA_PORTS'] = 'camps, water';
-  expect(haPort('water')).toBe(true);
+  for (const port of ['water', 'held', 'hud', 'weather', 'ride', 'camps', 'panels', 'sky'] as const) expect(haPort(port)).toBe(true);
+  process.env['WS_HA_PORTS'] = '';
+  expect(haPort('ride')).toBe(true);
 });
 
 test('HA10: the river body follows the corridor, fits the cell and covers its widest wet reach', () => {
@@ -94,10 +94,6 @@ test('HA19/HA28: the panels switch keeps every find as a collection, declared, a
 });
 
 test('HA6: the sky switch drops the page clock, and the days row keeps its pause on a pin', () => {
-  process.env['WS_HA_PORTS'] = '';
-  expect(nalatiWeatherPage([]).sky.clock).toEqual(nalatiDayClockRow());
-  expect('pauseOnPin' in nalatiDaysRow()).toBe(false);
-  process.env['WS_HA_PORTS'] = 'sky';
   expect(nalatiWeatherPage([]).sky.clock).toBeUndefined();
   expect(nalatiDaysRow().pauseOnPin).toBe(nalatiDayClockRow().pauseOnPin);
 });
