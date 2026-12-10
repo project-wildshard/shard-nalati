@@ -2,7 +2,9 @@
 // (the approach, every bucking round, the bond), a ride on the bonded horse with bow shots from the saddle and the spooks a
 // storm and a bite raise, then a crouched walk on foot, comparing the player, the rider's seat, the taming and every body
 // every tick, and every blow and death. Mid-breaking, the second product is saved and restored, and the restored world
-// must go on equal to the first. WS_ENGINE: an engine checkout to run (its own sources). Usage, from the shard repo:
+// must go on equal to the first. The first product's own saves (mid-breaking, and mid-ride) restore in the second, which
+// must go on equal to the first: a live room's riders across the switch. WS_FIGHT: the ride opens on a blow from the
+// saddle (a wolf held at sabre reach). WS_ENGINE: an engine checkout to run (its own sources). Usage, from the shard repo:
 //   WS_ENGINE=<engine> node --experimental-transform-types src/scripts/ha-ride-compare.mjs <old dir> <new dir> [ride ticks]
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -52,8 +54,9 @@ function pilot() {
   };
 }
 /** The ride: the stick forward and a little steer, GALLOP tapped then held, an attack press every 90 ticks, a crouch
- *  asked. WS_FIGHT: the rider stands beside the nearest wolf, walks on slowly, swaps slots and swings every 30 ticks. */
-const fight = process.env.WS_FIGHT !== undefined;
+ *  asked. WS_FIGHT: first the horse stands while the nearest wolf is held at the sabre's reach on the rider's right (1.6 m
+ *  ahead, 0.9 m aside), the look pitched at it; the rider swaps to the sabre and swings every 30 ticks for 600 ticks. */
+const fight = process.env.WS_FIGHT !== undefined, HOLD = 600, AHEAD = 1.6, ASIDE = 0.9;
 const rideTape = tick => [{ kind: 'player', commandVersion: 1, moveX: 0, moveZ: 0, yaw: tick / 400, sprint: tick % 400 > 120 || tick % 24 < 6, crouch: tick % 300 > 250,
   steer: { keyX: 0, keyY: 0, stickX: Math.sin(tick / 150) * 0.4, stickY: tick % 600 < 300 ? 1 : 0.3 } },
   ...(tick % 90 === 45 ? [{ kind: 'script', actorId: 'nalati.weapon.attack', value: 1 }] : [])];
@@ -62,7 +65,16 @@ const fightTape = tick => [{ kind: 'player', commandVersion: 1, moveX: 0, moveZ:
   ...(tick % 30 === 15 ? [{ kind: 'script', actorId: 'nalati.weapon.attack', value: 1 }] : []),
   // the arsenal cycles a slot every 300 ticks, so the sabre's passes and the other slots each get a turn in the saddle
   ...(tick % 300 === 5 || tick === 125 ? [{ kind: 'script', actorId: 'nalati.weapon.swap', value: 1 }] : [])];
-const ride = tick => fight ? fightTape(tick) : rideTape(tick);
+const holdTape = (tick, pitch) => [{ kind: 'player', commandVersion: 1, moveX: 0, moveZ: 0, yaw: tick / 400, sprint: false, crouch: false, steer: { keyX: 0, keyY: 0, stickX: 0, stickY: 0 } },
+  { kind: 'script', actorId: 'nalati.look.pitch', value: pitch },
+  ...(tick % 30 === 15 ? [{ kind: 'script', actorId: 'nalati.weapon.attack', value: 1 }] : []), ...(tick === 5 ? [{ kind: 'script', actorId: 'nalati.weapon.swap', value: 1 }] : [])];
+const ride = tick => fight ? tick < HOLD ? null : fightTape(tick) : rideTape(tick);
+/** WS_FIGHT's hold: the wolf placed at reach on this tick's look, and the look's pitch at it. */
+function hold(h, wolf, tick) {
+  const me = [...h.players.values()][0], yaw = tick / 400, fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+  if (wolf.alive) wolf.place(me.position.x + fx * AHEAD - fz * ASIDE, me.position.z + fz * AHEAD + fx * ASIDE, yaw);
+  return Math.atan2(wolf.position.y + 0.4 - (me.position.y + 1.68), Math.hypot(AHEAD, ASIDE));
+}
 /** On foot after: forward, crouched half the time. */
 const foot = tick => [{ kind: 'player', commandVersion: 1, moveX: 0, moveZ: -1, yaw: tick / 200, crouch: tick % 120 < 60, steer: { keyX: 0, keyY: 1, stickX: 0, stickY: 0 } }];
 const f = n => Number(n).toFixed(6);
@@ -74,48 +86,50 @@ function row(host) {
     + ` held ${String(lead.held)} seat ${seat?.horse?.entityId ?? '-'} w${String((host.water?.surfaceAt(seat?.body.feet.x ?? 0, seat?.body.feet.z ?? 0) ?? null) !== null)} p${f(seat?.body.panicT ?? -1)} sp${f(seat?.body.speed ?? -1)} h${f(seat?.body.heading ?? -1)} ${f(seat?.body.steed ?? -1)} ${String(seat?.body.winded)} c${Number(seat?.rider.crouching)} s${Number(seat?.rider.sprinting)}`
     + ` taming ${taming.phase} ${String(view.round)} ${f(view.balance)} ${String(view.trust)} ${taming.companion?.entityId ?? '-'} | ${bodies}`;
 }
-/** Plays the whole proof on one product; `saveAt` (a breaking tick) also saves there, restores, and plays the restored
- *  world in step to the end. */
-async function play(prep, saveAt) {
+/** Plays the whole proof on one product; `saveAt` (a breaking tick, or `ride:<tick>`) also saves there, restores (into
+ *  `into`, this product by default), and plays the restored world in step to the end. */
+async function play(prep, saveAt, into = prep) {
   const resident = await open(prep), { host } = resident, rows = [], events = [];
   const listen = (h, into) => {
     h.events.on('damage.dealt', ({ req, killed }) => { into.push(`${h.state.tick} blow ${req.source === 'env' ? 'env' : String(req.source.id)}>${String(req.target?.id ?? '?')} ${f(req.amount)}${killed ? ' killed' : ''}`); }, h.scope);
     h.events.on('actor.died', ({ actor }) => { into.push(`${h.state.tick} died ${String(actor.id)}`); }, h.scope);
   };
   listen(host, events);
-  const stallion = [...host.entities.values()].find(a => a.kind === 'horse' && a.variant === 'stallion');
+  // WS_STALLION=argymaq: break the argymaq's herd stallion instead of the plains herd's
+  const stallion = [...host.entities.values()].find(a => a.kind === (process.env.WS_STALLION ?? 'horse') && a.variant === 'stallion');
   const lead = [...host.players.values()][0], sx = stallion.position.x + 2, sz = stallion.position.z;
   lead.position.set(sx, host.groundHeightAt(sx, sz) + 0.05, sz); lead.motor.resetAt(lead.position);
   const drive = pilot(), id = stallion.entityId;
   let restored, restoredRows = [], breakingTicks = 0, savedTick = -1, bondTick = -1;
   const step = commands => { resident.step(commands); rows.push(row(host)); if (restored !== undefined) { restored.step(commands); restoredRows.push(row(restored.host)); } };
+  const save = async () => { savedTick = host.state.tick; restored = await open(into, snap.serializeSimSnapshot(snap.snapshotSimHostBytes(host))); restoredRows = []; listen(restored.host, []); };
   for (let tick = 0; tick < 40000 && tamingMod.nativeTamingOf(host).phase !== 'bonded'; tick++) {
     if (tamingMod.nativeTamingOf(host).phase === 'breaking') breakingTicks++;
     step(drive(host, id));
-    if (saveAt !== undefined && restored === undefined && breakingTicks === saveAt) {
-      savedTick = host.state.tick;
-      restored = await open(prep, snap.serializeSimSnapshot(snap.snapshotSimHostBytes(host)));
-      restoredRows = []; listen(restored.host, []);
-    }
+    if (saveAt !== undefined && restored === undefined && breakingTicks === saveAt) await save();
   }
   bondTick = host.state.tick;
   if (process.env.WS_PROBE_HELD !== undefined) {
     const me = [...host.players.values()][0], kinds = new Map(); for (const a of host.entities.values()) kinds.set(a.kind, (kinds.get(a.kind) ?? 0) + 1);
     console.log(`held probe: arms ${String(heldMod.heldArmsOf(host) !== undefined)} held ${String(me.held)} kinds ${JSON.stringify([...kinds])}`);
   }
-  // the fight from the saddle: the bonded rider stands 2.5 m beside the nearest wolf, walks on slowly and swings
-  if (fight) for (const h of [host, restored?.host]) if (h !== undefined) {
-    const me = [...h.players.values()][0], wolf = [...h.entities.values()].filter(a => a.alive && a.kind === 'wolf')
-      .sort((p, q) => Math.hypot(p.position.x - me.position.x, p.position.z - me.position.z) - Math.hypot(q.position.x - me.position.x, q.position.z - me.position.z))[0];
-    if (wolf !== undefined) { const yaw = Math.atan2(-(wolf.position.x - me.position.x), -(wolf.position.z - me.position.z)); seatMod.mountSeatOf(h)?.teleport(wolf.position.x + Math.cos(yaw) * 2.5, wolf.position.z - Math.sin(yaw) * 2.5, yaw); }
-  }
+  // the fight from the saddle: the nearest wolf to the bonded rider, held at the sabre's reach
+  const nearestWolf = h => { const me = [...h.players.values()][0]; return [...h.entities.values()].filter(a => a.alive && a.kind === 'wolf')
+    .sort((p, q) => Math.hypot(p.position.x - me.position.x, p.position.z - me.position.z) - Math.hypot(q.position.x - me.position.x, q.position.z - me.position.z))[0]; };
+  const wolfId = fight ? nearestWolf(host)?.entityId : undefined;
   const signals = new Map([[200, { name: 'lightning', d: 20 }], [520, { name: 'scare', d: 8 }], [800, { name: 'rider-bitten', d: 1 }]]);
   for (let tick = 0; tick < Number(rideArg); tick++) {
     const signal = signals.get(tick);
     if (signal !== undefined) for (const h of [host, restored?.host]) if (h !== undefined) {
       const me = [...h.players.values()][0]; h.events.emit('creature.signal', { name: signal.name, x: me.position.x + signal.d, z: me.position.z - signal.d });
     }
-    step(ride(tick));
+    if (typeof saveAt === 'string' && restored === undefined && saveAt === `ride:${tick}`) await save();
+    const tape = ride(tick);
+    if (tape !== null) { step(tape); continue; }
+    // the hold: each world places its own wolf (the same body by id) and pitches at it
+    const pitch = hold(host, host.entities.get(wolfId), tick);
+    if (restored !== undefined) hold(restored.host, restored.host.entities.get(wolfId), tick);
+    step(holdTape(tick, pitch));
   }
   for (let tick = 0; tick < 300; tick++) step(foot(tick));
   const last = row(host).split(' | ')[0];
@@ -126,6 +140,11 @@ const firstDiffer = (a, b) => a.findIndex((r, i) => r !== b[i]);
 console.log(`engine ${engineSha}`);
 const [oldPrep, newPrep] = [await preparation(oldDir), await preparation(newDir)];
 const a = await play(oldPrep), b = await play(newPrep, 250);
+/** The first product's save, restored in the second, against the first's own rows. */
+const across = async (saveAt, label) => {
+  const c = await play(oldPrep, saveAt, newPrep), tail = c.rows.slice(c.rows.length - c.restoredRows.length), at = firstDiffer(tail, c.restoredRows);
+  console.log(`old save at ${label} (tick ${c.savedTick}) restored in new: ${c.restoredRows.length} rows after; ${at === -1 ? 'identical' : `first differ at ${at}:\n ${tail[at]?.slice(0, 400)}\n ${c.restoredRows[at]?.slice(0, 400)}`}`);
+};
 console.log(`old: ${a.rows.length} ticks, breaking ${a.breakingTicks}, bonded at ${a.bondTick}, ${a.events.length} events; last ${a.last}`);
 console.log(`new: ${b.rows.length} ticks, breaking ${b.breakingTicks}, bonded at ${b.bondTick}, ${b.events.length} events; last ${b.last}`);
 const at1 = firstDiffer(a.rows, b.rows);
@@ -146,3 +165,6 @@ const ev = firstDiffer(a.events, b.events);
 console.log(ev === -1 && a.events.length === b.events.length ? `events: identical (${a.events.length}: ${a.events.join('; ')})` : `events: first differ at #${ev}: old ${a.events[ev]} new ${b.events[ev]}`);
 const tail = b.rows.slice(b.rows.length - b.restoredRows.length), rs = firstDiffer(tail, b.restoredRows);
 console.log(`restore at breaking tick 250 (tick ${b.savedTick}): ${b.restoredRows.length} rows after; ${rs === -1 ? 'identical' : `first differ at ${rs}:\n ${tail[rs]?.slice(0, 400)}\n ${b.restoredRows[rs]?.slice(0, 400)}`}`);
+const own = a.events.filter(e => / blow actor\.player>/u.test(e));
+console.log(`blows from the player: ${own.length}, damage ${own.reduce((sum, e) => sum + Number(e.split(' ')[3]), 0)}`);
+if (process.env.WS_ACROSS !== undefined) { await across(250, 'breaking tick 250'); await across(`ride:${fight ? 300 : 700}`, `ride tick ${fight ? 300 : 700}`); }

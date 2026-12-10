@@ -52,6 +52,8 @@ test('HA17: the ride switch carries the old host\'s stride, roads and riding rul
   expect(fields.spook).toEqual({ signals: ['scare', 'lightning'], near: p.boltNear, far: p.boltRange, long: p.boltLong, short: p.boltShort,
     bite: { signal: 'rider-bitten', seconds: p.bitePanic } });
   expect('thrown' in fields).toBe(false);
+  // the old host posed and rode these kinds; the switch gives each its own mount row (declaredCreatureLook.ts)
+  expect(nativeRiding.kinds).toEqual(['horse', 'argymaq']);
   // the road links, chained in order, draw the old host's road lines again
   const tags = nalatiRoadTags(), at = new Map(tags.points.map(row => [row.id, row.at]));
   const lines: number[][][] = [];

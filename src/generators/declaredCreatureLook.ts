@@ -218,16 +218,18 @@ async function declaredLook(kind: Kind, ctx: Pick<ProjectGenerationContext, 'cac
 }
 
 export async function declaredCreatureLooks(ctx: Pick<ProjectGenerationContext, 'cached' | 'asset' | 'readImagePixels' | 'writeImagePixels'>): Promise<CreatureLookRows> {
-  const wolf = await declaredLook('wolf', ctx), horse = await declaredLook('horse', ctx);
+  const wolf = await declaredLook('wolf', ctx), horse = await declaredLook('horse', ctx), argymaq = await declaredLook('argymaq', ctx);
   const ride = ecology.modes.ride.find((row: { readonly id: string }) => row.id === 'ride');
   if (ride === undefined) throw new Error('Missing authored horse gaits');
-  // HOST-AUDIT HA17 (switch `ride`): the old ride host's stride, roads and riding rules as the horse's own mount fields
+  // HOST-AUDIT HA17 (switch `ride`): the old ride host's stride, roads and riding rules as the horse's own mount fields;
+  // the argymaq's too, since that host posed and rode both kinds (nativeRiding.json `kinds`) at the horse's gaits
   for (const row of horse.species) row.mount = { gaits: ride.gaits, ...haPort('ride') ? nalatiRideFields() : {} };
+  if (haPort('ride')) for (const row of argymaq.species) row.mount = { gaits: ride.gaits, ...nalatiRideFields() };
   // ONE-FORMAT OF38c (J420 (2)): a hidden or owned wolf or horse cannot be aimed at or hit; the creature says so, where the
   // page's old `combat.targets` aim list said it for every target
   for (const row of [...wolf.species, ...horse.species]) row.attackable = { unless: [{ field: 'hidden', equals: 1 }, { field: 'owned', equals: 1 }] };
   const looks = [wolf, horse, await declaredLook('eagle', ctx), await declaredLook('balbal', ctx)];
-  for (const kind of ['sheepdog', 'leopard', 'kokbori', 'argymaq', 'ghost-rider', 'golden-king'] as const) looks.push(await declaredLook(kind, ctx));
+  for (const kind of ['sheepdog', 'leopard', 'kokbori', 'argymaq', 'ghost-rider', 'golden-king'] as const) looks.push(kind === 'argymaq' ? argymaq : await declaredLook(kind, ctx));
   const files = new Map(looks.flatMap(row => row.files).map(file => [file.hash, file]));
   return { files: [...files.values()], library: [...new Set(looks.flatMap(row => row.library))],
     looks: looks.flatMap(row => row.looks), species: looks.flatMap(row => row.species) };
