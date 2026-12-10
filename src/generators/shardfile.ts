@@ -37,6 +37,7 @@ import { haPort } from './haPorts';
 import { nalatiRiverBody } from './riverBody';
 
 const kingPose = nalatiGoldenKingPose();
+const NALATI_DAY_READOUT = { kind: 'readout', id: 'hud.day', slot: 'mini', value: { read: 'clock.phase' }, format: 'clock' } as const;
 
 // The declared client plan owns the world and play phases; original runtime binds retain their data authority.
 // SF48-g edges (G93 / G99 / G103 / G131): the four 8 m midpoint entryways (`emptyShardfile`'s, the engine's ENTRY_WIDTH) stand
@@ -121,6 +122,9 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
     tiles: renderTiles.tiles, props: renderTiles.props,
     // HOST-AUDIT HA10 (switch `water`): the Kunes is a declared stream body, paired with its `world.water` draw row by id
     ...haPort('water') ? { water: [nalatiRiverBody(), ...base.water] } : {},
+    // HOST-AUDIT HA28 (switch `hud`): the day badge as the `ui/ui` row format's ha28-hud-rows writes for `hud.dayBadge`
+    // (a clock readout in the mini slot, the map's sun or moon); the manifest flag stays until the D step
+    ...haPort('hud') ? { widgets: [...base.widgets ?? [], NALATI_DAY_READOUT] } : {},
     // DL17 (G1000, G872): the level is complete at control: the entered cell attaches every fine tile before control and
     // none retires in play
     ring: 'cell',
