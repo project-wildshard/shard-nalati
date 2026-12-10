@@ -15,7 +15,7 @@ export interface NalatiRideFields {
   readonly stride: { readonly trot: number; readonly gallop: number };
   readonly roads: string;
   readonly dismount: { readonly side: number; readonly thrown: number };
-  readonly spook: { readonly signals: readonly string[]; readonly near: number; readonly far: number; readonly long: number; readonly short: number;
+  readonly spook: { readonly signals: string[]; readonly near: number; readonly far: number; readonly long: number; readonly short: number;
     readonly bite: { readonly signal: string; readonly seconds: number } };
 }
 
@@ -36,7 +36,7 @@ export function nalatiRideFields(): NalatiRideFields {
 export function nalatiRoadTags(): { readonly tags: readonly { readonly id: string; readonly meaning: string }[];
   readonly points: readonly { readonly id: string; readonly at: readonly [number, number, number]; readonly tags: readonly string[] }[];
   readonly links: readonly { readonly from: string; readonly to: string; readonly tags: readonly string[] }[] } {
-  const lines = boot.roads as readonly (readonly (readonly [number, number])[])[];
+  const lines = boot.roads.map(line => line.map(([x = 0, z = 0]): readonly [number, number] => [x, z]));
   const id = (line: number, point: number): string => `road.${String(line)}.${String(point)}`;
   return {
     tags: [{ id: ROAD, meaning: 'a road a ridden horse keeps to' }],

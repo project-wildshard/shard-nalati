@@ -37,3 +37,11 @@ The old saves restoring are the `nalati.mounted` -> `riding.declared` alias (eng
 Harness notes: Node 26 has no `--experimental-transform-types` (run the harnesses bare; ha-panels-compare's child still
 passes the flag, so that one runs on Node 24), and an engine clone's `@wildshard/format` from the pnpm store sits under
 `node_modules`, where Node will not strip types: the panels harness needs it linked from a copy outside one.
+
+## Main's ci was red before the flip
+
+`ci21-source` had been red since da6c92c: `test/tsconfig.ci21-candidate.json` (exactOptionalPropertyTypes) refused
+`rideRows.ts`'s cast of the JSON roads to tuples, and on format 0.110 also the mount's `spook.signals` as readonly
+(the format's `CreatureMount` now types it, as a plain `string[]`). The roads are mapped into tuples now and
+`signals` is a plain array; the values are the same, so the build is too. Fixed forward with the flip, since publish
+gates on a green main.
