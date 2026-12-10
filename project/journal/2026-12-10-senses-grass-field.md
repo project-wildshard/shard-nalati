@@ -16,7 +16,7 @@ because `stealth.entry` admission still reads them, and so does the page.
   the critical download over 2 MB. At 1 m the critical closure is 1.40 MB. Over 200k random points, 1 m cells
   disagree with the live grass on 0.12% of places (0.5 m: 0.04%), all at grass edges.
 
-Proof, a scratch run of the old build beside the port on the same 3000-tick crouch walk in and out of the grass east
+Proof, a scratch run of the old build beside the port on the same 2040-tick crouch walk in and out of the grass east
 of the camp: the player turns hidden and unhidden at the same four moments, 2 to 7 ticks earlier on senses (the old
 host's state eased in; senses answers on the tick). `stealth-journey` and `product-play` (checkpoint baseline) pass.
 
