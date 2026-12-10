@@ -1,9 +1,9 @@
 {
   "nalati-grasslands": {
-    "version": "0.0.12",
-    "revision": 13,
-    "hash": "3d9cd302801cb6c31e60ac5ded8724b8766d262cfebbc24a975efcbee1155eb4",
-    "channel": "staging",
-    "commit": "f7bebf7f6f575548450a1c0b322ffe9a5788142b"
+    "version": "0.0.13",
+    "revision": 14,
+    "hash": "c6f1978186bd6a158bfb9bca0850c2e2023d7d8ee469719e8f870dc3b833ee10",
+    "channel": "prod",
+    "commit": "8dffd5e38309b211cf08343ccacf3e905c593a78"
   }
 }
