@@ -44,7 +44,7 @@ export function nalatiFindsPanel(): { kind: 'panel'; id: string; source: 'quests
   const counter: Template = { repeat: { source: 'collections', as: 'c' }, cls: { choose: found('c.full'), yes: 'ws-gmenu-counter full', no: 'ws-gmenu-counter' },
     children: [{ tag: 'span', text: { read: 'c.title' } }, { tag: 'b', text: { concat: [{ read: 'c.found' }, ' / ', { read: 'c.of' }] } }] };
   const body = sections.flatMap((section: Section, index: number): Template[] => {
-    const items = new Map(section.items.map(item => [('flag' in item ? item.flag : item.owned) as string, item]));
+    const items = new Map(section.items.map(item => [('flag' in item ? item.flag : item.owned), item]));
     const of = (pick: (item: Section['items'][number]) => string | number): Record<string, string | number> => Object.fromEntries([...items].map(([id, item]) => [id, pick(item)]));
     const by = (table: Record<string, string | number>, fallback: string | number): Template => ({ lookup: table, key: { read: 'f.id' }, fallback });
     const prizes = (n: number): Template => ({ tag: 'em', cls: 'ws-gmenu-prize', when: { left: by(of(item => item.prize?.length ?? 0), 0), op: 'gte', right: n + 1 },
