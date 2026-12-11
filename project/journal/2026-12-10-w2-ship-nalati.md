@@ -59,3 +59,19 @@ switched build. Three causes, none the ports' behaviour:
   `panels` on the table has the finds book's two collections and their flags, so the leaves read now builds them too.
 
 The two retained fixtures' blobs move in `test/ci21-candidate-ports.json` with them (as fe09e7f did).
+
+## `camps` held
+
+Ring 2's cook-play prepares the product in phone WebKit, and the switched page stopped at its error card: "STAGE finish ·
+Wildlife feature is not installed". With `camps` the plan drops the page's `population.wildlife`, but the page's
+riding session, taming, elite and stealth entries still borrow that wildlife (`ridingPopulation`,
+`clientWildlifeState`), so the page cannot enter. That is the fifth session's open point ("with camps the page's
+`population.wildlife` stops and the declared creature path draws the herds"): the server half is proven, the page half
+is not. Rule 9: `camps` is off (a proof build still turns it on with `WS_HA_PORTS=camps`), the rest ships.
+
+The camps-off build prepares in local phone WebKit (entered in 9 s, 113 programs), and the proofs against the all-off
+build on v0.1.138 are equal again: tape + 1200 walk with the sky probe (1440 ticks), a whole weather cycle (96240, 14
+strikes), the wolf pack fight (3240, 3 blows), taming and saddle fight with old saves across (13736 + 8715 + 1200, 4
+blows, 114 damage), argymaq (beaten 833, 23 blows, saves across), panels DOM equal. The camps need the page's riding,
+taming, elite and stealth entries to read the declared creatures, or the wildlife feature kept beside the camps: the
+next Opus lane's.
