@@ -75,3 +75,30 @@ strikes), the wolf pack fight (3240, 3 blows), taming and saddle fight with old 
 blows, 114 damage), argymaq (beaten 833, 23 blows, saves across), panels DOM equal. The camps need the page's riding,
 taming, elite and stealth entries to read the declared creatures, or the wildlife feature kept beside the camps: the
 next Opus lane's.
+
+## Staging r16, and why production waits
+
+publish.yml run 48681590980 (main green for the first time today, ci 9f4eca7) uploaded 0.0.15 r16 to staging (hash
+d4195a3d…, cook 1.42.0 index written 01:42:59Z) and recorded published.json (c13f522, tag r16). Production stays on
+0.0.14 r15: the coordinator held it until a staging walk passes.
+
+The walk never got in. One headless Chromium, `tmp/w2-ship-nalati/walk.mjs`, five tries over about 90 minutes:
+
+- Most tries: the page enters, the rooms say "nalati-grasslands runs d4195a3dd675", the page unloads ("rooms ahead"),
+  and the reload sits on "Nalati Grasslands is updating" for good. The page's own log says why: "placement serial 145
+  … behind the rooms driftwood-isle, far-reach, nalati-grasslands, nine-dragon-stack, pine-hollow, sunscar-dunes".
+  Every zone uploaded since the v0.1.138 cut is behind on staging, not only Nalati. The page follows a baked zone's new
+  upload only through the placement file or the build's zone table (`placedCells.ts` `cookContent` finds no placed
+  row for a baked slug), and neither names r16 until its pin moves them. A one-cell entry (`alone`) goes the same way.
+- Two tries: the first load (the build's baked Nalati plus 22 cells) stalled at "World assembly · Terrain seams · 0
+  batches" (60 s with no progress, "boot stopped at step assembly"; 229 s once), with "worker grain/signs: worker
+  deadline" warnings. The old 0.0.14 walk earlier today entered in 24 s, and the camps-off build entered in 9 s in local
+  phone WebKit prepare, so this stall is unexplained. It came on the baked copy, before the page switched to r16,
+  which points at the grid's seams with six zones behind rather than at r16's bytes. Not proven.
+
+Baseline frames of 0.0.14 on staging (spawn, sky, the camp's saddled horses, the river at the bridge, the finds panel)
+are in `tmp/w2-ship-nalati/frames/old/`. The page's saddled camp horses take no E without a bond, so a ride on a live
+page needs a bonded save; the ride feel stays the walk lane's.
+
+Pin: shard-pin run 48701011890 (engine) for r16 on staging, not landed here. Landing it bakes r16 into the next cut,
+which is the coordinator's call while production holds.
