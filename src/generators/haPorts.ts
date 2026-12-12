@@ -10,8 +10,10 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // until the engine carries c627501be (the release after v0.1.143). `arms` (HA14) is off: the arsenal as `combat/items`
 // `arms` over the item rows' `items/held/` documents, in place of `held/slots.json` and the four `weapons/*` documents
 // (heldArms.ts). On, v0.1.138's page stops at "Held slot preparation requires its declared world sources" and the
-// ci21 chapter fixtures read `held/slots.json` by name (ci 48990628896), so it waits for a page proof.
-const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'panels', 'sky']);
+// ci21 chapter fixtures read `held/slots.json` by name (ci 48990628896), so it waits for a page proof. `panels` (HA19)
+// is off again from 0.0.17: on the staging walk of r17 (v0.1.144 page) the Bag drew no Finds tab, so the old
+// `bag.finds` host ships until the engine's page draws the quest book panel.
+const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
 export function haPort(port: HaPort): boolean {

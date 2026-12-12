@@ -60,3 +60,41 @@ same all-off build, on a fresh engine clone at origin/main 0e159c42d (after c627
 
 These rerun on the v0.1.144 tag before the camps upload; the page half (phone WebKit entry with camps) is the staging
 walk on v0.1.144.
+
+## 0.0.16 r17 on staging, and why the v0.1.143 page could not enter it
+
+The v0.1.144 train started (16:48Z) while a21e50e's ci ran, so the first staging dispatch (48998796336) was cancelled
+rather than upload into it. The train stopped at 17:58Z ("No passing candidate and matching staging alias for npm
+next"), and publish 49008280629 then uploaded a21e50e (the seven ports, `arms` and `camps` off) as 0.0.16 r17 (hash
+8b5e929d, 18:33Z); the cook's verdict came in 2 minutes and published.json was recorded (a75662c).
+
+The walk (`tmp/nalati-ship/walk.mjs`, one headless Chromium) entered the pinned 0.0.13, saw "rooms ahead
+(nalati-grasslands runs 8b5e929ddbc2)", reloaded, and sat on "NALATI GRASSLANDS IS UPDATING ... its files for this game
+build are still being prepared" for five minutes. The page (v0.1.143) reads cooked indexes under its own cook key,
+`cooks/1.42.0/b5d81cce…` (engine `src/cook/game/cook-version.json`); 0.0.16 had none there (404, still at 18:58Z), while
+it had one under v0.1.144's key `b4d85ed4…` (200). Staging's rooms and cook already ran the v0.1.144 candidate (bb999a46),
+whose staging release passed before the train stopped, so the cook keyed the new upload for the next page only. It
+serves once staging's page is v0.1.144. Dunes 0.0.16 and Pine 0.0.26 went up before the candidate reached staging,
+which is why they had the old key. On production the same gap would show players the updating card: an upload cooked
+by a newer cook than the page reads.
+
+## The r17 walk on v0.1.144, and `panels` off again
+
+After v0.1.144 went live (20:29Z) staging's page read the new cook key and r17 served. One headless Chromium
+(`tmp/nalati-ship/walk.mjs r17`, frames `tmp/nalati-ship/frames/r17/`, boards `board-1.jpg` old 0.0.14 against r17
+and `board-2.jpg` r14 against r17):
+
+- Entry: the page booted the pinned 0.0.13, saw the rooms ahead, reloaded and loaded 0.0.16 in 38 s.
+- Arms (slots, `arms` off): keys 1 to 3 swap bow, sabre and spear in the HUD and the hands. Crouched (C) the walk
+  falls from 3.09 to 1.70 m/s.
+- Sky: 2 game hours a real minute, as r14 (r14's frames were a minute apart, these two). Noon is as dark as r14's.
+- Riding: untested. The saddled camp horse took no E with the seeded bond (`nalati.bond`, `tulpar`), as in the old
+  walk; the gait numbers in the log are on foot.
+- River: on foot from the south the walk sat in the riverbed (y -11.2, z 164) and never climbed the north bank.
+  Whether r14 does the same is being checked.
+- **Finds: gone.** The Bag lists Map, Gear, Settings (a probe of the tab bar); r14 has Map, Gear, Finds with Places 2/17.
+  `panels` drops the `bag.finds` host for a `ui/ui` panel with `source: quests`, and the live page draws no tab for it.
+
+Coordinator's call: never ship a player-facing regression. `panels` leaves ON (the old finds host ships again), the
+ring-2 quest source reads the switch, and the rest goes to production. HA19's delete waits for the engine's page to
+draw the panel; HA17's does not.

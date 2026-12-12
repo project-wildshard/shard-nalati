@@ -24,7 +24,8 @@ afterEach(() => { if (saved === undefined) delete process.env['WS_HA_PORTS']; el
 
 test('Wave 2 (sdk 0.10.8) turns every proven port on but camps, which WS_HA_PORTS still switches for a proof build', () => {
   delete process.env['WS_HA_PORTS'];
-  for (const port of ['water', 'held', 'hud', 'weather', 'ride', 'panels', 'sky'] as const) expect(haPort(port)).toBe(true);
+  for (const port of ['water', 'held', 'hud', 'weather', 'ride', 'sky'] as const) expect(haPort(port)).toBe(true);
+  expect(haPort('panels')).toBe(false);
   expect(haPort('camps')).toBe(false);
   process.env['WS_HA_PORTS'] = 'camps';
   expect(haPort('camps')).toBe(true);
