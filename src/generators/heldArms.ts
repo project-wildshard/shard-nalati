@@ -70,7 +70,7 @@ export function nalatiItemArms(slots: HeldSlotsRows): ItemArms {
     ...(equipment.rifle === undefined ? {} : { rifle: equipment.rifle }), ...(equipment.secondary === undefined ? {} : { secondary: equipment.secondary }),
     ...(equipment.order === undefined ? {} : { order: [...equipment.order] }), unlock: [...selection.unlock],
     ...(selection.initial === undefined ? {} : { initial: selection.initial }), mount: [...slots.mount], refills: [...slots.refills],
-    upgrades: slots.upgrades as ItemArms['upgrades'] };
+    upgrades: slots.upgrades };
 }
 
 /** The shard's items: with `arms` on, the arms and each slot's row naming its held document; off, the rows as written. */
