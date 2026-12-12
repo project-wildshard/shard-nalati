@@ -22,7 +22,7 @@ import questContent from '../data/questContent.json' with { type: 'json' };
 import NALATI_LEDGER from '../data/ledger.json' with { type: 'json' };
 import { parseLedgerRules } from '@wildshard/sdk/ledger';
 import NALATI_STATE from '../data/state.json' with { type: 'json' };
-import items from '../data/items.json' with { type: 'json' };
+import { nalatiItems } from './heldArms';
 import NALATI_RUNTIME_SPAWNS from '../data/spawns.json' with { type: 'json' };
 import type { nalatiNavigationProgram } from './navigation';
 import lookGraphs from '../data/lookGraphs.json' with { type: 'json' };
@@ -148,7 +148,7 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
       ...grassCover === undefined ? {} : { fields: [grassCover.field] } },
     accent: 'ember', runtime: { kind: 'client-plan', cost: NALATI_RUNTIME_COST, binds: ['quests', 'ledger', 'state', 'items', 'spawns', 'modes', 'clientChannels', 'terrain', 'props'], spawns: NALATI_RUNTIME_SPAWNS },
     clientChannels: compactChannels([...Object.values(SPECIES_POSES).flatMap(pose => parseClientChannels(pose.programs)),...kingPose.programs,...herdChannels.clientChannels,...weatherChannels.clientChannels,...Object.values(peoplePrograms).flat()]),
-    modes: ecology.modes, quests: {...questContent.quests,achievements:NALATI_FEATS,...haPort('panels')?nalatiFindsBook(questContent.quests.flags):{}}, ledger: parseLedgerRules(NALATI_LEDGER), state: NALATI_STATE, items, audio: {...audioRows,sceneFile:'audio/scene.json'}, spawn: { x: 0, y: 0, z: 232, yaw: 0 },
+    modes: ecology.modes, quests: {...questContent.quests,achievements:NALATI_FEATS,...haPort('panels')?nalatiFindsBook(questContent.quests.flags):{}}, ledger: parseLedgerRules(NALATI_LEDGER), state: NALATI_STATE, items: nalatiItems(kokpar), audio: {...audioRows,sceneFile:'audio/scene.json'}, spawn: { x: 0, y: 0, z: 232, yaw: 0 },
     edge: { north: row('north'), east: row('east'), south: row('south'), west: row('west') } }, asset);
 }
 

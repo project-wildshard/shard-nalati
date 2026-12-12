@@ -2,11 +2,13 @@
 // switch, so main keeps building on the pinned sdk until the engine that reads the new rows is live. A switch is on when
 // `WS_HA_PORTS` (comma separated) names it, or when it is in ON below. ON grows at the pin that carries its reader.
 // Off, the build is byte for byte the shipped one.
-export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | 'panels' | 'sky';
+export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | 'panels' | 'sky' | 'arms';
 
 // Wave 2 (sdk 0.10.8, format 0.110.0, engine v0.1.138): every proven port on but `camps`. `thrown` stays off in the
 // ride fields. `camps` is held: with it the page's `population.wildlife` stops, and the page's riding, taming, elite and
 // stealth entries still borrow that wildlife, so phone WebKit's entry stops at "Wildlife feature is not installed".
+// `arms` (HA14, off until proven on a page): the arsenal as `combat/items` `arms` over the item rows' `items/held/`
+// documents, in place of `held/slots.json` and the four `weapons/*` documents (heldArms.ts).
 const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'panels', 'sky']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */

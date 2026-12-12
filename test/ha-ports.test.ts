@@ -14,6 +14,10 @@ import { nalatiDeclaredBootSpawns, nalatiHerdSpawns } from '../src/generators/ph
 import { nalatiFindsBook, nalatiFindsCatalogue, nalatiFindsPanel } from '../src/generators/finds';
 import { nalatiDayClockRow, nalatiDaysRow } from '../src/generators/dayClock';
 import { nalatiWeatherPage } from '../src/generators/weatherPage';
+import { heldName, nalatiHeldSlots, nalatiItemArms, nalatiItems } from '../src/generators/heldArms';
+import { parseItems } from '@wildshard/format/items';
+import items from '../src/data/items.json' with { type: 'json' };
+import mountedLoadout from '../src/data/mountedLoadout.json' with { type: 'json' };
 
 const saved = process.env['WS_HA_PORTS'];
 afterEach(() => { if (saved === undefined) delete process.env['WS_HA_PORTS']; else process.env['WS_HA_PORTS'] = saved; });
@@ -97,4 +101,31 @@ test('HA19/HA28: the panels switch keeps every find as a collection, declared, a
 test('HA6: the sky switch drops the page clock, and the days row keeps its pause on a pin', () => {
   expect(nalatiWeatherPage([]).sky.clock).toBeUndefined();
   expect(nalatiDaysRow().pauseOnPin).toBe(nalatiDayClockRow().pauseOnPin);
+});
+
+test('HA14: the arms switch writes the slots document as items.arms over held documents, and off ships the slots', () => {
+  // the frozen program in the data is a whole return script, enough for the rows (the build swaps in its own)
+  const program = (mountedLoadout.upgrades[0]?.power?.rows as { program: unknown } | undefined)?.program;
+  const kokpar = { program } as Parameters<typeof nalatiItems>[0];
+  delete process.env['WS_HA_PORTS'];
+  expect(haPort('arms')).toBe(false);
+  expect(nalatiItems(kokpar)).toEqual(items);
+  expect(heldName('weapons/sabre.json')).toBe('weapons/sabre.json');
+  const off = nalatiHeldSlots(kokpar);
+  process.env['WS_HA_PORTS'] = 'arms';
+  const on = nalatiHeldSlots(kokpar), declared = parseItems(nalatiItems(kokpar)), arms = declared.arms;
+  // each slot keeps its id, item and kind; only its document's name moves, under its own class
+  expect(on.slots.map(row => [row.id, row.item, row.kind])).toEqual(off.slots.map(row => [row.id, row.item, row.kind]));
+  const document = (row: (typeof on.slots)[number]): string => row.kind === 'blade' && row.source.kind === 'passes' ? row.source.file : 'file' in row ? row.file : '';
+  for (const [index, row] of on.slots.entries()) {
+    const before = off.slots[index];
+    expect(before === undefined ? '' : heldName(document(before))).toBe(document(row));
+    expect(document(row)).toMatch(new RegExp(`^items/held/${row.kind}/[a-z]+\\.json$`, 'u'));
+    expect(declared.rows.find(item => item.id === row.item)?.held).toBe(document(row));
+  }
+  // the arms say everything else the slots document said
+  expect(arms).toEqual(nalatiItemArms(off));
+  expect(arms && { registration: arms.registration, bindAt: arms.bindAt, pause: arms.pause, primary: arms.primary, rifle: arms.rifle, extras: arms.extras, order: arms.order, unlock: arms.unlock, initial: arms.initial, mount: arms.mount, refills: arms.refills })
+    .toEqual({ registration: off.registration, bindAt: off.bindAt, pause: off.pause, primary: off.equipment.primary, rifle: off.equipment.rifle, extras: off.equipment.extras, order: off.equipment.order, unlock: off.selection.unlock, initial: off.selection.initial, mount: off.mount, refills: off.refills });
+  expect(arms?.upgrades).toEqual(off.upgrades);
 });
