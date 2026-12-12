@@ -14,8 +14,7 @@ import { nalatiDeclaredBootSpawns, nalatiHerdSpawns } from '../src/generators/ph
 import { nalatiFindsBook, nalatiFindsCatalogue, nalatiFindsPanel } from '../src/generators/finds';
 import { nalatiDayClockRow, nalatiDaysRow } from '../src/generators/dayClock';
 import { nalatiWeatherPage } from '../src/generators/weatherPage';
-import { heldName, nalatiHeldSlots, nalatiHeldSlotsDocument, nalatiItemArms, nalatiItems } from '../src/generators/heldArms';
-import { parseHeldSlots } from '@wildshard/format/heldArms';
+import { heldName, nalatiHeldSlots, nalatiItemArms, nalatiItems } from '../src/generators/heldArms';
 import { parseItems } from '@wildshard/format/items';
 import items from '../src/data/items.json' with { type: 'json' };
 import mountedLoadout from '../src/data/mountedLoadout.json' with { type: 'json' };
@@ -25,7 +24,7 @@ afterEach(() => { if (saved === undefined) delete process.env['WS_HA_PORTS']; el
 
 test('Wave 2 (sdk 0.10.8) turns every proven port on but camps, which WS_HA_PORTS still switches for a proof build', () => {
   delete process.env['WS_HA_PORTS'];
-  for (const port of ['water', 'held', 'hud', 'weather', 'ride', 'panels', 'sky', 'arms'] as const) expect(haPort(port)).toBe(true);
+  for (const port of ['water', 'held', 'hud', 'weather', 'ride', 'panels', 'sky'] as const) expect(haPort(port)).toBe(true);
   expect(haPort('camps')).toBe(false);
   process.env['WS_HA_PORTS'] = 'camps';
   expect(haPort('camps')).toBe(true);
@@ -104,16 +103,16 @@ test('HA6: the sky switch drops the page clock, and the days row keeps its pause
   expect(nalatiDaysRow().pauseOnPin).toBe(nalatiDayClockRow().pauseOnPin);
 });
 
-test('HA14: the arms switch writes the slots document as items.arms over held documents', () => {
+test('HA14: the arms switch writes the slots document as items.arms over held documents, and off ships the slots', () => {
   // the frozen program in the data is a whole return script, enough for the rows (the build swaps in its own)
   const program = (mountedLoadout.upgrades[0]?.power?.rows as { program: unknown } | undefined)?.program;
   const kokpar = { program } as Parameters<typeof nalatiItems>[0];
   delete process.env['WS_HA_PORTS'];
-  expect(haPort('arms')).toBe(true);
-  expect(heldName('weapons/sabre.json')).toBe('items/held/blade/sabre.json');
-  // off, the slots document as written (what 0.0.15 shipped as held/slots.json)
-  const off = parseHeldSlots(nalatiHeldSlotsDocument(kokpar));
-  expect(nalatiItems(kokpar).rows.length).toBe(items.rows.length);
+  expect(haPort('arms')).toBe(false);
+  expect(nalatiItems(kokpar)).toEqual(items);
+  expect(heldName('weapons/sabre.json')).toBe('weapons/sabre.json');
+  const off = nalatiHeldSlots(kokpar);
+  process.env['WS_HA_PORTS'] = 'arms';
   const on = nalatiHeldSlots(kokpar), declared = parseItems(nalatiItems(kokpar)), arms = declared.arms;
   // each slot keeps its id, item and kind; only its document's name moves, under its own class
   expect(on.slots.map(row => [row.id, row.item, row.kind])).toEqual(off.slots.map(row => [row.id, row.item, row.kind]));
