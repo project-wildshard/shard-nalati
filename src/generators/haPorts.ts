@@ -6,10 +6,11 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 
 // Wave 2 (sdk 0.10.8, format 0.110.0, engine v0.1.138): every proven port on but `camps`. `thrown` stays off in the
 // ride fields. `camps` is held: with it the page's `population.wildlife` stops, and the page's riding, taming, elite and
-// stealth entries still borrow that wildlife, so phone WebKit's entry stops at "Wildlife feature is not installed".
-// `arms` (HA14, off until proven on a page): the arsenal as `combat/items` `arms` over the item rows' `items/held/`
-// documents, in place of `held/slots.json` and the four `weapons/*` documents (heldArms.ts).
-const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'panels', 'sky']);
+// stealth entries still borrow that wildlife, so phone WebKit's entry stops at "Wildlife feature is not installed"
+// until the engine carries c627501be (the release after v0.1.143). `arms` (HA14, on from 0.0.16, lane nalati-ship):
+// the arsenal as `combat/items` `arms` over the item rows' `items/held/` documents, in place of `held/slots.json` and
+// the four `weapons/*` documents (heldArms.ts).
+const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'panels', 'sky', 'arms']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
 export function haPort(port: HaPort): boolean {
