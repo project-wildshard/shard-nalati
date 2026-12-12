@@ -98,3 +98,23 @@ and `board-2.jpg` r14 against r17):
 Coordinator's call: never ship a player-facing regression. `panels` leaves ON (the old finds host ships again), the
 ring-2 quest source reads the switch, and the rest goes to production. HA19's delete waits for the engine's page to
 draw the panel; HA17's does not.
+
+## What ships: 0.0.17, six ports, proven on v0.1.144
+
+The river first: from (3.5, 150) walking north, the all-off build and the ported build stop at the same spot, z 164.4 and
+y -11.0, every sample identical (`tmp/nalati-ship/river-climb.mjs`, server-side on v0.1.144). It is the old bank, not a
+port. The panels bug is the engine's: in grid mode every home enters through `regionalRuntime`, which never builds a
+ShardfileClient, so `installQuestBookPanels` never ran. Fixed on engine main as d8b1032a7 (a sub-lane of this lane, test
+`data-cell-quest-book.test.ts`); `panels` goes back in ON after v0.1.145 carries it.
+
+4c7db0c (water, held, hud, weather, ride, sky) against the all-off build, engine tag v0.1.144 (bb999a463, clean):
+
+| Proof (`src/scripts/`)              | Ticks | Result                      |
+|-------------------------------------|-------|-----------------------------|
+| ha-port-compare: tape, walk, wolves | 2940  | 36 bodies equal; 3 blows    |
+| ha-ride-compare FIGHT ACROSS        | 13736 | equal; 4 blows; saves across|
+| ha-ride-compare argymaq (the elite) | 41500 | equal; 26 blows             |
+| ha-port-compare WS_IDLE: weather    | 96240 | 47 bodies equal; 6 events   |
+
+`camps` cannot ride with it: main's ring-2 prepares on the sdk's pinned client (v0.1.138), which stops a camped page at
+"Wildlife feature is not installed". It goes in with the sdk upgrade to one that pins v0.1.144 or later.
