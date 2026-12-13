@@ -361,7 +361,7 @@ export async function prepareOutput(ctx: ProjectGenerationContext): Promise<Nala
   const placesMetadata: unknown = JSON.parse(new TextDecoder().decode(placeDocument));
   const nativeShelters = nalatiNativeShelters(v.parse(shelterPlacesSchema, placesMetadata));
   const weather = await nalatiWeatherProgram(ctx);
-  const admissionBank = await nalatiAdmissionProgram(ctx);
+  const admissionBank = await nalatiAdmissionProgram(ctx, haPort('king'));
   const cover = await nalatiCoverProgram(ctx), grass = await nalatiGrassProgram(ctx), spear = nalatiSpearPool(), kokpar = await nalatiKokparProgram(ctx), riding = await nalatiRidingProgram(ctx), charge = await nalatiChargeProgram(ctx), titan = await nalatiTitanProgram(ctx), freshEmission = emitSpeciesOutput(speciesRows, heldRows, nalatiMountedFigure(paintRows), cover, grass, spear.rows, kokpar.rows, riding.programs, titan.programs, weather, admissionBank.program, nativeShelters, await nalatiBowPage(ctx));
   // GR6: the riding v2 module ships as the build program's blobs (ridingProgram.ts)
   const ridingModules = nalatiRidingBlobs(riding), taming = tamingOf();

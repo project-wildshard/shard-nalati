@@ -3,7 +3,6 @@ import type { ProjectGenerationContext } from '@wildshard/sdk/projectGeneration'
 import { hashImmutableBytes } from '@wildshard/sdk/immutable';
 import { parseDecisionScripts, parseReturnProjectionV2, type DecisionScriptRow, type ReturnProjectionV2Rows } from '@wildshard/sdk/decisionScripts';
 import { KING_SOURCES, NALATI_DECISION_SOURCES } from './decisionSourceInventory';
-import { haPort } from './haPorts';
 import { goldenKingBrain, goldenKingNames, joinedNames } from './goldenKingBrain';
 import { nalatiGoldenKingRows } from './kurganRows';
 import bossArenaRoom from '../data/bossArenaRoom.json' with { type: 'json' };
@@ -58,8 +57,9 @@ export function nalatiAdmissionRows(input: unknown, wasm: Uint8Array): NalatiAdm
   return { script: { ...binding, sourceHash }, bytes: '', v2, compiled: { source: compiled['source'], bytes: compiled['bytes'], hash: compiled['hash'] } };
 }
 
-/** Compile the selected projection from explicit relative authored inputs. */
-export async function nalatiAdmissionProgram(ctx: Pick<ProjectGenerationContext, 'cached' | 'compileReturnProjection'>, folded = haPort('king')): Promise<NalatiAdmissionProgram> {
+/** Compile the selected projection from explicit relative authored inputs. `folded`: the King's law folded in (the
+ *  product passes `haPort('king')`); the CI21 oracles, which name no switch, get admission alone. */
+export async function nalatiAdmissionProgram(ctx: Pick<ProjectGenerationContext, 'cached' | 'compileReturnProjection'>, folded = false): Promise<NalatiAdmissionProgram> {
   const compileDual = ctx.compileReturnProjection;
   if (compileDual === undefined) throw new Error('Admission requires an injected projection compiler');
   const king = folded ? kingSource() : undefined;
