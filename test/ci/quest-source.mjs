@@ -4,7 +4,7 @@ import content from '../../src/data/questContent.json' with {type:'json'};
 import feats from '../../src/data/feats.json' with {type:'json'};
 import finds from '../../src/data/finds.json' with {type:'json'};
 import { haPort } from '../../src/generators/haPorts.ts';
-// HOST-AUDIT HA19 (switch `panels`; off for 0.0.17 and 0.0.18, on again from 0.0.19 on v0.1.145's page): the finds book's two sections are quest-table collections that pay
+// HOST-AUDIT HA19 (switch `panels`; off until the live session's page draws the panel; on only for 0.0.19): the finds book's two sections are quest-table collections that pay
 // nothing, and their finds join the declared flags (elites felled, places seen), in the book's order.
 function findsBook(){
  const collections=[
