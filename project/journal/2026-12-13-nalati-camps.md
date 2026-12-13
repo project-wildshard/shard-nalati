@@ -21,3 +21,7 @@ The King commit's ci run (49061639544) failed in ring-2-content and ci21-source.
   It now takes the union's shape and throws if a King strike has no constant weight (none of them lacks one).
 
 Local: typecheck, lint, and the whole `test:shards` suite (112) pass.
+
+The first fix's ci run (49076436) still failed ci21-source: the candidate's strike `motion.speed` is optional too.
+`pnpm typecheck` never sees it; `tsc -p test/tsconfig.ci21-candidate.json` does (exactOptionalPropertyTypes), and it
+reproduces locally. The King's page strike type now takes `motion.speed` as optional, and that check is clean of it.

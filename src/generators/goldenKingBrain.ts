@@ -165,7 +165,7 @@ export function goldenKingSections(king: {
 /** A page strike as the room's page carries it (the sdk's `strike()` admission). */
 interface PageStrike { readonly shape: { readonly kind: string; readonly radius?: number; readonly inner?: number; readonly outer?: number }; readonly damage: number;
   readonly windup: number; readonly active: number; readonly recover: number; readonly cooldown: number; readonly tags: readonly string[];
-  readonly weight: { readonly kind?: string; readonly value?: number }; readonly motion?: { readonly speed: number } | undefined }
+  readonly weight: { readonly kind?: string; readonly value?: number }; readonly motion?: { readonly speed?: number } | undefined }
 /** A strike row carries one constant weight; the page's weight may also be a distance falloff, which no King strike uses. */
 function kingWeight(name: string, weight: PageStrike['weight']): number {
   if (weight.value === undefined) throw new Error(`The King's hazard strike ${name} has no constant weight`);
