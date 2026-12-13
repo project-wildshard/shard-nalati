@@ -153,13 +153,23 @@ export function goldenKingSections(king: {
   if (king.profile.pattern !== 'arena') throw new Error('The Golden King is an arena fight');
   const { brain, hazards } = goldenKingBrain(king.profile.fight as KingFight, admission), e = king.encounter, { origin } = room;
   const encounter = { id: e.id, kind: 'boss', entity: king.page.body, name: e.name, title: e.title, retry: e.retryTitle, intro: e.intro, introShort: e.introShort,
-    // he retries where his page puts the fallen (HA29: a row names its own respawn, or a waypoint post does)
-    respawn: { at: [king.page.respawn[0] ?? 0, king.page.respawn[1] ?? 0, king.page.respawn[2] ?? 0], yaw: king.page.yaw },
     panel: null, start: 'spawned', arena: { at: [origin.x, origin.y, origin.z], radius: room.halfWidth },
     // a row's caption is never empty: the court's phase has none on his card, so it reads its name
     phases: e.phases.map(p => ({ at: p.at, caption: p.caption === '' ? p.name : p.caption, name: p.name, speed: 0, stopDistance: 0, turnRate: 0 })),
     hazards, brain, floor: goldenKingFloor(room) };
   return { encounters: [encounter] };
+}
+
+/**
+ * HA29 (format 0.113 deleted an encounter's own `respawn`): the King's fallen stand up at his page's checkpoint, a
+ * `world/waypoints` respawn post for his encounter, the post the format's `ha29-spawn-posts` lifts an old row's into
+ * (its id, the yaw folded into one turn).
+ */
+export function goldenKingPost(king: { readonly encounter: { readonly id: string }; readonly page: { readonly respawn: readonly number[]; readonly yaw: number } }):
+  { id: string; kind: 'respawn'; at: [number, number, number]; yaw: number; encounter: string } {
+  const turn = Math.PI * 2, folded = king.page.yaw - turn * Math.round(king.page.yaw / turn);
+  return { id: `${king.encounter.id}.respawn`, kind: 'respawn', at: [king.page.respawn[0] ?? 0, king.page.respawn[1] ?? 0, king.page.respawn[2] ?? 0],
+    yaw: Object.is(folded, -0) ? 0 : folded, encounter: king.encounter.id };
 }
 
 /** A page strike as the room's page carries it (the sdk's `strike()` admission). */

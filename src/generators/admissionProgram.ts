@@ -59,10 +59,10 @@ export function nalatiAdmissionRows(input: unknown, wasm: Uint8Array): NalatiAdm
 }
 
 /** Compile the selected projection from explicit relative authored inputs. */
-export async function nalatiAdmissionProgram(ctx: Pick<ProjectGenerationContext, 'cached' | 'compileReturnProjection'>): Promise<NalatiAdmissionProgram> {
+export async function nalatiAdmissionProgram(ctx: Pick<ProjectGenerationContext, 'cached' | 'compileReturnProjection'>, folded = haPort('king')): Promise<NalatiAdmissionProgram> {
   const compileDual = ctx.compileReturnProjection;
   if (compileDual === undefined) throw new Error('Admission requires an injected projection compiler');
-  const king = haPort('king') ? kingSource() : undefined;
+  const king = folded ? kingSource() : undefined;
   const files = await ctx.cached({ id: king === undefined ? 'admission-program-v2-only' : 'admission-program-v2-king', native: true,
     inputs: king === undefined ? NALATI_DECISION_SOURCES : [...NALATI_DECISION_SOURCES, ...KING_SOURCES] }, async inputs => {
     const authored = new Map([...inputs].map(([name, bytes]): [string, string] => [name, decode.decode(bytes)]));

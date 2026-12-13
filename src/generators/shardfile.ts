@@ -41,6 +41,8 @@ import { nalatiRiverBody } from './riverBody';
 import { goldenKingSections, goldenKingStrikes } from './goldenKingBrain';
 import bossArenaRoom from '../data/bossArenaRoom.json' with { type: 'json' };
 /** HA18 (`king` on): the King's rows, as the room entry finds them by his encounter's id. */
+/** Where a fresh player stands: the shardfile's spawn and the start post a `king` build writes beside the King's. */
+export const NALATI_SPAWN = { x: 0, y: 0, z: 232, yaw: 0 } as const;
 const kingRows = (): ReturnType<typeof goldenKingSections> => goldenKingSections(nalatiGoldenKingRows(), bossArenaRoom, NALATI_ADMISSION_NAMES);
 
 const kingPose = nalatiGoldenKingPose();
@@ -155,7 +157,7 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
       ...grassCover === undefined ? {} : { fields: [grassCover.field] } },
     accent: 'ember', runtime: { kind: 'client-plan', cost: NALATI_RUNTIME_COST, binds: ['quests', 'ledger', 'state', 'items', 'spawns', 'modes', 'clientChannels', 'terrain', 'props'], spawns: NALATI_RUNTIME_SPAWNS },
     clientChannels: compactChannels([...Object.values(SPECIES_POSES).flatMap(pose => parseClientChannels(pose.programs)),...kingPose.programs,...herdChannels.clientChannels,...weatherChannels.clientChannels,...Object.values(peoplePrograms).flat()]),
-    modes: ecology.modes, quests: {...questContent.quests,achievements:NALATI_FEATS,...haPort('panels')?nalatiFindsBook(questContent.quests.flags):{}}, ledger: parseLedgerRules(NALATI_LEDGER), state: NALATI_STATE, items: nalatiItems(kokpar), audio: {...audioRows,sceneFile:'audio/scene.json'}, spawn: { x: 0, y: 0, z: 232, yaw: 0 },
+    modes: ecology.modes, quests: {...questContent.quests,achievements:NALATI_FEATS,...haPort('panels')?nalatiFindsBook(questContent.quests.flags):{}}, ledger: parseLedgerRules(NALATI_LEDGER), state: NALATI_STATE, items: nalatiItems(kokpar), audio: {...audioRows,sceneFile:'audio/scene.json'}, spawn: NALATI_SPAWN,
     edge: { north: row('north'), east: row('east'), south: row('south'), west: row('west') } }, asset);
 }
 
