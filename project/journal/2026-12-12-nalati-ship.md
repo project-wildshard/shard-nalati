@@ -131,3 +131,7 @@ Production publishes the same bytes as 0.0.17, with version=repo. publish-versio
 `project/` and `published.json`, so the upload takes its idempotent path. A 0.0.18 override is refused: the version must
 be named in package.json and shard.json. The first prod dispatch (run 49046274493) failed at the gate with "no ci push
 run for f35485c". The publish record commit runs no ci, so this journal commit is what gives main's tip a ci push run.
+
+The second prod dispatch (49048867647) passed the gate, but the version step then refused it: "package.json version
+0.0.17 is not above the catalogue's 0.0.17 (CP13)". A prod upload reaches the staging cook as well, so it needs a version
+above the staging one. 0.0.18 is 0.0.17's source with only the version raised: the six ports, and the same hero.
