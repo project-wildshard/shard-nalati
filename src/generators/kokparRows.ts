@@ -1,6 +1,7 @@
 import type { ProjectGenerationContext } from '@wildshard/sdk/projectGeneration';
 import { courseProgramInputs, courseProjectionOptions } from '@wildshard/sdk/commons/courseProgram';
 import { KOKPAR, KOKPAR_GOAL_REACH } from './layout';
+import { withoutKing } from './decisionSourceInventory';
 import { OVAL, LINE_X, HORSE_START, RIDER_START, FIELD_AT, RIDER_PITCH, SHOULDER } from './horseCourse';
 import quest from '../data/questContent.json' with { type: 'json' };
 
@@ -50,7 +51,7 @@ export async function nalatiKokparRows(project: ProjectionCompiler, authored: Re
     params: { clues: quest.clueFlags.length, elites: quest.featherElites.length, feathers: quest.featherFlags.length, homeX: k.x, homeZ: k.z, fieldRadius: Math.max(k.rx, k.rz) + 22,
       goal0X: goals[0]?.x ?? 0, goal0Z: goals[0]?.z ?? 0, goal1X: goals[1]?.x ?? 0, goal1Z: goals[1]?.z ?? 0, goalReach: KOKPAR_GOAL_REACH },
     reads: ['field'], commands: ['channel'], fields: aliases(fields), channels: aliases(channels), signals: aliases(signals) };
-  const dual = await project(row, { fields: registry(fields), channels: registry(channels), signals: registry(signals) }, authored,
+  const dual = await project(row, { fields: registry(fields), channels: registry(channels), signals: registry(signals) }, withoutKing(authored),
     { asLineCeiling: 3184, outputCapacity: channels.length, batch: { ...KOKPAR_BATCH, rows: KOKPAR_BATCH.requests * fields.length, pages: 2 } });
   const law = courseProgramInputs('oval', { courseRadius: OVAL.radius, courseWidth: OVAL.width, courseLine: LINE_X,
     resetX: RIDER_START.x, resetZ: RIDER_START.z, resetPitch: RIDER_PITCH, resetPrevX: (FIELD_AT.x + RIDER_START.x) - FIELD_AT.x,

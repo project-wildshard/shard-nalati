@@ -10,6 +10,7 @@ import { wireProgram } from './returnProgramRows';
 import { actorProjection } from './actorProjection';
 import { packNalatiSpeciesBodies, type SpeciesBodySource } from './speciesBodyPacking';
 import { prepareNalatiSpeciesLooks } from './speciesLookPreparation';
+import { withoutKing } from './decisionSourceInventory';
 
 type Guest = Parameters<typeof actorProjection>[0];
 
@@ -30,7 +31,7 @@ export interface NalatiSpeciesPreparation {
 
 /** Construct from explicit source inputs. The adapter owns guest admission and publication naming. */
 export async function prepareNalatiSpecies(raw: Uint8Array, sources: ReadonlyMap<string, string>, input: NalatiSpeciesSourceInputs, admitGuest: (candidate: unknown) => Guest, bodyFile: (hash: string) => string, compileProjection: typeof compileReturnProjectionV2, shareParts = false): Promise<NalatiSpeciesPreparation> {
-  const authored = new Map(sources), weak = speciesRows.weak, radius = speciesRows.balbalGuest.radius;
+  const authored = new Map(withoutKing(sources)), weak = speciesRows.weak, radius = speciesRows.balbalGuest.radius;
   // Preserve the original finite triplets, 32-point ceiling and nonnegative radius before compiling.
   if (weak.length > 32 || weak.some(row => row.length !== 3 || row.some(value => !Number.isFinite(value)))
     || !Number.isFinite(radius) || radius < 0) throw new Error('Invalid authored species weak points');

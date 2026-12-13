@@ -8,6 +8,7 @@ import { groupBankSourceV2 } from '@wildshard/sdk/as/groupBankV2';
 import { groupStepSourceV2 } from '@wildshard/sdk/as/groupStepV2';
 import { parseGroupStepV2 } from '@wildshard/format/scriptGroupStepV2';
 import { titanWhirlGate } from './stormTitanFight.ts';
+import { withoutKing } from './decisionSourceInventory.ts';
 
 /** The shard file names the two selected ABI-2 modules ship under. */
 export const NALATI_TITAN_MODULE = 'behaviour/nalati.titan.attack.v2.wasm', NALATI_PASTURE_MODULE = 'behaviour/nalati.pasture.wasm';
@@ -30,7 +31,8 @@ const source = { id:'nalati.titan',abi:'2.0',side:'sim',module:`blobs/wasm/${'0'
 
 /** Compile both programmes (`compile`: the build's return-projection compiler) from the authored `behaviour/*.as` map;
  *  returns the titan rows (attack, fire, wind, rules, compiled) and both v2 modules' bytes (no ABI-1 witness, WASM-HOST H13). */
-export async function nalatiTitanRows(compile, authored) {
+export async function nalatiTitanRows(compile, everySource) {
+  const authored = withoutKing(everySource);
   const row={...source,id:'nalati.titan-combined',source:'behaviour/titanCombined.as'};
   const dual=await compile(row,{fields:registry(fields),channels:registry(channels),signals:registry(signals)},authored,{asLineCeiling:3184,projectSource:'behaviour/titanCommands.as',outputCapacity:96,worldActions:true,additional:{fields:['zzzzIntroT',...Object.keys(titanWhirlGate(8).law.initial).sort()],signals:['zzzzDismount','zzzzIgnite','zzzzIntroClock','zzzzWhirlArm','zzzzWhirlGate'],channels:['zzzzIntroT','zzzzIntroTick',...Object.keys(titanWhirlGate(8).law.initial).sort()]}});
   const program=dual.program;

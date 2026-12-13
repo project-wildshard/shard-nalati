@@ -165,7 +165,12 @@ export function goldenKingSections(king: {
 /** A page strike as the room's page carries it (the sdk's `strike()` admission). */
 interface PageStrike { readonly shape: { readonly kind: string; readonly radius?: number; readonly inner?: number; readonly outer?: number }; readonly damage: number;
   readonly windup: number; readonly active: number; readonly recover: number; readonly cooldown: number; readonly tags: readonly string[];
-  readonly weight: { readonly value: number }; readonly motion?: { readonly speed: number } }
+  readonly weight: { readonly kind?: string; readonly value?: number }; readonly motion?: { readonly speed: number } | undefined }
+/** A strike row carries one constant weight; the page's weight may also be a distance falloff, which no King strike uses. */
+function kingWeight(name: string, weight: PageStrike['weight']): number {
+  if (weight.value === undefined) throw new Error(`The King's hazard strike ${name} has no constant weight`);
+  return weight.value;
+}
 /**
  * The strike rows the King's driven hazards name, each under its hazard strike's name. The room's page keeps the strikes
  * the fight lands (the engine reads them there); a row names its damage, timing and tags. A driven hazard places its own
@@ -178,6 +183,6 @@ export function goldenKingStrikes(king: { readonly profile: { readonly pattern: 
     const { shape } = row, reach = shape.kind === 'ring' ? (shape.outer ?? 0) - (shape.inner ?? 0) : shape.radius ?? 0;
     return { id: name, shape: shape.kind === 'ring' ? { kind: 'ring', inner: 0, outer: reach } : { kind: shape.kind, radius: reach },
       windup: row.windup, active: row.active, recover: row.recover, cooldown: row.cooldown, range: reach, damage: row.damage, tags: [...row.tags],
-      weight: row.weight.value, speed: row.motion?.speed ?? 0, units: 'world' };
+      weight: kingWeight(name, row.weight), speed: row.motion?.speed ?? 0, units: 'world' };
   });
 }
