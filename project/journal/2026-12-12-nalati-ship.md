@@ -135,3 +135,13 @@ run for f35485c". The publish record commit runs no ci, so this journal commit i
 The second prod dispatch (49048867647) passed the gate, but the version step then refused it: "package.json version
 0.0.17 is not above the catalogue's 0.0.17 (CP13)". A prod upload reaches the staging cook as well, so it needs a version
 above the staging one. 0.0.18 is 0.0.17's source with only the version raised: the six ports, and the same hero.
+
+## The camps round: sdk 0.10.11, `camps` on, 0.0.19
+
+sdk 0.10.11 writes format 0.112 and pins engine 0.1.144, so main's ring-2 now prepares on a client that carries
+c627501be, the wildlife fix `camps` waited for. `wildshard upgrade 0.10.11` ran clean (no codemods; check pass in 320 s)
+and its build re-stamped the hero's content hash; turning `camps` on moved nothing further in the hero. Against the
+all-off build on engine tag v0.1.144, the camps build (seven ports) is tick-equal on all four proofs: the tape at 2940
+ticks, FIGHT ACROSS at 13736, the elite at 41500 and the weather at 96240, with bodies, events and saves identical.
+`panels` stays off until v0.1.145, and `arms` until its page preflight and the ci21 fixtures are fixed. The version is
+0.0.19, because 0.0.18 is the production copy of 0.0.17. Still to do: a staging walk, then production as 0.0.20.

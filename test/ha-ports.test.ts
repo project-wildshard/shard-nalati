@@ -22,13 +22,13 @@ import mountedLoadout from '../src/data/mountedLoadout.json' with { type: 'json'
 const saved = process.env['WS_HA_PORTS'];
 afterEach(() => { if (saved === undefined) delete process.env['WS_HA_PORTS']; else process.env['WS_HA_PORTS'] = saved; });
 
-test('Wave 2 (sdk 0.10.8) turns every proven port on but camps, which WS_HA_PORTS still switches for a proof build', () => {
+test('sdk 0.10.11 (engine v0.1.144) turns camps on; panels and arms wait for their page fixes, which WS_HA_PORTS still switches', () => {
   delete process.env['WS_HA_PORTS'];
-  for (const port of ['water', 'held', 'hud', 'weather', 'ride', 'sky'] as const) expect(haPort(port)).toBe(true);
+  for (const port of ['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps'] as const) expect(haPort(port)).toBe(true);
   expect(haPort('panels')).toBe(false);
-  expect(haPort('camps')).toBe(false);
-  process.env['WS_HA_PORTS'] = 'camps';
-  expect(haPort('camps')).toBe(true);
+  expect(haPort('arms')).toBe(false);
+  process.env['WS_HA_PORTS'] = 'panels';
+  expect(haPort('panels')).toBe(true);
 });
 
 test('HA10: the river body follows the corridor, fits the cell and covers its widest wet reach', () => {
