@@ -118,3 +118,16 @@ ShardfileClient, so `installQuestBookPanels` never ran. Fixed on engine main as 
 
 `camps` cannot ride with it: main's ring-2 prepares on the sdk's pinned client (v0.1.138), which stops a camped page at
 "Wildlife feature is not installed". It goes in with the sdk upgrade to one that pins v0.1.144 or later.
+
+## r18 on staging: the Finds tab is back
+
+0.0.17 r18 (62bd1dad) went to staging, and the walk ran on v0.1.144. The page booted the pin, saw the rooms ahead and
+reloaded onto 0.0.17. The Bag draws its Finds tab again: 0 / 5 elites and 3 / 17 places, served by the old `bag.finds`
+host. Everything else is r17's: the arms slots swap; crouch is 2.09 m/s against 2.72 on foot; the sky runs 4 game hours
+per 2-minute frame. The river stall at z 164.3 and y -11 is the old bank. Riding is still untested: the camp horse takes
+no E with the seeded bond, as in the old walk. The frames are in `tmp/nalati-ship/frames/r18/`.
+
+Production publishes the same bytes as 0.0.17, with version=repo. publish-version's same-source rule leaves out
+`project/` and `published.json`, so the upload takes its idempotent path. A 0.0.18 override is refused: the version must
+be named in package.json and shard.json. The first prod dispatch (run 49046274493) failed at the gate with "no ci push
+run for f35485c". The publish record commit runs no ci, so this journal commit is what gives main's tip a ci push run.
