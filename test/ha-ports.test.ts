@@ -26,13 +26,13 @@ import bossArenaRoom from '../src/data/bossArenaRoom.json' with { type: 'json' }
 const saved = process.env['WS_HA_PORTS'];
 afterEach(() => { if (saved === undefined) delete process.env['WS_HA_PORTS']; else process.env['WS_HA_PORTS'] = saved; });
 
-test('sdk 0.10.11 (engine v0.1.144) turns camps on; panels and arms wait for their page fixes, which WS_HA_PORTS still switches', () => {
+test('camps and panels (v0.1.145 page) are on; arms and king wait, which WS_HA_PORTS still switches', () => {
   delete process.env['WS_HA_PORTS'];
-  for (const port of ['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps'] as const) expect(haPort(port)).toBe(true);
-  expect(haPort('panels')).toBe(false);
+  for (const port of ['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels'] as const) expect(haPort(port)).toBe(true);
   expect(haPort('arms')).toBe(false);
-  process.env['WS_HA_PORTS'] = 'panels';
-  expect(haPort('panels')).toBe(true);
+  expect(haPort('king')).toBe(false);
+  process.env['WS_HA_PORTS'] = 'arms';
+  expect(haPort('arms')).toBe(true);
 });
 
 test('HA10: the river body follows the corridor, fits the cell and covers its widest wet reach', () => {

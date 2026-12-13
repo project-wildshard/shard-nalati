@@ -25,3 +25,15 @@ Local: typecheck, lint, and the whole `test:shards` suite (112) pass.
 The first fix's ci run (49076436) still failed ci21-source: the candidate's strike `motion.speed` is optional too.
 `pnpm typecheck` never sees it; `tsc -p test/tsconfig.ci21-candidate.json` does (exactOptionalPropertyTypes), and it
 reproduces locally. The King's page strike type now takes `motion.speed` as optional, and that check is clean of it.
+
+## Panels on again, and the four proofs on v0.1.145
+
+v0.1.145 carries d8b1032a7 (homes draw quest book panels), so `panels` goes back in ON, folded into this round: one
+staging and production round, not two. The hero re-stamped its content hash only.
+
+The proofs' all-off side (`tmp/nalati-ship/old`, 0.0.14's source) no longer starts on v0.1.145: "A native world names
+riding.mounted, deleted (HOST-AUDIT HA17)". So the old side is now r18's product (`tmp/nalati-ship/v17`, the same source
+production serves as 0.0.18 r19: six ports), and the new side is head's (`cp145`: seven ports and panels, king off).
+On a v0.1.145 tag clone (8931eaf68), all four are tick-equal: the tape and wolf fight at 2,940 ticks (36 bodies each),
+FIGHT ACROSS at 13,736, the elite at 41,500 and the weather at 96,240; bodies, events, blows and both save restores
+identical. owned-journey (which reads the panels quest source) passes on the built product.
