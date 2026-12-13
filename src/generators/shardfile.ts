@@ -29,8 +29,8 @@ import lookGraphs from '../data/lookGraphs.json' with { type: 'json' };
 import presentationGraphs from '../data/painterlyGraphs.json' with { type: 'json' };
 import type { NalatiKokpar } from './kokparRows';
 import type { NalatiTitanPrograms } from './stormTitanRows.mjs';
-import { nalatiGoldenKingPose } from './kurganRows';
-import type { NalatiAdmission } from './admissionProgram';
+import { nalatiGoldenKingPose, nalatiGoldenKingRows } from './kurganRows';
+import { NALATI_ADMISSION_NAMES, type NalatiAdmission } from './admissionProgram';
 import type { CreatureLookRows } from './declaredCreatureLook';
 import { nalatiDeclaredBootSpawns, nalatiHerdSpawns } from './physics';
 import { spawnGroupCamps } from '@wildshard/sdk/hostRows';
@@ -38,6 +38,10 @@ import { nalatiDaysRow } from './dayClock';
 import { haPort } from './haPorts';
 import { nalatiFindsBook, nalatiFindsPanel } from './finds';
 import { nalatiRiverBody } from './riverBody';
+import { goldenKingSections, goldenKingStrikes } from './goldenKingBrain';
+import bossArenaRoom from '../data/bossArenaRoom.json' with { type: 'json' };
+/** HA18 (`king` on): the King's rows, as the room entry finds them by his encounter's id. */
+const kingRows = (): ReturnType<typeof goldenKingSections> => goldenKingSections(nalatiGoldenKingRows(), bossArenaRoom, NALATI_ADMISSION_NAMES);
 
 const kingPose = nalatiGoldenKingPose();
 // HOST-AUDIT HA15: the camps' population row; the herds' bodies carry no strike, so the least wind-up is the format's
@@ -125,7 +129,10 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
     // ONE-FORMAT OF30: the balbal's declared row carries the night riders' guest projection (format fbbd778c)
     // HOST-AUDIT HA27: Nalati's day is its own world/days row (the forest-weather sky clock's), so the engine needs no
     // clock fallback
-    rows: { ...base.rows, days: [...base.rows.days, nalatiDaysRow()],
+    // HOST-AUDIT HA18 (switch `king`): the Golden King's encounter row, his brain, floor and driven hazards, and the
+    // strike rows they name (goldenKingBrain.ts)
+    ...haPort('king') ? { encounters: [...base.encounters, ...kingRows().encounters] } : {},
+    rows: { ...base.rows, days: [...base.rows.days, nalatiDaysRow()], ...haPort('king') ? { strikes: [...base.rows.strikes, ...goldenKingStrikes(nalatiGoldenKingRows())] } : {},
       // HOST-AUDIT HA9 (switch `weather`): the steppe sky's climate row, its program Nalati's (climateProgram.ts)
       ...haPort('weather') ? { weather: [...base.rows.weather, nalatiClimateRow()] } : {}, species: [...base.rows.species, ...withGuestProjection(creatureLooks?.species ?? [], guestProjection)], looks: [...base.rows.looks, ...creatureLooks?.looks ?? []] },
     // HOST-AUDIT HA15 (switch `camps`): each herd of the boot rows is one camp with a point per body

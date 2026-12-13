@@ -37,3 +37,6 @@ export const NALATI_DECISION_SOURCES: readonly string[] = [
   "behaviour/titanWind.as",
   "behaviour/weather.as"
 ];
+
+/** HA18: the Golden King's sources, compiled (and charged) only into admission, and only with `king` on (admissionProgram.ts). */
+export const KING_SOURCES: readonly string[] = ['behaviour/goldenKing.as', 'behaviour/admissionKing.as'];

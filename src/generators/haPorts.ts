@@ -2,7 +2,7 @@
 // switch, so main keeps building on the pinned sdk until the engine that reads the new rows is live. A switch is on when
 // `WS_HA_PORTS` (comma separated) names it, or when it is in ON below. ON grows at the pin that carries its reader.
 // Off, the build is byte for byte the shipped one.
-export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | 'panels' | 'sky' | 'arms';
+export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | 'panels' | 'sky' | 'arms' | 'king';
 
 // sdk 0.10.11 (format 0.112.0, engine v0.1.144): `camps` joins Wave 2. `thrown` stays off in the ride fields. `camps`
 // waited for c627501be, which v0.1.144 carries: before it, a camped page stopped at "Wildlife feature is not installed"
@@ -13,6 +13,9 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // ci21 chapter fixtures read `held/slots.json` by name (ci 48990628896), so it waits for a page proof. `panels` (HA19)
 // is off again from 0.0.17: on the staging walk of r17 (v0.1.144 page) the Bag drew no Finds tab, so the old
 // `bag.finds` host ships until the engine's page draws the quest book panel.
+// `king` (HA18 step 5b) is off: the Golden King's fight as an in-step encounter brain, his law folded into the
+// admission projection, the `golden-king` encounter row and its hazards' strike rows (goldenKingBrain.ts). It needs
+// format 0.113 (brain, floor, `shares`) and the sdk's `Read.present`, so it waits for their bundled release.
 const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */

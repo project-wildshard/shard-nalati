@@ -1,3 +1,4 @@
+import { haPort } from './haPorts';
 import { nalatiAdmissionProgram } from './admissionProgram';
 import { nalatiStrikeRows, nalatiGoldenKingPose } from './kurganRows';
 import type { ProjectGenerationContext } from '@wildshard/sdk/projectGeneration';
@@ -54,7 +55,8 @@ export async function nalatiSpeciesProgram(ctx: Pick<ProjectGenerationContext, '
   admitInput: (input: unknown) => NalatiSpeciesSourceInputs, admitGuest: GuestAdmission,
   bodyFile: (hash: string) => string, shareParts = false): Promise<ReadonlyMap<string, Uint8Array>> {
   const admission = (await nalatiAdmissionProgram(ctx)).program;
-  const files = await ctx.cached({ id: shareParts ? 'species-shared-parts-v2-only' : 'species-v2-only', native: true, inputs: [body, ...metadata, ...authored] }, async inputs => {
+  // HA18: the species rows carry admission's program, which the `king` switch folds the King into
+  const files = await ctx.cached({ id: `${shareParts ? 'species-shared-parts-v2-only' : 'species-v2-only'}${haPort('king') ? '-king' : ''}`, native: true, inputs: [body, ...metadata, ...authored] }, async inputs => {
     const required = (name: string): Uint8Array => {
       const bytes = inputs.get(name);
       if (bytes === undefined || bytes.length === 0) throw new Error(`Missing original species input: ${name}`);

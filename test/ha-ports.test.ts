@@ -18,6 +18,10 @@ import { heldName, nalatiHeldSlots, nalatiItemArms, nalatiItems } from '../src/g
 import { parseItems } from '@wildshard/format/items';
 import items from '../src/data/items.json' with { type: 'json' };
 import mountedLoadout from '../src/data/mountedLoadout.json' with { type: 'json' };
+import { goldenKingBrain, goldenKingNames, goldenKingSections, goldenKingStrikes, joinedNames } from '../src/generators/goldenKingBrain';
+import { nalatiGoldenKingRows } from '../src/generators/kurganRows';
+import { NALATI_ADMISSION_NAMES } from '../src/generators/admissionProgram';
+import bossArenaRoom from '../src/data/bossArenaRoom.json' with { type: 'json' };
 
 const saved = process.env['WS_HA_PORTS'];
 afterEach(() => { if (saved === undefined) delete process.env['WS_HA_PORTS']; else process.env['WS_HA_PORTS'] = saved; });
@@ -129,4 +133,31 @@ test('HA14: the arms switch writes the slots document as items.arms over held do
   expect(arms && { registration: arms.registration, bindAt: arms.bindAt, pause: arms.pause, primary: arms.primary, rifle: arms.rifle, extras: arms.extras, order: arms.order, unlock: arms.unlock, initial: arms.initial, mount: arms.mount, refills: arms.refills })
     .toEqual({ registration: off.registration, bindAt: off.bindAt, pause: off.pause, primary: off.equipment.primary, rifle: off.equipment.rifle, extras: off.equipment.extras, order: off.equipment.order, unlock: off.selection.unlock, initial: off.selection.initial, mount: off.mount, refills: off.refills });
   expect(arms?.upgrades).toEqual(off.upgrades);
+});
+
+test('HA18: the Golden King\'s brain folds onto admission\'s frame, off by default', () => {
+  delete process.env['WS_HA_PORTS'];
+  expect(haPort('king')).toBe(false);
+  const king = nalatiGoldenKingRows(), rows = goldenKingSections(king, bossArenaRoom, NALATI_ADMISSION_NAMES);
+  const [encounter] = rows.encounters;
+  expect(encounter?.['id']).toBe(king.encounter.id);
+  expect(encounter?.['entity']).toBe(king.page.body);
+  // every hazard names a strike row, each the page's own strike under the hazard's name
+  expect(goldenKingStrikes(king).map(row => row['id'])).toEqual(['beam', 'sand', 'sunburst']);
+  if (king.profile.pattern !== 'arena') throw new Error('The King is an arena fight');
+  const { brain, hazards } = goldenKingBrain(king.profile.fight, NALATI_ADMISSION_NAMES);
+  expect(hazards.map(h => h.id)).toEqual(['ring.0', 'ring.1', 'pour', 'sweep']);
+  expect(brain.program).toBe('nalati.admission.projection');
+  expect(brain.shares).toEqual({ ...NALATI_ADMISSION_NAMES, outputCapacity: 128 });
+  // the joined frame: admission's names as they were, the King's beside them, his memory `mode` and `phase` read
+  // under admission's aliases, every name once and inside the frame's 256
+  const names = joinedNames(NALATI_ADMISSION_NAMES, goldenKingNames(brain));
+  for (const name of NALATI_ADMISSION_NAMES.fields) expect(names.fields[name]).toBe(name);
+  expect(names.fields['m0']).toBeUndefined();
+  for (const side of [names.fields, names.channels, names.signals]) {
+    const values = Object.values(side);
+    expect(new Set(values).size).toBe(values.length);
+    expect(values.length).toBeLessThanOrEqual(256);
+  }
+  expect(() => joinedNames({ ...NALATI_ADMISSION_NAMES, channels: [...NALATI_ADMISSION_NAMES.channels, 'glow'] }, goldenKingNames(brain))).toThrow(/overlap/u);
 });
