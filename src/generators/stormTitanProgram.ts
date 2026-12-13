@@ -1,4 +1,4 @@
-import { KING_SOURCES } from './decisionSourceInventory';
+import { BRAIN_SOURCES } from './decisionSourceInventory';
 import type { ProjectGenerationContext } from '@wildshard/sdk/projectGeneration';
 import { nalatiTitanRows, type NalatiTitanModule, type NalatiTitanPrograms } from './stormTitanRows.mjs';
 
@@ -14,7 +14,7 @@ export async function nalatiTitanProgram(ctx: Pick<ProjectGenerationContext, 'ca
   const compile = ctx.compileReturnProjection, list = ctx.inputFiles;
   if (compile === undefined || list === undefined) throw new Error('Nalati Storm Titan needs return-projection compilation and its input inventory');
   // HA18: the Golden King's law compiles only into admission (admissionProgram.ts), which charges its lines
-  const inputs = list([`${PREFIX}behaviour/`]).filter(url => url.endsWith('.as') && !KING_SOURCES.some(name => url.endsWith(name)));
+  const inputs = list([`${PREFIX}behaviour/`]).filter(url => url.endsWith('.as') && !BRAIN_SOURCES.some(name => url.endsWith(name)));
   const files = await ctx.cached({ id: 'titan-program-v2-only', inputs }, async read => {
     const authored = new Map([...read].map(([url, bytes]): [string, string] => [url.slice(PREFIX.length), decode.decode(bytes)]));
     const built = await nalatiTitanRows(compile, authored);

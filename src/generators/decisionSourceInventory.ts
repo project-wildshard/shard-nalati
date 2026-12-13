@@ -40,9 +40,13 @@ export const NALATI_DECISION_SOURCES: readonly string[] = [
 
 /** HA18: the Golden King's sources, compiled (and charged) only into admission, and only with `king` on (admissionProgram.ts). */
 export const KING_SOURCES: readonly string[] = ['behaviour/goldenKing.as', 'behaviour/admissionKing.as'];
+/** HA18: the Storm Titan's law (its brain's own module, with `titan` on); titanSub.as and titanRows.as are generated. */
+export const TITAN_SOURCES: readonly string[] = ['behaviour/titanBrain.as'];
+/** HA18: the brains' sources, which no other program is compiled with or charged for. */
+export const BRAIN_SOURCES: readonly string[] = [...KING_SOURCES, ...TITAN_SOURCES];
 
 /** HA18: an authored `behaviour/*.as` map without the King's sources, so a program other than admission is neither
  * compiled with nor charged for them (each compile's line budget counts every source it is given). */
 export function withoutKing(authored: ReadonlyMap<string, string>): ReadonlyMap<string, string> {
-  return new Map([...authored].filter(([name]) => !KING_SOURCES.includes(name)));
+  return new Map([...authored].filter(([name]) => !BRAIN_SOURCES.includes(name)));
 }

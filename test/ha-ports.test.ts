@@ -1,6 +1,7 @@
 // HOST-AUDIT Z step (lane w2-nalati): ports land behind generators/haPorts.ts switches, on from the pin that reads them.
 import { afterEach, expect, test } from 'vitest';
 import { haPort } from '../src/generators/haPorts';
+import { BRAIN_SOURCES, TITAN_SOURCES, withoutKing } from '../src/generators/decisionSourceInventory';
 import { nalatiRiverBody } from '../src/generators/riverBody';
 import { nalatiClimateFile, nalatiClimateRow } from '../src/generators/climateProgram';
 import weatherData from '../src/data/weather.json' with { type: 'json' };
@@ -32,6 +33,22 @@ test('panels and king are on; arms waits, which WS_HA_PORTS still switches', () 
   expect(haPort('arms')).toBe(false);
   process.env['WS_HA_PORTS'] = 'arms';
   expect(haPort('arms')).toBe(true);
+});
+
+test('HA18: titan is off and needs king: WS_HA_PORTS switches it only beside king', () => {
+  delete process.env['WS_HA_PORTS'];
+  expect(haPort('titan')).toBe(false);
+  process.env['WS_HA_PORTS'] = 'titan';
+  expect(haPort('titan')).toBe(false);
+  process.env['WS_HA_PORTS'] = 'king,titan';
+  expect(haPort('titan')).toBe(true);
+  expect(haPort('king')).toBe(true);
+});
+
+test('HA18: the Titan\'s law is a brain source, kept out of every other program', () => {
+  expect(TITAN_SOURCES).toEqual(['behaviour/titanBrain.as']);
+  const authored = new Map([...BRAIN_SOURCES, 'behaviour/titan.as'].map(name => [name, '']));
+  expect([...withoutKing(authored).keys()]).toEqual(['behaviour/titan.as']);
 });
 
 test('HA10: the river body follows the corridor, fits the cell and covers its widest wet reach', () => {
