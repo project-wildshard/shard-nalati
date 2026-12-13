@@ -145,3 +145,33 @@ all-off build on engine tag v0.1.144, the camps build (seven ports) is tick-equa
 ticks, FIGHT ACROSS at 13736, the elite at 41500 and the weather at 96240, with bodies, events and saves identical.
 `panels` stays off until v0.1.145, and `arms` until its page preflight and the ci21 fixtures are fixed. The version is
 0.0.19, because 0.0.18 is the production copy of 0.0.17. Still to do: a staging walk, then production as 0.0.20.
+
+## Handoff to nalati-pin: r19 is live, its pin is not
+
+Production and preview serve 0.0.18 r19 (b11269d7, publish 49052227477). The catalogue lists it, and the cooked index
+under b4d85ed4 answers 200. shard-pin run 49058255826 pushed plan/pin-nalati-grasslands-r19 with two commits:
+237906628 (the pin) and f7a61dc96 (the darwin Ring 1 digest).
+
+The pin is not on engine main. main-push's pre-push gate failed 12 tests that run the pinned product. The full log is
+`engine/tmp/nalati-ship/pin/.git/main-push-gate-86609.log`.
+
+- dedicated-rewards: "No seat for actor.player" at declaredRiding.mount.
+- ride-verbs: the camp walk to a mount.
+- net-sneak-shot: "The room has no server stealth". senses-stealth-parity (HA20) and save-host-ports x2 fail too.
+- native-ground-assembly: "actors/senses cover tall-grass: its baked file 406a28d2… is not among the server's files".
+- headless-population-raid (the system list differs) and room-frame-bytes x2.
+- host-register-feed x2: single-shard-server-hosts counts 13 against 14, so the register needs its HOST-AUDIT update.
+
+The riding and stealth failures may be real for rooms. They may also be engine main's HA18-HA20 code meeting an
+sdk-0.10.8 product. That split is the first question.
+
+Pin clone state: `engine/tmp/nalati-ship/pin` is installed. Its local main is origin/main ec7fa940f plus three
+commits: the two pin commits and f6891969, this lane's journal commit. f6891969 names ALLOW_CARRY=1 for the pin commits
+and adds `project/journal/2026-12-13-nalati-pin-r19.md`. Nothing is pushed. Land it with `WS_LANE_NAME=<lane>
+ALLOW_CARRY=1 node src/scripts/.kit/main-push.mjs`, or re-run shard-pin onto a fresher main.
+
+The camps round: e5e0d8d (sdk 0.10.11, `camps` on, 0.0.19) is on main and its ci is running. It is tick-equal on
+v0.1.144 (see above). Next: publish to staging, then walk it with `tmp/nalati-ship/walk.mjs` (add the new hash to
+HASHES, WANT=0.0.19). Then raise to 0.0.20 for production (CP13: a prod upload must sit above staging's version), and
+publish, pin and land. `panels` goes back on after v0.1.145 (engine d8b1032a7). The shared checkout's node_modules are
+still on sdk 0.10.8, so pull and run `pnpm install` there first.
