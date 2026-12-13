@@ -85,8 +85,7 @@ function nalatiFamilyHosts(rows: { readonly herds: string; readonly groups: stri
       { host: 'riding.groups', rows: { file: 'server/groups.json' } },
       { host: 'riding.elites', rows: { file: 'server/elites.json' }, strikes: { file: 'server/elite-strikes.json' }, projected: 2, conditions: NALATI_ELITE_CONDITIONS },
       { host: 'riding.hunt', config: { file: 'server/population.json' } },
-      // HOST-AUDIT HA17 (switch `ride`): no riding.mounted row; the engine rides the horse's declared mount in its place
-      ...haPort('ride') ? [] : [{ host: 'riding.mounted', profile: { file: 'server/ride.json' } } as const],
+      // HOST-AUDIT HA17: no riding.mounted row (format 0.113 deleted the host); the engine rides the horse's declared mount
       { host: 'boss.arena', id: 'nalati.king', file: 'combat/room-entry.json', body: { kind: 'golden-king', variant: 'king' }, reward: 'goldenBow',
         entrance: [GREAT_KURGAN.x - Math.sin(GREAT_KURGAN_DOOR) * (GREAT_KURGAN.r + 3), 0, GREAT_KURGAN.z - Math.cos(GREAT_KURGAN_DOOR) * (GREAT_KURGAN.r + 3), GREAT_KURGAN_DOOR] },
       { host: 'riding.elites-ready' },
