@@ -1,8 +1,9 @@
 // HOST-AUDIT Z step (lane w2-nalati): ports land behind generators/haPorts.ts switches, on from the pin that reads them.
 import { afterEach, expect, test } from 'vitest';
 import { haPort } from '../src/generators/haPorts';
-import { BRAIN_SOURCES, TITAN_SOURCES, withoutKing } from '../src/generators/decisionSourceInventory';
+import { BRAIN_SOURCES, TIMED_SOURCES, TITAN_SOURCES, withoutKing } from '../src/generators/decisionSourceInventory';
 import { nalatiRiverBody } from '../src/generators/riverBody';
+import { TIMED_FOLD_REFUSAL, weatherDecision } from '../src/generators/weatherDecisionSource';
 import { nalatiClimateFile, nalatiClimateRow } from '../src/generators/climateProgram';
 import weatherData from '../src/data/weather.json' with { type: 'json' };
 import { RIVER_LEVEL, riverHalfAt, riverZAt } from '../src/generators/layout';
@@ -42,6 +43,26 @@ test('HA18: titan is off (lane f114); WS_HA_PORTS switches it on beside king, wh
   process.env['WS_HA_PORTS'] = 'titan';
   expect(haPort('titan')).toBe(true);
   expect(haPort('king')).toBe(true);
+});
+
+test('HA18: timed is off; only WS_HA_PORTS switches it on', () => {
+  delete process.env['WS_HA_PORTS'];
+  expect(haPort('timed')).toBe(false);
+  process.env['WS_HA_PORTS'] = 'timed';
+  expect(haPort('timed')).toBe(true);
+});
+
+test('HA18: the night patrol\'s law is a brain source, kept out of every other program', () => {
+  expect(TIMED_SOURCES).toEqual(['behaviour/timedBrain.as']);
+  expect(BRAIN_SOURCES).toEqual(expect.arrayContaining(TIMED_SOURCES));
+  const authored = new Map([...BRAIN_SOURCES, 'behaviour/weather.as'].map(name => [name, '']));
+  expect([...withoutKing(authored).keys()]).toEqual(['behaviour/weather.as']);
+});
+
+test('HA18: timed on stops the weather build: the patrol brain does not fit the weather module\'s frame', async () => {
+  process.env['WS_HA_PORTS'] = 'timed';
+  const ctx = { cached: () => { throw new Error('no cache'); }, compileReturnProjection: () => { throw new Error('no compile'); } } as unknown as Parameters<typeof weatherDecision>[0];
+  await expect(weatherDecision(ctx)).rejects.toThrow(TIMED_FOLD_REFUSAL);
 });
 
 test('HA18: the Titan\'s law is a brain source, kept out of every other program', () => {

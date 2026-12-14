@@ -46,6 +46,8 @@ export interface NalatiWeatherDecision {
   v2: ReturnProjectionV2Rows & { readonly bytes: '' };
   binary: Uint8Array;
 }
+/** HA18 (`timed`): why the patrol's law does not fold into the weather module (a projection frame's 256-name cap). */
+export const TIMED_FOLD_REFUSAL = 'HA18 timed: the patrol brain\'s frame joined with the weather module\'s is 290 fields and 314 channels, past a projection\'s 256';
 /** Every other listener of one weather step in one call (R1-17), each with its observations and up to eight probes. */
 const WEATHER_BATCH = { requests: 16, rows: 4096, pages: 4 } as const;
 
@@ -59,6 +61,11 @@ const registry = (names: readonly string[]): Map<string, number> =>
 export async function weatherDecision(ctx: Pick<ProjectGenerationContext, 'cached' | 'compileReturnProjection'>): Promise<NalatiWeatherDecision> {
   const compile = ctx.compileReturnProjection;
   if (compile === undefined) throw new Error('Weather source requires injected decision compilation');
+  // HA18 (lane nal-fights, `timed`): the night patrol's law (behaviour/timedBrain.as, proved in the engine's
+  // encounter-brain-timed-law-as.test.ts) was to fold into this module, but a projection's frame takes 256 fields and
+  // 256 channels: the patrol brain's own (199 fields, 253 channels: 133 memory slots, 20 verbs of 6) joined with this
+  // module's comes to 290 and 314. Off, nothing here changes; on, the build stops here until the law has a frame.
+  if (haPort('timed')) throw new Error(TIMED_FOLD_REFUSAL);
   // HOST-AUDIT HA9 (switch `weather`): behaviour/climate.as (the sky's numbers and register actions) compiles onto the end
   // of weather.as, one module, so the climate program and the storm share the module the return scripts lend
   const climate = haPort('weather'), FIELDS = climate ? [...FIELDS_OFF, ...CLIMATE_FIELDS] : FIELDS_OFF;

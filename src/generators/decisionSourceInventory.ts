@@ -42,8 +42,10 @@ export const NALATI_DECISION_SOURCES: readonly string[] = [
 export const KING_SOURCES: readonly string[] = ['behaviour/goldenKing.as', 'behaviour/admissionKing.as'];
 /** HA18: the Storm Titan's law (its brain's own module, with `titan` on); titanSub.as and titanRows.as are generated. */
 export const TITAN_SOURCES: readonly string[] = ['behaviour/titanBrain.as'];
+/** HA18 (lane nal-fights): the night patrol's law (its brain's, with `timed` on); timedSub.as and timedRows.as are generated. */
+export const TIMED_SOURCES: readonly string[] = ['behaviour/timedBrain.as'];
 /** HA18: the brains' sources, which no other program is compiled with or charged for. */
-export const BRAIN_SOURCES: readonly string[] = [...KING_SOURCES, ...TITAN_SOURCES];
+export const BRAIN_SOURCES: readonly string[] = [...KING_SOURCES, ...TITAN_SOURCES, ...TIMED_SOURCES];
 
 /** HA18: an authored `behaviour/*.as` map without the King's sources, so a program other than admission is neither
  * compiled with nor charged for them (each compile's line budget counts every source it is given). */
