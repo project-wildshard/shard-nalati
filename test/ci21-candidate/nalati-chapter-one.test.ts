@@ -11,8 +11,8 @@ import {chapterWireHash} from '../fixtures/headless/chapterHandoff';
 mkdirSync(resolve('tmp'),{recursive:true});
 const directory=mkdtempSync(resolve('tmp/nalati-chapter-one-')),plains=resolve(directory,'plains.json'),approach=resolve(directory,'approach.json'),bond=resolve(directory,'bond.json'),goat=resolve(directory,'goat.json'),returning=resolve(directory,'return.json'),home=resolve(directory,'home.json');
 const rim=resolve(directory,'carving-road.json');
-const arrival=resolve(directory,'carving-arrival.json'),carvings=resolve(directory,'carvings.json'),kingEntry=resolve(directory,'king-entry.json'),kingOne=resolve(directory,'king-one.json'),kingTwo=resolve(directory,'king-two.json'),kingVictory=resolve(directory,'king-victory.json');
-let plainsHash:string|undefined,approachHash:string|undefined,bondHash:string|undefined,goatHash:string|undefined,returnHash:string|undefined,homeHash:string|undefined,rimHash:string|undefined,arrivalHash:string|undefined,carvingsHash:string|undefined,kingEntryHash:string|undefined,kingOneHash:string|undefined,kingTwoHash:string|undefined;
+const arrival=resolve(directory,'carving-arrival.json'),carvings=resolve(directory,'carvings.json');
+let plainsHash:string|undefined,approachHash:string|undefined,bondHash:string|undefined,goatHash:string|undefined,returnHash:string|undefined,homeHash:string|undefined,rimHash:string|undefined,arrivalHash:string|undefined;
 afterAll(()=>{rmSync(directory,{recursive:true});});
 function run(stage:'plains'|'approach'|'bond'|'goat'|'return'|'home'|'carving-road'|'carving-arrival'|'carvings'|'king-entry'|'king-phase-one'|'king-phase-two'|'king-victory',output:string,input?:string,hash?:string):string {
   const started=performance.now();
@@ -73,34 +73,9 @@ test('three real balbal deaths earn and exactly replay all three chapter carving
   expect(arrivalHash,'the preceding case must actually arrive at the admitted carving field').toBeDefined();
   if(arrivalHash===undefined)throw new Error('Missing earned carving-field arrival');
   expect(chapterWireHash(readFileSync(arrival,'utf8'))).toBe(arrivalHash);
-  carvingsHash=run('carvings',carvings,arrival,arrivalHash);
+  run('carvings',carvings,arrival,arrivalHash);
 },450_000);
 
-test('the earned three carvings enter and replay the actual King portal and intro',()=>{
-  expect(carvingsHash,'the preceding case must earn all three real balbal clues').toBeDefined();
-  if(carvingsHash===undefined)throw new Error('Missing earned three-carving continuation');
-  expect(chapterWireHash(readFileSync(carvings,'utf8'))).toBe(carvingsHash);
-  kingEntryHash=run('king-entry',kingEntry,carvings,carvingsHash);
-},450_000);
-
-test('the entered King earns and exactly replays its first real health checkpoint',()=>{
-  expect(kingEntryHash,'the preceding case must enter the real King fight').toBeDefined();
-  if(kingEntryHash===undefined)throw new Error('Missing earned King entry');
-  expect(chapterWireHash(readFileSync(kingEntry,'utf8'))).toBe(kingEntryHash);
-  kingOneHash=run('king-phase-one',kingOne,kingEntry,kingEntryHash);
-},450_000);
-
-
-test('the earned first King checkpoint fights through the real shield adds and second health threshold',()=>{
-  expect(kingOneHash,'the preceding case must earn the real first King health checkpoint').toBeDefined();
-  if(kingOneHash===undefined)throw new Error('Missing earned first King checkpoint');
-  expect(chapterWireHash(readFileSync(kingOne,'utf8'))).toBe(kingOneHash);
-  kingTwoHash=run('king-phase-two',kingTwo,kingOne,kingOneHash);
-},450_000);
-
-test('the earned second King checkpoint wins through real inputs and the original chapter poll',()=>{
-  expect(kingTwoHash,'the preceding case must earn the real second King checkpoint').toBeDefined();
-  if(kingTwoHash===undefined)throw new Error('Missing earned second King checkpoint');
-  expect(chapterWireHash(readFileSync(kingTwo,'utf8'))).toBe(kingTwoHash);
-  run('king-victory',kingVictory,kingTwo,kingTwoHash);
-},450_000);
+// HOST-AUDIT HA18 (lane f114): the four King cases (portal and intro, the two health checkpoints, the win) are
+// retired: they entered a hand-built copy of the King's old room fight, which engine 7c27d7e84 (v0.1.147) deleted.
+// Every served Nalati head runs the King as his encounter brain, proved in the engine's own King tests.

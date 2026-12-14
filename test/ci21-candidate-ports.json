@@ -620,7 +620,7 @@
       "sourcePath": "test/nalati-chapter-one.test.ts",
       "sourceBlob": "9de24c0ef3ca98d8859b89d12272d0434555c864",
       "targetPath": "test/ci21-candidate/nalati-chapter-one.test.ts",
-      "targetBlob": "222e8b35356ff0228d6ca4b4f8c4ec1b95c15dda",
+      "targetBlob": "dea157baa5698d3a35a56588979e34e4566b298a",
       "originalTests": [
         "chapter one earns its horse-plains arrival through the real elder talk and bank walk",
         "the earned plains continuation approaches its real stallion and earns the first bucking round",
@@ -630,11 +630,7 @@
         "the earned road return crosses the bridge and finishes the real elder reading once",
         "the completed first chapter accepts the next story and rides to the real graded-road rim",
         "the earned rim continuation rides to the real balbal field and dismounts",
-        "three real balbal deaths earn and exactly replay all three chapter carvings",
-        "the earned three carvings enter and replay the actual King portal and intro",
-        "the entered King earns and exactly replays its first real health checkpoint",
-        "the earned first King checkpoint fights through the real shield adds and second health threshold",
-        "the earned second King checkpoint wins through real inputs and the original chapter poll"
+        "three real balbal deaths earn and exactly replay all three chapter carvings"
       ],
       "compilerSupport": [
         "test/fixtures/headless/nalati-chapter-one-run.ts"
@@ -1175,7 +1171,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-king-continuation.ts",
-      "targetBlob": "68c07f88e6480bbc824c1b3e59fa23e03205fd9f"
+      "targetBlob": "5cbb4f9d9dadac659e98991b9d2197e31b61440b"
     },
     {
       "targetPath": "test/fixtures/nalati-king-data.ts",

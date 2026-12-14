@@ -15,3 +15,11 @@ on both records.
 Why now: the sdk's next release drops its `internal/engine/game/boss/nativeArenaSand` shim (its engine module is
 gone), and the sdk's export gate refuses that while a shard repo still imports it. Decision (lane's call): retire the
 dead cases rather than vendor 100 lines of deleted engine physics into Nalati's tests to keep them compiling.
+
+## The four King cases retire too (main red, fixed forward)
+
+I misread the CI21 archive as dormant: main's ci runs it (`ci21-source`), and 1ecbdd3 turned it red, since the four King
+cases of `nalati-chapter-one` entered the host that now refuses. With the sdk at 0.10.13 the King's old continuation
+(`nalati-king-continuation.ts`) no longer compiles either: engine 0.1.147 deleted the phased boss types it borrowed.
+So the four cases go from the candidate test and its record's `originalTests`, and the continuation keeps only the
+read types the King pilot (`proof/nalati-grasslands/king.ts`) steers by. Both CI21 records check green.
