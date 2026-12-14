@@ -31,7 +31,7 @@ export const TITAN_GEOMETRY = 'combat/titan-geometry.json';
 /** Titan's projection sources the brain carries, in their call chain's order. */
 export const TITAN_PROJECTIONS = ['titanCommands', 'titanClockFrame', 'titanSchedules', 'titanCombined', 'titan', 'titanRules', 'titanTrail'] as const;
 
-const ARGS = 'abcde';
+const ARGS = ['a', 'b', 'c', 'd', 'e'] as const;
 const BINDING = './generated/nalatiTitanCombined';
 const registry = (values: readonly string[]): Map<string, number> => new Map([...values].sort().map((name, index) => [name, index + 1] as const));
 const ident = (name: string): string => name.replaceAll(/\.(\w)/g, (_m, c: string) => c.toUpperCase()).replaceAll(/[^A-Za-z0-9_]/g, '_');
@@ -181,7 +181,7 @@ export function titanRowsSource(data: ArenaScriptData, brain: Brain, sub: { fiel
   lines.push(`export const MEM_F:usize=memory.data<i32>([${brain.memory.map((_s, i) => `F.m${String(i)}`).join(',')}]);`);
   lines.push(`export const MEM_C:usize=memory.data<i32>([${brain.memory.map((_s, i) => `C.m${String(i)}`).join(',')}]);`);
   lines.push(`export const MEM_I:usize=memory.data<f64>([${brain.memory.map(s => String(s.initial)).join(',')}]);`);
-  lines.push(`export const VERB_C:usize=memory.data<i32>([${Array.from({ length: brain.verbs }, (_v, i) => [`C.v${String(i)}`, ...[...ARGS].map(a => `C.v${String(i)}${a}`)].join(',')).join(',')}]);`);
+  lines.push(`export const VERB_C:usize=memory.data<i32>([${Array.from({ length: brain.verbs }, (_v, i) => [`C.v${String(i)}`, ...ARGS.map(a => `C.v${String(i)}${a}`)].join(',')).join(',')}]);`);
   lines.push(`export const ${Object.entries(BRAIN_VERBS).map(([name, id]) => `V_${name}:i32=${String(id)}`).join(',')};`);
   interface Row { initial: Readonly<Record<string, number>>; parameters?: Readonly<Record<string, number>>; retain?: Readonly<Record<string, string>>;
     retainEvents?: Readonly<Record<string, Readonly<Record<string, string>>>>; signals?: Readonly<Record<string, string>> }
@@ -265,7 +265,7 @@ export interface NalatiTitanBrain { readonly brain: Brain; readonly v2: Awaited<
 /** Compile the Titan's brain module from the authored `behaviour/*.as` map over his fight's rows. */
 export async function nalatiTitanBrain(compile: Compile, authored: ReadonlyMap<string, string>, data: ArenaScriptData): Promise<NalatiTitanBrain> {
   const brain = titanLawBrain(data, TITAN_GEOMETRY), request = titanBrainRequest(data, brain, authored);
-  const dual = await compile(request.row as Parameters<Compile>[0], request.registries, request.authored, request.options);
+  const dual = await compile(request.row, request.registries, request.authored, request.options);
   return { brain, v2: dual.program.v2, wasm: dual.binary };
 }
 
