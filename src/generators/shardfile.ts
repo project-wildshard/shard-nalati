@@ -28,7 +28,8 @@ import type { nalatiNavigationProgram } from './navigation';
 import lookGraphs from '../data/lookGraphs.json' with { type: 'json' };
 import presentationGraphs from '../data/painterlyGraphs.json' with { type: 'json' };
 import type { NalatiKokpar } from './kokparRows';
-import type { NalatiTitanPrograms } from './stormTitanRows.mjs';
+import { titanModuleV2, type NalatiTitanPrograms } from './stormTitanRows.mjs';
+import { titanEncounter, titanFightRows, titanStrikeRows } from './titanBrain';
 import { nalatiGoldenKingPose, nalatiGoldenKingRows } from './kurganRows';
 import { NALATI_ADMISSION_NAMES, type NalatiAdmission } from './admissionProgram';
 import type { CreatureLookRows } from './declaredCreatureLook';
@@ -45,6 +46,13 @@ import bossArenaRoom from '../data/bossArenaRoom.json' with { type: 'json' };
 export const NALATI_SPAWN = { x: 0, y: 0, z: 232, yaw: 0 } as const;
 const kingRows = (): ReturnType<typeof goldenKingSections> => goldenKingSections(nalatiGoldenKingRows(), bossArenaRoom, NALATI_ADMISSION_NAMES);
 
+/** The Titan's rows a `titan` build adds (none without it): his encounter and the strike rows his brain names. */
+function titanRows(programs: NalatiTitanPrograms): { encounters: Record<string, unknown>[]; strikes: Record<string, unknown>[] } {
+  const brain = programs.brain; if (!haPort('titan')) return { encounters: [], strikes: [] };
+  if (brain === undefined) throw new Error('A titan build compiles the Titan\'s brain');
+  const data = titanFightRows({ wind: programs.wind });
+  return { encounters: [titanEncounter(data, brain.row)], strikes: titanStrikeRows(data) };
+}
 const kingPose = nalatiGoldenKingPose();
 // HOST-AUDIT HA15: the camps' population row; the herds' bodies carry no strike, so the least wind-up is the format's
 // floor Driftwood's camps take when none strikes (HD40)
@@ -110,7 +118,7 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
   const programBytes = programs.filter((program,index,all)=>all.findIndex(entry=>entry.script.module===program.script.module)===index).reduce((sum, program) => { const bytes=programByteLength(program); if(!Number.isSafeInteger(bytes)||bytes<0)throw new Error('Invalid program byte cost'); return sum+bytes; }, weatherDecision.compiled.bytes+kokpar.compiled.bytes+(kokpar.compiled.courseBytes??0)+charge.compiled.bytes);
   // No ABI-1 witness ships (WASM-HOST H13); account for the one selected v2
   // module, shared by attack/rules in the original construction scope.
-  const projection = titanProgram.attack.v2;
+  const projection = titanModuleV2(titanProgram);
   const ridingProjection=ridingPrograms.approach.v2;
   const pastureProjection=pasture.v2;
   const admissionProjection=admission.v2;
@@ -133,8 +141,10 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
     // clock fallback
     // HOST-AUDIT HA18 (switch `king`): the Golden King's encounter row, his brain, floor and driven hazards, and the
     // strike rows they name (goldenKingBrain.ts)
-    ...haPort('king') ? { encounters: [...base.encounters, ...kingRows().encounters] } : {},
-    rows: { ...base.rows, days: [...base.rows.days, nalatiDaysRow()], ...haPort('king') ? { strikes: [...base.rows.strikes, ...goldenKingStrikes(nalatiGoldenKingRows())] } : {},
+    // HA18 (switch `titan`, needs `king`): the Storm Titan's `storm-titan` encounter row, his brain over titan's module, and
+    // the strike rows the brain names (titanBrain.ts)
+    ...haPort('king') ? { encounters: [...base.encounters, ...kingRows().encounters, ...titanRows(titanProgram).encounters] } : {},
+    rows: { ...base.rows, days: [...base.rows.days, nalatiDaysRow()], ...haPort('king') ? { strikes: [...base.rows.strikes, ...goldenKingStrikes(nalatiGoldenKingRows()), ...titanRows(titanProgram).strikes] } : {},
       // HOST-AUDIT HA9 (switch `weather`): the steppe sky's climate row, its program Nalati's (climateProgram.ts)
       ...haPort('weather') ? { weather: [...base.rows.weather, nalatiClimateRow()] } : {}, species: [...base.rows.species, ...withGuestProjection(creatureLooks?.species ?? [], guestProjection)], looks: [...base.rows.looks, ...creatureLooks?.looks ?? []] },
     // HOST-AUDIT HA15 (switch `camps`): each herd of the boot rows is one camp with a point per body

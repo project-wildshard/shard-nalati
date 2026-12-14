@@ -27,22 +27,18 @@ import bossArenaRoom from '../src/data/bossArenaRoom.json' with { type: 'json' }
 const saved = process.env['WS_HA_PORTS'];
 afterEach(() => { if (saved === undefined) delete process.env['WS_HA_PORTS']; else process.env['WS_HA_PORTS'] = saved; });
 
-test('panels and king are on; arms waits, which WS_HA_PORTS still switches', () => {
+test('panels, king and titan are on; arms waits, which WS_HA_PORTS still switches', () => {
   delete process.env['WS_HA_PORTS'];
-  for (const port of ['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king'] as const) expect(haPort(port)).toBe(true);
+  for (const port of ['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king', 'titan'] as const) expect(haPort(port)).toBe(true);
   expect(haPort('arms')).toBe(false);
   process.env['WS_HA_PORTS'] = 'arms';
   expect(haPort('arms')).toBe(true);
 });
 
-test('HA18: titan is off and needs king: WS_HA_PORTS switches it only beside king', () => {
+test('HA18: titan is on with king (sdk 0.10.13, format 0.114)', () => {
   delete process.env['WS_HA_PORTS'];
-  expect(haPort('titan')).toBe(false);
-  process.env['WS_HA_PORTS'] = 'titan';
-  expect(haPort('titan')).toBe(false);
-  process.env['WS_HA_PORTS'] = 'king,titan';
-  expect(haPort('titan')).toBe(true);
   expect(haPort('king')).toBe(true);
+  expect(haPort('titan')).toBe(true);
 });
 
 test('HA18: the Titan\'s law is a brain source, kept out of every other program', () => {

@@ -17,10 +17,10 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // in place of `held/slots.json` and the four `weapons/*` documents
 // (heldArms.ts). On, v0.1.138's page stops at "Held slot preparation requires its declared world sources" and the
 // ci21 chapter fixtures read `held/slots.json` by name (ci 48990628896), so it waits for a page proof.
-// `titan` (HA18) is off and needs `king`: the Storm Titan's fight as an encounter brain, his law the AS module
-// `behaviour/titanBrain.as` over his own projections. Its brain row needs format 0.114 (strike, seal, arm, ground), so it
-// waits for that release; on without `king` it stays off.
-const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king']);
+// sdk 0.10.13 (format 0.114.0, engine v0.1.147): `titan` (HA18) joins; it needs `king`. The Storm Titan's fight as an
+// encounter brain, his law the AS module `behaviour/titanBrain.as` over his own projections, his retry place the
+// `storm-titan.respawn` waypoint post; the brain row's pieces (strike, seal, arm, ground) are format 0.114's.
+const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king', 'titan']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
 export function haPort(port: HaPort): boolean {
