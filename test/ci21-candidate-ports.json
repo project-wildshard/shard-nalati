@@ -1547,7 +1547,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-titan-compile.mjs",
-      "targetBlob": "a52d2f52c3d4f58b85e2290e8ed04402598bf1d2"
+      "targetBlob": "defb75278b5b0b87c3c5fb8d0e694d514440fe18"
     },
     {
       "targetPath": "test/fixtures/nalati-titan.ts",

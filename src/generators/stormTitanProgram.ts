@@ -7,6 +7,7 @@ import { nalatiTitanBrain, titanFightRows } from './titanBrain';
 /** The Storm Titan and pasture programs' rows and both selected v2 modules' bytes. */
 export interface NalatiTitan { readonly programs: NalatiTitanPrograms; readonly titan: NalatiTitanModule; readonly pasture: NalatiTitanModule }
 
+type Compile = NonNullable<ProjectGenerationContext['compileReturnProjection']>;
 const PREFIX = '/src/shards/nalati-grasslands/';
 const decode = new TextDecoder('utf-8', { fatal: true }), encode = new TextEncoder();
 const FILES = ['titan.json', 'titan.wasm', 'pasture.wasm'];
@@ -21,21 +22,31 @@ export async function nalatiTitanProgram(ctx: Pick<ProjectGenerationContext, 'ca
   const inputs = list([`${PREFIX}behaviour/`]).filter(url => url.endsWith('.as') && !own.some(name => url.endsWith(name)));
   const files = await ctx.cached({ id: brain ? 'titan-program-v2-brain-door-3' : 'titan-program-v2-only', inputs }, async read => {
     const authored = new Map([...read].map(([url, bytes]): [string, string] => [url.slice(PREFIX.length), decode.decode(bytes)]));
-    // with `titan` on the pasture module also answers the King's door (titan's module is the brain's)
-    const built = await nalatiTitanRows(compile, authored, { door: brain });
-    if (!brain) return new Map([['titan.json', encode.encode(JSON.stringify(built.programs))], ['titan.wasm', built.titan.wasm], ['pasture.wasm', built.pasture.wasm]]);
-    // the fight's rows as the engine reads them (`readArenaScriptData`: the fight file's canonical JSON, keys sorted: the
-    // brain's memory and pose order follow them, as the module's generated rows do)
-    const data = titanFightRows({ attack: built.programs.attack, wind: built.programs.wind });
-    const law = await nalatiTitanBrain(compile, authored, data);
-    const programs = { ...built.programs, brain: { row: law.brain, v2: law.v2 },
-      compiled: { ...built.programs.compiled, attack: { source: NALATI_TITAN_MODULE, bytes: law.wasm.length, hash: law.v2.artifact.hash } } };
-    return new Map([['titan.json', encode.encode(JSON.stringify(programs))], ['titan.wasm', law.wasm], ['pasture.wasm', built.pasture.wasm]]);
+    const built = await nalatiTitanCompiled(compile, authored, brain);
+    return new Map([['titan.json', encode.encode(JSON.stringify(built.programs))], ['titan.wasm', built.titan.wasm], ['pasture.wasm', built.pasture.wasm]]);
   });
   const [document, titanWasm, pastureWasm] = FILES.map(name => files.get(name));
   if (files.size !== FILES.length || document === undefined || titanWasm === undefined || pastureWasm === undefined)
     throw new Error('Nalati Storm Titan cache inventory differs');
   return { programs: nalatiTitanWire(decode.decode(document)), titan: { wasm: titanWasm }, pasture: { wasm: pastureWasm } };
+}
+
+/** The titan rows and both modules from the behaviour sources (`authored`, keyed `behaviour/<name>.as`), with the
+ *  brain when `brain` (`titan` on). The build (above, cached) and the CI21 compile child
+ *  (`test/fixtures/nalati-titan-compile.mjs`) share it, so a test build compiles what the shard build does. */
+export async function nalatiTitanCompiled(compile: Compile, every: ReadonlyMap<string, string>, brain: boolean): Promise<NalatiTitan> {
+  const own = brain ? BRAIN_SOURCES.filter(name => !TITAN_SOURCES.includes(name)) : BRAIN_SOURCES;
+  const authored = new Map([...every].filter(([name]) => !own.includes(name)));
+  // with `titan` on the pasture module also answers the King's door (titan's module is the brain's)
+  const built = await nalatiTitanRows(compile, authored, { door: brain });
+  if (!brain) return { programs: built.programs, titan: built.titan, pasture: built.pasture };
+  // the fight's rows as the engine reads them (`readArenaScriptData`: the fight file's canonical JSON, keys sorted: the
+  // brain's memory and pose order follow them, as the module's generated rows do)
+  const data = titanFightRows({ attack: built.programs.attack, wind: built.programs.wind });
+  const law = await nalatiTitanBrain(compile, authored, data);
+  const programs = { ...built.programs, brain: { row: law.brain, v2: law.v2 },
+    compiled: { ...built.programs.compiled, attack: { source: NALATI_TITAN_MODULE, bytes: law.wasm.length, hash: law.v2.artifact.hash } } };
+  return { programs, titan: { wasm: law.wasm }, pasture: built.pasture };
 }
 
 /** Read the titan rows back from their JSON (this module's cache envelope, or a test's compiled copy). */

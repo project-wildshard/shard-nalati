@@ -209,8 +209,12 @@ export async function earnTameKokparTitan(t, finish) {
       const { openArenaOf } = await import('@wildshard/sdk/internal/engine/game/boss/openArenaNative');
       const { actRoutes } = await import('@wildshard/sdk/internal/engine/sim/actRoutes');
       const { createSimSnapshotSerializer, snapshotSimHostBytes } = await import('@wildshard/sdk/headless/sim/snapshot');
-      const arena = openArenaOf(host); assert.ok(arena);
+      // HA18: with `titan` on the Titan is an encounter brain and the old fight's owner (`openArenaOf`) stands only on
+      // an off build. Both answer the reads below: `nalati.titan` (the boss), the tie route, and the lines (the brain's
+      // in its host half, `nalati.titan.host`).
+      const arena = openArenaOf(host), brain = arena === undefined;
       const state = () => JSON.parse(host.adapters.get('nalati.titan').snapshot());
+      const lines = () => brain ? JSON.parse(host.adapters.get('nalati.titan.host').snapshot()).toasts : state().toasts;
       const toward = (x, z) => {
         const dx = x - player.position.x, dz = z - player.position.z, distance = Math.hypot(dx, dz);
         const target = Math.atan2(dx, dz), delta = Math.atan2(Math.sin(mounted.body.heading - target), Math.cos(mounted.body.heading - target));
@@ -240,13 +244,25 @@ export async function earnTameKokparTitan(t, finish) {
       // away; the test sets no private weather, flags or encounter fields.
       const routes = actRoutes(host); assert.ok(routes.climate);
       routes.climate({ op: 'mode', name: 'storm', at: -1 });
-      for (let tick = 0; tick < 600 && !arena.storm(); tick++) step([stop()]);
-      assert.equal(arena.storm(), true, 'The admitted Storm setting produces actual storm weather');
-      step([stop(), { kind: 'script', actorId: 'nalati.titan.use', value: 1 }]);
-      assert.equal(routes.tied(), true, 'The mounted prompt earns the tied encounter');
+      const press = { kind: 'script', actorId: 'nalati.titan.use', value: 1 };
+      if (brain) {
+        // the brain's law ties only in a storm, at the strip's prompt (the arena anchor, 3 m north of the cairn): the
+        // rider walks the last metres to it pressing, as a player holds the prompt, until the storm comes and it ties
+        let tied = false;
+        for (let tick = 0; tick < 1200 && !tied; tick++) {
+          const leg = toward(-30, -42);
+          step([leg.distance < 2.5 ? stop() : { ...leg.command, sprint: false }, press]); tied = routes.tied();
+        }
+        assert.equal(tied, true, 'The mounted prompt earns the tied encounter in the storm');
+      } else {
+        for (let tick = 0; tick < 600 && !arena.storm(); tick++) step([stop()]);
+        assert.equal(arena.storm(), true, 'The admitted Storm setting produces actual storm weather');
+        step([stop(), press]);
+        assert.equal(routes.tied(), true, 'The mounted prompt earns the tied encounter');
+      }
       for (let tick = 0; tick < 120 && state().boss.state === 'armed'; tick++) step([stop()]);
       assert.equal(state().boss.state, 'intro', 'The real strip press starts the Titan intro');
-      assert.ok(state().toasts.includes('The strip snaps in the wind — JEL ATA wakes'));
+      assert.ok(lines().includes('The strip snaps in the wind — JEL ATA wakes'));
       assert.equal(state().boss.saved.defeated, false);
       assert.equal(state().boss.saved.rewardTaken, false, 'Waking the Titan does not grant Naizagai or the saddle');
       // Record an actual uninterrupted checkpoint/suffix for the separate

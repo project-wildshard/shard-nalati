@@ -2,9 +2,11 @@
 // compiler) through the shard's own builder, and print { programs, titan, pasture } (bytes base64) as one JSON line.
 import { readDecisionSources } from '@wildshard/sdk/buildDecisionScripts';
 import { compileReturnProjectionV2 } from '@wildshard/sdk/returnProjectionV2';
-import { nalatiTitanRows } from '../../src/generators/stormTitanRows.mjs';
+import { haPort } from '../../src/generators/haPorts.ts';
+import { nalatiTitanCompiled } from '../../src/generators/stormTitanProgram.ts';
 
-const { programs, titan, pasture } = await nalatiTitanRows((input, registries, authored, options) =>
-  compileReturnProjectionV2(input, registries, authored, { ...options }), readDecisionSources('src'));
+// HA18: with `titan` on, the brain too, through the build's own helper (a CI21 build compiles what the shard does)
+const { programs, titan, pasture } = await nalatiTitanCompiled((input, registries, authored, options) =>
+  compileReturnProjectionV2(input, registries, authored, { ...options }), readDecisionSources('src'), haPort('titan'));
 const base64 = bytes => Buffer.from(bytes).toString('base64');
 process.stdout.write(`${JSON.stringify({ programs, titan: { wasm: base64(titan.wasm) }, pasture: { wasm: base64(pasture.wasm) } })}\n`);

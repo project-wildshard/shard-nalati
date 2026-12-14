@@ -17,12 +17,11 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // in place of `held/slots.json` and the four `weapons/*` documents
 // (heldArms.ts). On, v0.1.138's page stops at "Held slot preparation requires its declared world sources" and the
 // ci21 chapter fixtures read `held/slots.json` by name (ci 48990628896), so it waits for a page proof.
-// sdk 0.10.13 (format 0.114.0, engine v0.1.147): `titan` (HA18) is built and proven but off again on main (lane f114):
-// ring-2's mounted journey and the CI21 candidate harness still read the old fight, and the engine's brain owner has no
-// package export before the 0.115 train. It needs `king`. The Storm Titan's fight as an
+// sdk 0.10.13 (format 0.114.0, engine v0.1.147): `titan` (HA18) joins; it needs `king`. (Off once on main, 2bafe7a:
+// ring-2's mounted journey and the CI21 compile child read only the old fight; both read the brain now.) The Storm Titan's fight as an
 // encounter brain, his law the AS module `behaviour/titanBrain.as` over his own projections, his retry place the
 // `storm-titan.respawn` waypoint post; the brain row's pieces (strike, seal, arm, ground) are format 0.114's.
-const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king']);
+const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king', 'titan']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
 export function haPort(port: HaPort): boolean {
