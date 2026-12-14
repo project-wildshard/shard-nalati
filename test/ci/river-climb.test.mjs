@@ -1,5 +1,5 @@
 // Ring 2: a player on foot crosses the Kunes beside the bridge and climbs out on the far bank (HOST-AUDIT Z-NALATI,
-// lane nal-river). The braided channels were cut with walls of 55 to 62 degrees: a walker who stepped off the south bank
+// lane nal-river). The braided channels were cut with walls of 50 to 62 degrees: a walker who stepped off the south bank
 // swam the first channel, stood up on its north wall (the bottom rose under SWIM_OUT) and could not walk a slope past
 // the motor's 40 degrees, so it sat in the riverbed at z 164.4, y -11.0 for good. Real movement frames only: from the
 // spawn over the bridge to the south bank, then straight north through the water.
@@ -11,7 +11,7 @@ test('nalati-grasslands: a walker crosses the Kunes beside the bridge and climbs
   const started = performance.now(), { world } = await boot();
   try {
     const r = rider(world.resident), { host, player } = r;
-    // over the bridge to the south bank, then off the deck's foot to 3.5 m east of the deck's line
+    // over the bridge to the south bank, then off the deck's foot to 3.5 m west of its line (+x is west)
     r.walk([[0, 200], [0, 183], [0, 170], [0, 158], [0, 150], [0, 146], [1, 146], [3.5, 146]]);
     // north off the bank into the river and out of it: a point not reached in its allowance fails with where it stuck
     r.walk([[3.5, 186]]);
