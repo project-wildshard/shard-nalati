@@ -1731,11 +1731,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-king-host.ts",
-      "targetBlob": "4af53f3ca0553a5330037d5397d9ad3e88531906"
-    },
-    {
-      "targetPath": "test/fixtures/nalati-king-seal.ts",
-      "targetBlob": "1e74b09239883d58a97fd00f85aec3db27961f3e"
+      "targetBlob": "97fd881e837f3664fa6b22c76f9fb4c075a92adb"
     },
     {
       "targetPath": "test/fixtures/nalati-kokpar-native.ts",
@@ -1768,10 +1764,6 @@
     {
       "targetPath": "test/fixtures/projectedCreature.ts",
       "targetBlob": "9b12e201d92865017db58348e6d18fa3ba641247"
-    },
-    {
-      "targetPath": "test/fixtures/restoreEncounterBrains.ts",
-      "targetBlob": "664e4c1269d1e452bbad91247e20bd50ce8164d2"
     },
     {
       "targetPath": "test/fixtures/weatherInlineModule.ts",
@@ -1963,7 +1955,6 @@
     "test/fixtures/nalati-king-host.ts",
     "test/fixtures/nalati-king-native.ts",
     "test/fixtures/nalati-king-pose.ts",
-    "test/fixtures/nalati-king-seal.ts",
     "test/fixtures/nalati-kokpar-native.ts",
     "test/fixtures/nalati-kokpar.ts",
     "test/fixtures/nalati-mount-inputs.ts",
@@ -2007,7 +1998,6 @@
     "test/fixtures/original-script-order.ts",
     "test/fixtures/productFile.ts",
     "test/fixtures/projectedCreature.ts",
-    "test/fixtures/restoreEncounterBrains.ts",
     "test/fixtures/runSnapshot.ts",
     "test/fixtures/titanInlinePrograms.ts",
     "test/fixtures/weatherInlineModule.ts",
