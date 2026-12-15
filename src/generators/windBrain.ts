@@ -1,4 +1,4 @@
-import { BRAIN_VERBS, brainFrame, type Brain } from '@wildshard/format/encounterBrain';
+import { BRAIN_VERBS, type Brain } from '@wildshard/format/encounterBrain';
 import qyran from '../data/qyranProfile.json' with { type: 'json' };
 import strikeRows from '../data/strikeProfiles.json' with { type: 'json' };
 import ridingRules from '../data/ridingRules.json' with { type: 'json' };
@@ -130,36 +130,5 @@ export function windRowsSource(rows: WindRows, brain: Brain, names: TimedNames, 
   return `${lines.join('\n')}\n`;
 }
 
-/** The module's entry with the law folded in: the brain's calls to the law, every other signal to the mounts. */
-export function mountsWindSource(binding: string, brain: Brain): string {
-  const entries = brainFrame({ ...brain, shares: undefined }).signals;
-  return [
-    `import {Signal} from '${binding}';`,
-    'import {onSignal as mounts} from \'./mountsProject\';',
-    'import {onSignal as wind} from \'./windBrain\';',
-    '// HA18 (generated: windBrain.ts, `elites` on): one module answers the mounts and the wind elite\'s brain (a level\'s',
-    '// eight modules are taken). The brain\'s entries are names the mounts never answer.',
-    'export function onSignal(signal:i32,value:f64,source:i32):void{',
-    `  if(${entries.map(name => `signal==Signal.${name}`).join('||')})wind(signal,value,source);`,
-    '  else mounts(signal,value,source);}',
-    '',
-  ].join('\n');
-}
-
 /** The output room the fold keeps: the mounts' own 96 (the brain's memory and ten verbs, 71, fit it). */
 export const WIND_OUTPUTS = 96;
-
-/** The fold: the brain row, the joined names and the sources the module adds. */
-export function windFold(host: ModuleNames, law: string, binding: string): { brain: Brain; names: TimedNames; sources: Map<string, string>; entry: string } {
-  const rows = nalatiWindRows(), brain = windBrainRow(rows, WIND_PROGRAM, { ...host, outputCapacity: WIND_OUTPUTS });
-  for (const name of brainFrame({ ...brain, shares: undefined }).signals) if (host.signals.includes(name)) throw new Error(`The mounts answer the wind brain's ${name}`);
-  const names = windJoinedNames(host, brain);
-  const sources = new Map([['behaviour/windBrain.as', law.replaceAll('./generated/windBrain', binding)],
-    ['behaviour/windRows.as', windRowsSource(rows, brain, names, binding)], ['behaviour/mountsWind.as', mountsWindSource(binding, brain)]]);
-  return { brain, names, sources, entry: 'behaviour/mountsWind.as' };
-}
-
-/** The product's wind brain over the mounts' names (the shardfile's encounter row carries it). */
-export function windProductBrain(host: ModuleNames): Brain {
-  return windBrainRow(nalatiWindRows(), WIND_PROGRAM, { ...host, outputCapacity: WIND_OUTPUTS });
-}

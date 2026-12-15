@@ -46,8 +46,10 @@ export const TITAN_SOURCES: readonly string[] = ['behaviour/titanBrain.as'];
 export const TIMED_SOURCES: readonly string[] = ['behaviour/timedBrain.as'];
 /** HA18 (lane elites): the wind elite's law (folded into the mounts module, with `elites` on); windRows.as and mountsWind.as are generated. */
 export const WIND_SOURCES: readonly string[] = ['behaviour/windBrain.as'];
+/** HA18 (lane elites-2): Aqbars' law (folded into the mounts module beside the wind's, with `elites` on); aqbarsRows.as and mountsElites.as are generated. */
+export const AQBARS_SOURCES: readonly string[] = ['behaviour/aqbarsBrain.as'];
 /** HA18: the brains' sources, which no other program is compiled with or charged for. */
-export const BRAIN_SOURCES: readonly string[] = [...KING_SOURCES, ...TITAN_SOURCES, ...TIMED_SOURCES, ...WIND_SOURCES];
+export const BRAIN_SOURCES: readonly string[] = [...KING_SOURCES, ...TITAN_SOURCES, ...TIMED_SOURCES, ...WIND_SOURCES, ...AQBARS_SOURCES];
 
 /** HA18: an authored `behaviour/*.as` map without the King's sources, so a program other than admission is neither
  * compiled with nor charged for them (each compile's line budget counts every source it is given). */

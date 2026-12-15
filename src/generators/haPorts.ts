@@ -28,7 +28,8 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // (199 fields, 253 channels) joined with the weather module's passes a projection's 256 names (weatherDecisionSource.ts).
 // `elites` (HA18, lane elites) is off: the wind elite, Qyran, as an in-step encounter brain over his body (format 0.115
 // `wind`), his AS law `behaviour/windBrain.as` folded into the mounts module (windBrain.ts). Off, the mounts program is
-// byte for byte the shipped one. EliteCore still keeps his lair, record and leash from the old rows.
+// byte for byte the shipped one. EliteCore still keeps his lair, record and leash from the old rows. Lane elites-2 folds
+// Aqbars' law (`behaviour/aqbarsBrain.as`, format 0.116 `elite`) in beside it (elitesFold.ts).
 const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
