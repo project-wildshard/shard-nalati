@@ -4,13 +4,14 @@ import { NALATI_ECOLOGY as ecology } from './ecology.mjs';
 import { ghostArrowKind, nightCues } from './nightGeometry';
 import type { DecisionScriptRow } from '@wildshard/sdk/decisionScripts';
 import type { ReturnProjectionV2Rows } from '@wildshard/format/returnProjectionV2';
+import type { EncounterPatrolRows, EncounterScheduleRows } from '@wildshard/format/encounterRows';
 import type { BufferGeometryJSON } from 'three';
 
 /** The night roster's return programme: the shard's weather decision (its names-only script and the v2 candidate it
  * runs, WASM-HOST H13; the bytes stay a named file). */
 export interface NalatiNightProgram { readonly script: DecisionScriptRow; readonly bytes: string; readonly v2?: ReturnProjectionV2Rows & { readonly bytes: '' } }
 
-function nightRowsOf(program: NalatiNightProgram) {
+function nightRowsOf<P extends NalatiNightProgram | null>(program: P) {
   const ridge = Array.from({length:16}, (_,i): [number, number] => {
     const t = i * Math.PI / 8, c = Math.cos(t), s = Math.sin(t), b = BOWL;
     return [b.x + b.ax * .85 * Math.sign(c) * Math.abs(c) ** (2/3), b.z + b.az * .85 * Math.sign(s) * Math.abs(s) ** (2/3)];
@@ -44,17 +45,24 @@ function nightRowsOf(program: NalatiNightProgram) {
 
 /** GR6 (G783): the night roster rows (the retired `nalati-elite-charge` job's data/night.generated.json) around the
  *  shard's weather decision programme; the build and tests call this with the compiled weather rows. */
-export function nalatiNightRows(program: NalatiNightProgram): ReturnType<typeof nightRowsOf> {
+export function nalatiNightRows(program: NalatiNightProgram): ReturnType<typeof nightRowsOf<NalatiNightProgram>> {
   // the rows read exactly as the job's JSON did (-0 as 0, no undefined fields)
   const wire = JSON.stringify(nightRowsOf(program)), exact: unknown = JSON.parse(wire);
-  return exact as ReturnType<typeof nightRowsOf>;
+  return exact as ReturnType<typeof nightRowsOf<NalatiNightProgram>>;
 }
 
 /** The written `combat/timed-encounters.json` document: the night roster around the weather programme, which runs its
  *  ABI v2 module (WASM-HOST H13), which its script names; no ABI-1 witness ships. The night slots and riders call the
  *  module one request at a time. */
-export function nalatiTimedEncounters(program: NalatiNightProgram, contact: unknown): Omit<ReturnType<typeof nightRowsOf>, 'cues'> & { presentation: 'night'; contact: unknown } {
+export function nalatiTimedEncounters(program: NalatiNightProgram, contact: unknown): Omit<ReturnType<typeof nightRowsOf<NalatiNightProgram>>, 'cues'> & { presentation: 'night'; contact: unknown } {
   if (program.v2 === undefined) throw new Error('The night programme needs its v2 module');
   const { cues: _cues, ...rows } = nalatiNightRows(program);
   return { ...rows, presentation: 'night', program: { script: program.script, bytes: program.bytes, v2: program.v2 }, contact };
+}
+
+/** HA18 (`timed`, lane nal-fights-2): the patrol's rows the night patrol's brain is laid out from, its night phases and
+ *  the aim projection's signal (no programme: the brain's frame is fixed before weather compiles). */
+export function nalatiPatrolRows(): { patrol: EncounterPatrolRows; motion: EncounterScheduleRows; phases: readonly string[]; aim: string } {
+  const rows = nightRowsOf(null);
+  return { patrol: rows.patrol, motion: rows.motion, phases: rows.phases.patrol, aim: rows.ride.aim };
 }

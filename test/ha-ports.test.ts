@@ -3,7 +3,11 @@ import { afterEach, expect, test } from 'vitest';
 import { haPort } from '../src/generators/haPorts';
 import { BRAIN_SOURCES, TIMED_SOURCES, TITAN_SOURCES, withoutKing } from '../src/generators/decisionSourceInventory';
 import { nalatiRiverBody } from '../src/generators/riverBody';
-import { TIMED_FOLD_REFUSAL, weatherDecision } from '../src/generators/weatherDecisionSource';
+import * as v from 'valibot';
+import { brainFrame } from '@wildshard/format/encounterBrain';
+import { EncountersSchema } from '@wildshard/format/encounters';
+import { weatherNames } from '../src/generators/weatherDecisionSource';
+import { timedEncounter, timedJoinedNames, timedProductBrain } from '../src/generators/timedBrain';
 import { nalatiClimateFile, nalatiClimateRow } from '../src/generators/climateProgram';
 import weatherData from '../src/data/weather.json' with { type: 'json' };
 import { RIVER_LEVEL, riverHalfAt, riverZAt } from '../src/generators/layout';
@@ -59,10 +63,22 @@ test('HA18: the night patrol\'s law is a brain source, kept out of every other p
   expect([...withoutKing(authored).keys()]).toEqual(['behaviour/weather.as']);
 });
 
-test('HA18: timed on stops the weather build: the patrol brain does not fit the weather module\'s frame', async () => {
+test('HA18 (lane nal-fights-2): timed on folds the patrol brain into the weather module, within its frame and room', () => {
   process.env['WS_HA_PORTS'] = 'timed';
-  const ctx = { cached: () => { throw new Error('no cache'); }, compileReturnProjection: () => { throw new Error('no compile'); } } as unknown as Parameters<typeof weatherDecision>[0];
-  await expect(weatherDecision(ctx)).rejects.toThrow(TIMED_FOLD_REFUSAL);
+  const brain = timedProductBrain(weatherNames()), frame = brainFrame(brain);
+  // ten verbs a call; the columns the host never reads packed: 82 memory slots, the host's columns kept
+  expect(brain.verbs).toBe(10);
+  expect(brain.memory.length).toBe(82);
+  expect(brain.memory.map(slot => slot.field)).toEqual(expect.arrayContaining(['kills', 'r0.dead', 'r0.dying', 'r5.dead', 'r5.dying']));
+  expect(frame.fields.length).toBeLessThanOrEqual(256);
+  expect(frame.channels.length).toBeLessThanOrEqual(256);
+  expect(frame).toMatchObject({ outputCapacity: 102, batch: { requests: 16, rows: 4096 }, queries: ['groundHeight'] });
+  // the encounter row admits (format 0.115: a bodiless brain, its `shares` batch and the room of memory, a verb and `again`)
+  expect(v.safeParse(EncountersSchema, [timedEncounter(brain)]).issues).toBeUndefined();
+  // weather's names come first and keep their aliases; the brain's join them once each
+  const names = timedJoinedNames(weatherNames(), brain);
+  expect(Object.values(names.fields).length).toBe(frame.fields.length);
+  expect(new Set(Object.values(names.channels))).toEqual(new Set(frame.channels));
 });
 
 test('HA18: the Titan\'s law is a brain source, kept out of every other program', () => {

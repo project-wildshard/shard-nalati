@@ -30,6 +30,8 @@ import presentationGraphs from '../data/painterlyGraphs.json' with { type: 'json
 import type { NalatiKokpar } from './kokparRows';
 import { titanModuleV2, type NalatiTitanPrograms } from './stormTitanRows.mjs';
 import { titanEncounter, titanFightRows, titanStrikeRows } from './titanBrain';
+import { timedEncounter, timedProductBrain } from './timedBrain';
+import { weatherNames } from './weatherDecisionSource';
 import { nalatiGoldenKingPose, nalatiGoldenKingRows } from './kurganRows';
 import { NALATI_ADMISSION_NAMES, type NalatiAdmission } from './admissionProgram';
 import type { CreatureLookRows } from './declaredCreatureLook';
@@ -143,7 +145,9 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
     // strike rows they name (goldenKingBrain.ts)
     // HA18 (switch `titan`, needs `king`): the Storm Titan's `storm-titan` encounter row, his brain over titan's module, and
     // the strike rows the brain names (titanBrain.ts)
-    ...haPort('king') ? { encounters: [...base.encounters, ...kingRows().encounters, ...titanRows(titanProgram).encounters] } : {},
+    // HA18 (switch `timed`, lane nal-fights-2): the night patrol's encounter, its bodiless brain folded into weather's module
+    ...haPort('king') || haPort('timed') ? { encounters: [...base.encounters, ...haPort('king') ? [...kingRows().encounters, ...titanRows(titanProgram).encounters] : [],
+      ...haPort('timed') ? [timedEncounter(timedProductBrain(weatherNames()))] : []] } : {},
     rows: { ...base.rows, days: [...base.rows.days, nalatiDaysRow()], ...haPort('king') ? { strikes: [...base.rows.strikes, ...goldenKingStrikes(nalatiGoldenKingRows()), ...titanRows(titanProgram).strikes] } : {},
       // HOST-AUDIT HA9 (switch `weather`): the steppe sky's climate row, its program Nalati's (climateProgram.ts)
       ...haPort('weather') ? { weather: [...base.rows.weather, nalatiClimateRow()] } : {}, species: [...base.rows.species, ...withGuestProjection(creatureLooks?.species ?? [], guestProjection)], looks: [...base.rows.looks, ...creatureLooks?.looks ?? []] },
