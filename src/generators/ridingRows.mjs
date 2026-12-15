@@ -31,7 +31,7 @@ export async function nalatiRidingRows(compile, read, ecology, elitesLaws) {
   }));
   const text = [...authored.values()].join('\n'), names = prefix => [...new Set([...text.matchAll(new RegExp(`${prefix}\\.([A-Za-z0-9_]+)`, 'g'))].map(match => match[1]))];
   const fields = names('Field'), channels = names('Channel'), signals = names('Signal');
-  // HA18 (lanes elites to elites-3, `elites` on: `elitesLaws` are behaviour/windBrain.as, aqbarsBrain.as, kokboriBrain.as): the
+  // HA18 (lanes elites to elites-3, `elites` on: `elitesLaws` are behaviour/windBrain.as, aqbarsBrain.as, kokboriBrain.as, argymaqBrain.as): the
   // elites' laws fold into this module (elitesFold.ts): its entry becomes mountsElites.as, its names the mounts' and the
   // brains'. Off, nothing here changes.
   const fold = elitesLaws === undefined ? undefined : elitesFold({ fields, channels, signals }, elitesLaws, './generated/nalatiMounts');
@@ -47,6 +47,6 @@ export async function nalatiRidingRows(compile, read, ecology, elitesLaws) {
   const program = dual.program;
   const compiled = { source: 'behaviour/nalati.mounts.wasm', bytes: dual.binary.length, hash: dual.candidate.artifact.hash };
   const programs = { client: data.client, reins, population: nalatiRidingPopulation(ecology), initial: data.initial, approach: program, breaking: program, riding: program, compiled,
-    ...fold === undefined ? {} : { brain: fold.wind, pouncer: fold.aqbars, howler: fold.kokbori } };
+    ...fold === undefined ? {} : { brain: fold.wind, pouncer: fold.aqbars, howler: fold.kokbori, herd: fold.argymaq } };
   return { programs, wasm: dual.binary };
 }

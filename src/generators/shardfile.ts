@@ -34,6 +34,7 @@ import { timedEncounter, timedProductBrain } from './timedBrain';
 import { windEncounter, windStrike } from './windBrain';
 import { aqbarsEncounter, aqbarsStrikes } from './aqbarsBrain';
 import { kokboriEncounter, kokboriStrikes } from './kokboriBrain';
+import { argymaqEncounter } from './argymaqBrain';
 import { weatherNames } from './weatherDecisionSource';
 import { nalatiGoldenKingPose, nalatiGoldenKingRows } from './kurganRows';
 import { NALATI_ADMISSION_NAMES, type NalatiAdmission } from './admissionProgram';
@@ -120,13 +121,18 @@ function howlerBrainOf(programs: Pick<NalatiRidingPrograms, 'howler'>): NonNulla
   if (programs.howler === undefined) throw new Error('`elites` is on, but the mounts module folded no howler brain');
   return programs.howler;
 }
+/** HA18 (lane elites-4): argymaq's brain row, folded into the mounts beside the other three. */
+function herdBrainOf(programs: Pick<NalatiRidingPrograms, 'herd'>): NonNullable<NalatiRidingPrograms['herd']> {
+  if (programs.herd === undefined) throw new Error('`elites` is on, but the mounts module folded no herd brain');
+  return programs.herd;
+}
 function pouncerBrainOf(programs: Pick<NalatiRidingPrograms, 'pouncer'>): NonNullable<NalatiRidingPrograms['pouncer']> {
   if (programs.pouncer === undefined) throw new Error('`elites` is on, but the mounts module folded no pouncer brain');
   return programs.pouncer;
 }
 
 export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: NalatiHeldProgramCosts, render: unknown,
-  queryTerrain: Omit<BakedQueryTerrain, 'assets'>, navigation: Awaited<ReturnType<typeof nalatiNavigationProgram>>, kokpar: Pick<NalatiKokpar, 'program' | 'course' | 'compiled'>, ridingPrograms: Pick<NalatiRidingPrograms, 'approach' | 'breaking' | 'riding' | 'compiled' | 'brain' | 'pouncer' | 'howler'>, titanProgram: NalatiTitanPrograms, weather: Pick<NalatiWeather, 'rows' | 'channels'>, admission: NalatiAdmission, charge: Pick<NalatiCharge, 'script' | 'bytes' | 'compiled'>, programByteLength: (program: NalatiSpeciesProgramCosts['program']) => number, creatureLooks?: CreatureLookRows, guestProjection?: unknown, asset?: (bytes: Uint8Array) => string, grassCover?: NalatiGrassCover): ReturnType<typeof parseShardfile> {
+  queryTerrain: Omit<BakedQueryTerrain, 'assets'>, navigation: Awaited<ReturnType<typeof nalatiNavigationProgram>>, kokpar: Pick<NalatiKokpar, 'program' | 'course' | 'compiled'>, ridingPrograms: Pick<NalatiRidingPrograms, 'approach' | 'breaking' | 'riding' | 'compiled' | 'brain' | 'pouncer' | 'howler' | 'herd'>, titanProgram: NalatiTitanPrograms, weather: Pick<NalatiWeather, 'rows' | 'channels'>, admission: NalatiAdmission, charge: Pick<NalatiCharge, 'script' | 'bytes' | 'compiled'>, programByteLength: (program: NalatiSpeciesProgramCosts['program']) => number, creatureLooks?: CreatureLookRows, guestProjection?: unknown, asset?: (bytes: Uint8Array) => string, grassCover?: NalatiGrassCover): ReturnType<typeof parseShardfile> {
   const weatherDecision = weather.rows, weatherChannels = weather.channels.weather, herdChannels = weather.channels.herd;
   const pasture = titanProgram.wind;
   const files = [...navigation.files, ...queryTerrain.files, ...grassCover === undefined ? [] : [grassCover.file]].sort((a, b) => a.hash.localeCompare(b.hash));
@@ -167,7 +173,7 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
     // HA18 (switch `timed`, lane nal-fights-2): the night patrol's encounter, its bodiless brain folded into weather's module
     // HA18 (switch `elites`, lane elites): the wind elite's encounter, his brain folded into the mounts module (windBrain.ts)
     ...haPort('king') || haPort('timed') || haPort('elites') ? { encounters: [...base.encounters, ...haPort('king') ? [...kingRows().encounters, ...titanRows(titanProgram).encounters] : [],
-      ...haPort('timed') ? [timedEncounter(timedProductBrain(weatherNames()))] : [], ...haPort('elites') ? [windEncounter(windBrainOf(ridingPrograms)), aqbarsEncounter(pouncerBrainOf(ridingPrograms)), kokboriEncounter(howlerBrainOf(ridingPrograms))] : []] } : {},
+      ...haPort('timed') ? [timedEncounter(timedProductBrain(weatherNames()))] : [], ...haPort('elites') ? [windEncounter(windBrainOf(ridingPrograms)), aqbarsEncounter(pouncerBrainOf(ridingPrograms)), kokboriEncounter(howlerBrainOf(ridingPrograms)), argymaqEncounter(herdBrainOf(ridingPrograms))] : []] } : {},
     rows: { ...base.rows, days: [...base.rows.days, nalatiDaysRow()], ...haPort('king') || haPort('elites') ? { strikes: [...base.rows.strikes, ...haPort('king') ? [...goldenKingStrikes(nalatiGoldenKingRows()), ...titanRows(titanProgram).strikes] : [], ...haPort('elites') ? [windStrike(), ...aqbarsStrikes(), ...kokboriStrikes()] : []] } : {},
       // HOST-AUDIT HA9 (switch `weather`): the steppe sky's climate row, its program Nalati's (climateProgram.ts)
       ...haPort('weather') ? { weather: [...base.rows.weather, nalatiClimateRow()] } : {}, species: [...base.rows.species, ...withGuestProjection(creatureLooks?.species ?? [], guestProjection)], looks: [...base.rows.looks, ...creatureLooks?.looks ?? []] },

@@ -1,13 +1,14 @@
 // HOST-AUDIT Z step (lane w2-nalati): ports land behind generators/haPorts.ts switches, on from the pin that reads them.
 import { afterEach, expect, test } from 'vitest';
 import { haPort } from '../src/generators/haPorts';
-import { AQBARS_SOURCES, KOKBORI_SOURCES, BRAIN_SOURCES, TIMED_SOURCES, TITAN_SOURCES, WIND_SOURCES, withoutKing } from '../src/generators/decisionSourceInventory';
+import { AQBARS_SOURCES, ARGYMAQ_SOURCES, KOKBORI_SOURCES, BRAIN_SOURCES, TIMED_SOURCES, TITAN_SOURCES, WIND_SOURCES, withoutKing } from '../src/generators/decisionSourceInventory';
 import { readFileSync } from 'node:fs';
 import { NALATI_RIDING_SOURCES } from '../src/generators/ridingRows.mjs';
 import { WIND_PROGRAM, windEncounter, windStrike } from '../src/generators/windBrain';
 import { aqbarsEncounter, aqbarsStrikes, nalatiPouncerRows } from '../src/generators/aqbarsBrain';
 import { elitesFold } from '../src/generators/elitesFold';
 import { kokboriEncounter, kokboriStrikes } from '../src/generators/kokboriBrain';
+import { argymaqEncounter } from '../src/generators/argymaqBrain';
 import { nalatiRiverBody } from '../src/generators/riverBody';
 import * as v from 'valibot';
 import { brainFrame } from '@wildshard/format/encounterBrain';
@@ -98,17 +99,18 @@ test('HA18 (lane elites): the wind elite\'s law is a brain source, kept out of e
   expect(WIND_SOURCES).toEqual(['behaviour/windBrain.as']);
   expect(AQBARS_SOURCES).toEqual(['behaviour/aqbarsBrain.as']);
   expect(KOKBORI_SOURCES).toEqual(['behaviour/kokboriBrain.as']);
+  expect(ARGYMAQ_SOURCES).toEqual(['behaviour/argymaqBrain.as']);
   const authored = new Map([...BRAIN_SOURCES, 'behaviour/mounts.as'].map(name => [name, '']));
   expect([...withoutKing(authored).keys()]).toEqual(['behaviour/mounts.as']);
 });
 
-test('HA18 (lanes elites to elites-3): elites on folds the wind, pouncer and howler brains into the mounts module, within its frame and room', () => {
+test('HA18 (lanes elites to elites-4): elites on folds the wind, pouncer, howler and herd brains into the mounts module, within its frame and room', () => {
   // the mounts' names as ridingRows.mjs reads them off its sources
   const text = NALATI_RIDING_SOURCES.map(name => readFileSync(`src/${name}`, 'utf8')).join('\n');
   const names = (prefix: string): string[] => [...new Set([...text.matchAll(new RegExp(`${prefix}\\.([A-Za-z0-9_]+)`, 'g'))].map(m => m[1] ?? ''))];
   const host = { fields: names('Field'), channels: names('Channel'), signals: names('Signal') };
   const laws = { wind: readFileSync('src/behaviour/windBrain.as', 'utf8'), aqbars: readFileSync('src/behaviour/aqbarsBrain.as', 'utf8'),
-    kokbori: readFileSync('src/behaviour/kokboriBrain.as', 'utf8') };
+    kokbori: readFileSync('src/behaviour/kokboriBrain.as', 'utf8'), argymaq: readFileSync('src/behaviour/argymaqBrain.as', 'utf8') };
   const fold = elitesFold(host, laws, './generated/nalatiMounts'), frame = brainFrame(fold.wind);
   expect(fold.wind).toMatchObject({ program: WIND_PROGRAM, verbs: 10, wind: true, slots: 1, strikes: ['strike.qyran.stoop'] });
   expect(fold.aqbars).toMatchObject({ program: WIND_PROGRAM, verbs: 10, elite: true, ground: true, slots: 1, strikes: ['strike.aqbars.swipe', 'strike.aqbars.pounce'] });
@@ -116,9 +118,12 @@ test('HA18 (lanes elites to elites-3): elites on folds the wind, pouncer and how
   expect(fold.aqbars.memory.length).toBe(12);
   expect(fold.kokbori).toMatchObject({ program: WIND_PROGRAM, verbs: 10, elite: true, ground: true, howler: true, slots: 1, strikes: ['strike.kokbori.bite'] });
   expect(fold.kokbori.memory.length).toBe(7);
+  expect(fold.argymaq).toMatchObject({ program: WIND_PROGRAM, verbs: 10, elite: true, ground: true, slots: 1, strikes: [], views: ['signature', 'lead', 'adopt'] });
+  expect(fold.argymaq.memory.length).toBe(10);
   // one module, one frame: the brains' frames are the module's names
-  const his = brainFrame(fold.aqbars), hers = brainFrame(fold.kokbori);
-  for (const key of ['fields', 'channels', 'signals'] as const) { expect(new Set(his[key])).toEqual(new Set(frame[key])); expect(new Set(hers[key])).toEqual(new Set(frame[key])); }
+  const his = brainFrame(fold.aqbars), hers = brainFrame(fold.kokbori), herd = brainFrame(fold.argymaq);
+  for (const key of ['fields', 'channels', 'signals'] as const) { expect(new Set(his[key])).toEqual(new Set(frame[key])); expect(new Set(hers[key])).toEqual(new Set(frame[key])); expect(new Set(herd[key])).toEqual(new Set(frame[key])); }
+  expect(herd.queries).toEqual(['groundHeight']);
   expect(hers.queries).toEqual(['groundHeight']);
   expect(his.queries).toEqual(['groundHeight']);
   expect(frame.queries).toEqual(['groundHeight']);
@@ -130,13 +135,14 @@ test('HA18 (lanes elites to elites-3): elites on folds the wind, pouncer and how
   expect(Object.values(fold.names.fields).length).toBe(frame.fields.length);
   expect(new Set(Object.values(fold.names.channels))).toEqual(new Set(frame.channels));
   expect([...fold.sources.keys()]).toEqual(['behaviour/windBrain.as', 'behaviour/windRows.as', 'behaviour/aqbarsBrain.as', 'behaviour/aqbarsRows.as',
-    'behaviour/kokboriBrain.as', 'behaviour/kokboriRows.as', 'behaviour/mountsElites.as']);
+    'behaviour/kokboriBrain.as', 'behaviour/kokboriRows.as', 'behaviour/argymaqBrain.as', 'behaviour/argymaqRows.as', 'behaviour/mountsElites.as']);
   expect(fold.sources.get('behaviour/windBrain.as')).not.toContain('./generated/windBrain');
   expect(fold.sources.get('behaviour/aqbarsBrain.as')).not.toContain('./generated/aqbarsBrain');
   expect(fold.sources.get('behaviour/kokboriBrain.as')).not.toContain('./generated/kokboriBrain');
+  expect(fold.sources.get('behaviour/argymaqBrain.as')).not.toContain('./generated/argymaqBrain');
   expect(fold.reads).toContain('groundHeight');
   // the encounter rows admit (format plan/elites-2: an elite brain names no declared actor); their strikes are declared
-  expect(v.safeParse(EncountersSchema, [windEncounter(fold.wind), aqbarsEncounter(fold.aqbars), kokboriEncounter(fold.kokbori)]).issues).toBeUndefined();
+  expect(v.safeParse(EncountersSchema, [windEncounter(fold.wind), aqbarsEncounter(fold.aqbars), kokboriEncounter(fold.kokbori), argymaqEncounter(fold.argymaq)]).issues).toBeUndefined();
   expect(windStrike()).toMatchObject({ id: 'strike.qyran.stoop', damage: 30, range: 2.4 });
   expect(aqbarsStrikes().map(row => [row['id'], row['damage']])).toEqual([['strike.aqbars.swipe', 14], ['strike.aqbars.pounce', 35]]);
   expect(kokboriStrikes().map(row => [row['id'], row['damage']])).toEqual([['strike.kokbori.bite', 22]]);
