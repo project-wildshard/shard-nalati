@@ -2,7 +2,8 @@ import type { ProjectGenerationContext } from '@wildshard/sdk/projectGeneration'
 import { hashImmutableBytes } from '@wildshard/sdk/immutable';
 import { parseDecisionScripts, type DecisionScriptRow } from '@wildshard/sdk/decisionScripts';
 import { parseReturnProjectionV2, type ReturnProjectionV2Rows } from '@wildshard/format/returnProjectionV2';
-import { NALATI_DECISION_SOURCES } from './decisionSourceInventory';
+import { NALATI_DECISION_SOURCES, TIMED_SOURCES } from './decisionSourceInventory';
+import { TIMED_BATCH, TIMED_OUTPUTS, timedFold, type ModuleNames } from './timedBrain';
 import { haPort } from './haPorts';
 
 /**
@@ -46,6 +47,13 @@ export interface NalatiWeatherDecision {
   v2: ReturnProjectionV2Rows & { readonly bytes: '' };
   binary: Uint8Array;
 }
+/** The weather module's own names (climate's with `weather` on): the night patrol's brain shares them when `timed` is on. */
+export function weatherNames(): ModuleNames {
+  const climate = haPort('weather');
+  return { fields: climate ? [...FIELDS_OFF, ...CLIMATE_FIELDS] : FIELDS_OFF, channels: climate ? [...CHANNELS_OFF, ...CLIMATE_CHANNELS] : CHANNELS_OFF,
+    signals: climate ? [...SIGNALS_OFF, ...CLIMATE_SIGNALS] : SIGNALS_OFF };
+}
+const WEATHER_BINDING = './generated/nalatiWeather';
 /** Every other listener of one weather step in one call (R1-17), each with its observations and up to eight probes. */
 const WEATHER_BATCH = { requests: 16, rows: 4096, pages: 4 } as const;
 
@@ -59,27 +67,43 @@ const registry = (names: readonly string[]): Map<string, number> =>
 export async function weatherDecision(ctx: Pick<ProjectGenerationContext, 'cached' | 'compileReturnProjection'>): Promise<NalatiWeatherDecision> {
   const compile = ctx.compileReturnProjection;
   if (compile === undefined) throw new Error('Weather source requires injected decision compilation');
+  // HA18 (lanes nal-fights and nal-fights-2, `timed`): the night patrol's law (behaviour/timedBrain.as, proved in the
+  // engine's encounter-brain-timed-law-as.test.ts) folds into this module, shrunk to fit its frame (timedBrain.ts): the
+  // module's entry becomes weatherTimed.as, its names weather's and the brain's, its output room 102 (four pages at the
+  // batch). Off, nothing here changes.
+  const timed = haPort('timed');
   // HOST-AUDIT HA9 (switch `weather`): behaviour/climate.as (the sky's numbers and register actions) compiles onto the end
   // of weather.as, one module, so the climate program and the storm share the module the return scripts lend
   const climate = haPort('weather'), FIELDS = climate ? [...FIELDS_OFF, ...CLIMATE_FIELDS] : FIELDS_OFF;
   const CHANNELS = climate ? [...CHANNELS_OFF, ...CLIMATE_CHANNELS] : CHANNELS_OFF, SIGNALS = climate ? [...SIGNALS_OFF, ...CLIMATE_SIGNALS] : SIGNALS_OFF;
-  const files = await ctx.cached({ id: climate ? 'weather-decision-v2-climate' : 'weather-decision-v2-only', inputs: climate ? [...NALATI_DECISION_SOURCES, CLIMATE_SOURCE] : NALATI_DECISION_SOURCES }, async inputs => {
+  const sources = [...NALATI_DECISION_SOURCES, ...climate ? [CLIMATE_SOURCE] : [], ...timed ? TIMED_SOURCES : []];
+  const cacheId = `weather-decision-v2-${climate ? 'climate' : 'only'}${timed ? '-timed' : ''}`;
+  const files = await ctx.cached({ id: cacheId, inputs: sources }, async inputs => {
     const text = new TextDecoder('utf-8', { fatal: true });
     const authored = new Map(NALATI_DECISION_SOURCES.map((name): [string, string] => {
       const bytes = inputs.get(name);
       if (bytes === undefined || bytes.length === 0) throw new Error(`Missing original weather source: ${name}`);
       return [name, text.decode(bytes)];
     }));
+    const plain = authored.get('behaviour/weather.as'), law = inputs.get(TIMED_SOURCES[0] ?? '');
     if (climate) {
       const own = inputs.get(CLIMATE_SOURCE), weather = authored.get('behaviour/weather.as'), call = 'resultCount=0;decide(signal,value,source);';
       if (own === undefined || weather?.includes(call) !== true) throw new Error('Missing climate source or its call site');
       authored.set('behaviour/weather.as', `${weather.replace(call, `${call}climate(signal);`)}\n${text.decode(own)}`);
     }
-    const source = { id: 'nalati.weather', abi: '2.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`, source: 'behaviour/weather.as',
+    // `timed`: the law reads a copy of the plain weather.as (no climate) through its in-module frame
+    const fold = timed ? timedFold({ fields: FIELDS, channels: CHANNELS, signals: SIGNALS },
+      new Map([['behaviour/weather.as', plain ?? ''], ['behaviour/timedBrain.as', law === undefined ? '' : text.decode(law)]]), WEATHER_BINDING) : undefined;
+    const foldLines = fold === undefined ? 0 : [...fold.sources.values()].reduce((sum, source) => sum + source.split('\n').length, 0);
+    for (const [name, source] of fold?.sources ?? []) authored.set(name, source);
+    const names = fold?.names ?? { fields: aliases(FIELDS), channels: aliases(CHANNELS), signals: aliases(SIGNALS) };
+    const source = { id: 'nalati.weather', abi: '2.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`, source: fold?.entry ?? 'behaviour/weather.as',
       binding: { shard: true }, pages: 1, onFail: 'hold', on: ['signal'], tick: null, stateVersion: 1, state: [], params: {},
-      reads: ['field', 'random', 'groundHeight', 'radial'], commands: ['channel'], fields: aliases(FIELDS), channels: aliases(CHANNELS), signals: aliases(SIGNALS) };
-    const dual = await compile(source, { fields: registry(FIELDS), channels: registry(CHANNELS), signals: registry(SIGNALS) }, authored,
-      { asLineCeiling: 3184, singleSignal: true, outputCapacity: CHANNELS.length, batch: WEATHER_BATCH });
+      reads: ['field', 'random', 'groundHeight', 'radial'], commands: ['channel'], ...names };
+    const named = (book: Readonly<Record<string, string>>): Map<string, number> => registry(Object.values(book));
+    const dual = await compile(source, { fields: named(names.fields), channels: named(names.channels), signals: named(names.signals) }, authored,
+      { asLineCeiling: 3184 + foldLines, singleSignal: true, outputCapacity: fold === undefined ? CHANNELS.length : TIMED_OUTPUTS,
+        batch: fold === undefined ? WEATHER_BATCH : { ...TIMED_BATCH, pages: WEATHER_BATCH.pages } });
     return new Map([['weather.json', new TextEncoder().encode(JSON.stringify(dual.program))], ['weather.wasm', dual.binary]]);
   });
   const metadata = files.get('weather.json'), binary = files.get('weather.wasm');
@@ -87,7 +111,7 @@ export async function weatherDecision(ctx: Pick<ProjectGenerationContext, 'cache
   const row: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(metadata));
   if (typeof row !== 'object' || row === null || !('script' in row) || !('bytes' in row) || !('v2' in row) || row.bytes !== '') throw new Error('Invalid owned weather metadata');
   const script = parseDecisionScripts([row.script])[0];
-  if (script === undefined || script.id !== 'nalati.weather' || script.source !== 'behaviour/weather.as' || script.pages !== 1
+  if (script === undefined || script.id !== 'nalati.weather' || script.source !== (timed ? 'behaviour/weatherTimed.as' : 'behaviour/weather.as') || script.pages !== 1
     || script.module !== `blobs/wasm/${hashImmutableBytes(binary)}.wasm`) throw new Error('Owned weather executable identity differs');
   const v2 = parseReturnProjectionV2(row.v2);
   if (v2.bytes !== '' || v2.batch === undefined || v2.artifact.hash !== hashImmutableBytes(binary)) throw new Error('Owned weather projection identity differs');

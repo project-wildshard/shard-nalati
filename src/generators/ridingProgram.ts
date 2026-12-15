@@ -1,6 +1,8 @@
 import type { ProjectGenerationContext } from '@wildshard/sdk/projectGeneration';
 import { NALATI_RIDING_SOURCES, nalatiRidingRows, type NalatiRidingPrograms } from './ridingRows.mjs';
 import { NALATI_ECOLOGY } from './ecology.mjs';
+import { AQBARS_SOURCES, ARGYMAQ_SOURCES, KOKBORI_SOURCES, WIND_SOURCES } from './decisionSourceInventory';
+import { haPort } from './haPorts';
 
 /** The shard file name the riding module ships under. */
 export const NALATI_RIDING_MODULE = 'behaviour/nalati.mounts.wasm';
@@ -22,9 +24,11 @@ const decode = new TextDecoder('utf-8', { fatal: true }), encode = new TextEncod
 export async function nalatiRidingProgram(ctx: Pick<ProjectGenerationContext, 'cached' | 'compileReturnProjection'>): Promise<NalatiRiding> {
   const compile = ctx.compileReturnProjection;
   if (compile === undefined) throw new Error('Nalati riding needs return-projection compilation');
-  const files = await ctx.cached({ id: 'riding-program-v2-only', inputs: NALATI_RIDING_SOURCES }, async inputs => {
+  // HA18 (lanes elites and elites-2, `elites` on): the elites' laws fold into the mounts module (elitesFold.ts)
+  const elites = haPort('elites');
+  const files = await ctx.cached({ id: elites ? 'riding-program-v2-elites-4' : 'riding-program-v2-only', inputs: elites ? [...NALATI_RIDING_SOURCES, ...WIND_SOURCES, ...AQBARS_SOURCES, ...KOKBORI_SOURCES, ...ARGYMAQ_SOURCES] : NALATI_RIDING_SOURCES }, async inputs => {
     const text = (name: string): string => { const bytes = inputs.get(name); if (bytes === undefined) throw new Error(`Missing Nalati riding input ${name}`); return decode.decode(bytes); };
-    const built = await nalatiRidingRows(compile, text, NALATI_ECOLOGY);
+    const built = await nalatiRidingRows(compile, text, NALATI_ECOLOGY, elites ? { wind: text(WIND_SOURCES[0] ?? ''), aqbars: text(AQBARS_SOURCES[0] ?? ''), kokbori: text(KOKBORI_SOURCES[0] ?? ''), argymaq: text(ARGYMAQ_SOURCES[0] ?? '') } : undefined);
     return new Map([['riding.json', encode.encode(JSON.stringify(built.programs))], ['riding.wasm', built.wasm]]);
   });
   const document = files.get('riding.json'), wasm = files.get('riding.wasm');

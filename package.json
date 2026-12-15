@@ -159,6 +159,10 @@
       "@wildshard/format": "npm:@wildshard/shard-format@0.114.0",
       "@wildshard/cli": "0.10.13",
       "@wildshard/engine": "0.1.147"
+    },
+    "patchedDependencies": {
+      "@wildshard/build@0.10.13": "patches/@wildshard__build@0.10.13.patch",
+      "@wildshard/shard-format@0.114.0": "patches/@wildshard__shard-format@0.114.0.patch"
     }
   },
   "binDependencies": {

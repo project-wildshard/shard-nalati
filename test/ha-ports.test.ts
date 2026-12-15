@@ -1,8 +1,20 @@
 // HOST-AUDIT Z step (lane w2-nalati): ports land behind generators/haPorts.ts switches, on from the pin that reads them.
 import { afterEach, expect, test } from 'vitest';
 import { haPort } from '../src/generators/haPorts';
-import { BRAIN_SOURCES, TITAN_SOURCES, withoutKing } from '../src/generators/decisionSourceInventory';
+import { AQBARS_SOURCES, ARGYMAQ_SOURCES, KOKBORI_SOURCES, BRAIN_SOURCES, TIMED_SOURCES, TITAN_SOURCES, WIND_SOURCES, withoutKing } from '../src/generators/decisionSourceInventory';
+import { readFileSync } from 'node:fs';
+import { NALATI_RIDING_SOURCES } from '../src/generators/ridingRows.mjs';
+import { WIND_PROGRAM, windEncounter, windStrike } from '../src/generators/windBrain';
+import { aqbarsEncounter, aqbarsStrikes, nalatiPouncerRows } from '../src/generators/aqbarsBrain';
+import { elitesFold } from '../src/generators/elitesFold';
+import { kokboriEncounter, kokboriStrikes } from '../src/generators/kokboriBrain';
+import { argymaqEncounter } from '../src/generators/argymaqBrain';
 import { nalatiRiverBody } from '../src/generators/riverBody';
+import * as v from 'valibot';
+import { brainFrame } from '@wildshard/format/encounterBrain';
+import { EncountersSchema } from '@wildshard/format/encounters';
+import { weatherNames } from '../src/generators/weatherDecisionSource';
+import { timedEncounter, timedJoinedNames, timedProductBrain } from '../src/generators/timedBrain';
 import { nalatiClimateFile, nalatiClimateRow } from '../src/generators/climateProgram';
 import weatherData from '../src/data/weather.json' with { type: 'json' };
 import { RIVER_LEVEL, riverHalfAt, riverZAt } from '../src/generators/layout';
@@ -42,6 +54,100 @@ test('HA18: titan is off (lane f114); WS_HA_PORTS switches it on beside king, wh
   process.env['WS_HA_PORTS'] = 'titan';
   expect(haPort('titan')).toBe(true);
   expect(haPort('king')).toBe(true);
+});
+
+test('HA18: timed is off; only WS_HA_PORTS switches it on', () => {
+  delete process.env['WS_HA_PORTS'];
+  expect(haPort('timed')).toBe(false);
+  process.env['WS_HA_PORTS'] = 'timed';
+  expect(haPort('timed')).toBe(true);
+});
+
+test('HA18: the night patrol\'s law is a brain source, kept out of every other program', () => {
+  expect(TIMED_SOURCES).toEqual(['behaviour/timedBrain.as']);
+  expect(BRAIN_SOURCES).toEqual(expect.arrayContaining(TIMED_SOURCES));
+  const authored = new Map([...BRAIN_SOURCES, 'behaviour/weather.as'].map(name => [name, '']));
+  expect([...withoutKing(authored).keys()]).toEqual(['behaviour/weather.as']);
+});
+
+test('HA18 (lane nal-fights-2): timed on folds the patrol brain into the weather module, within its frame and room', () => {
+  process.env['WS_HA_PORTS'] = 'timed';
+  const brain = timedProductBrain(weatherNames()), frame = brainFrame(brain);
+  // ten verbs a call; the columns the host never reads packed: 82 memory slots, the host's columns kept
+  expect(brain.verbs).toBe(10);
+  expect(brain.memory.length).toBe(82);
+  expect(brain.memory.map(slot => slot.field)).toEqual(expect.arrayContaining(['kills', 'r0.dead', 'r0.dying', 'r5.dead', 'r5.dying']));
+  expect(frame.fields.length).toBeLessThanOrEqual(256);
+  expect(frame.channels.length).toBeLessThanOrEqual(256);
+  expect(frame).toMatchObject({ outputCapacity: 102, batch: { requests: 8, rows: 4096 }, queries: ['groundHeight'] });
+  // the encounter row admits (format 0.115: a bodiless brain, its `shares` batch and the room of memory, a verb and `again`)
+  expect(v.safeParse(EncountersSchema, [timedEncounter(brain)]).issues).toBeUndefined();
+  // weather's names come first and keep their aliases; the brain's join them once each
+  const names = timedJoinedNames(weatherNames(), brain);
+  expect(Object.values(names.fields).length).toBe(frame.fields.length);
+  expect(new Set(Object.values(names.channels))).toEqual(new Set(frame.channels));
+});
+
+test('HA18 (lane elites): elites is off; only WS_HA_PORTS switches it on', () => {
+  delete process.env['WS_HA_PORTS'];
+  expect(haPort('elites')).toBe(false);
+  process.env['WS_HA_PORTS'] = 'elites';
+  expect(haPort('elites')).toBe(true);
+});
+
+test('HA18 (lane elites): the wind elite\'s law is a brain source, kept out of every other program', () => {
+  expect(WIND_SOURCES).toEqual(['behaviour/windBrain.as']);
+  expect(AQBARS_SOURCES).toEqual(['behaviour/aqbarsBrain.as']);
+  expect(KOKBORI_SOURCES).toEqual(['behaviour/kokboriBrain.as']);
+  expect(ARGYMAQ_SOURCES).toEqual(['behaviour/argymaqBrain.as']);
+  const authored = new Map([...BRAIN_SOURCES, 'behaviour/mounts.as'].map(name => [name, '']));
+  expect([...withoutKing(authored).keys()]).toEqual(['behaviour/mounts.as']);
+});
+
+test('HA18 (lanes elites to elites-4): elites on folds the wind, pouncer, howler and herd brains into the mounts module, within its frame and room', () => {
+  // the mounts' names as ridingRows.mjs reads them off its sources
+  const text = NALATI_RIDING_SOURCES.map(name => readFileSync(`src/${name}`, 'utf8')).join('\n');
+  const names = (prefix: string): string[] => [...new Set([...text.matchAll(new RegExp(`${prefix}\\.([A-Za-z0-9_]+)`, 'g'))].map(m => m[1] ?? ''))];
+  const host = { fields: names('Field'), channels: names('Channel'), signals: names('Signal') };
+  const laws = { wind: readFileSync('src/behaviour/windBrain.as', 'utf8'), aqbars: readFileSync('src/behaviour/aqbarsBrain.as', 'utf8'),
+    kokbori: readFileSync('src/behaviour/kokboriBrain.as', 'utf8'), argymaq: readFileSync('src/behaviour/argymaqBrain.as', 'utf8') };
+  const fold = elitesFold(host, laws, './generated/nalatiMounts'), frame = brainFrame(fold.wind);
+  expect(fold.wind).toMatchObject({ program: WIND_PROGRAM, verbs: 10, wind: true, slots: 1, strikes: ['strike.qyran.stoop'] });
+  expect(fold.aqbars).toMatchObject({ program: WIND_PROGRAM, verbs: 10, elite: true, ground: true, slots: 1, strikes: ['strike.aqbars.swipe', 'strike.aqbars.pounce'] });
+  expect(fold.wind.memory.length).toBe(11);
+  expect(fold.aqbars.memory.length).toBe(12);
+  expect(fold.kokbori).toMatchObject({ program: WIND_PROGRAM, verbs: 10, elite: true, ground: true, howler: true, slots: 1, strikes: ['strike.kokbori.bite'] });
+  expect(fold.kokbori.memory.length).toBe(7);
+  expect(fold.argymaq).toMatchObject({ program: WIND_PROGRAM, verbs: 10, elite: true, ground: true, slots: 1, strikes: [], views: ['signature', 'lead', 'adopt'] });
+  expect(fold.argymaq.memory.length).toBe(10);
+  // one module, one frame: the brains' frames are the module's names
+  const his = brainFrame(fold.aqbars), hers = brainFrame(fold.kokbori), herd = brainFrame(fold.argymaq);
+  for (const key of ['fields', 'channels', 'signals'] as const) { expect(new Set(his[key])).toEqual(new Set(frame[key])); expect(new Set(hers[key])).toEqual(new Set(frame[key])); expect(new Set(herd[key])).toEqual(new Set(frame[key])); }
+  expect(herd.queries).toEqual(['groundHeight']);
+  expect(hers.queries).toEqual(['groundHeight']);
+  expect(his.queries).toEqual(['groundHeight']);
+  expect(frame.queries).toEqual(['groundHeight']);
+  expect(frame.fields.length).toBeLessThanOrEqual(256);
+  expect(frame.channels.length).toBeLessThanOrEqual(256);
+  expect(frame.outputCapacity).toBe(96);
+  // the mounts answer none of the brains' entries; their names keep their aliases, the brains' join once each
+  for (const name of host.signals) expect(fold.names.signals[name]).toBe(name);
+  expect(Object.values(fold.names.fields).length).toBe(frame.fields.length);
+  expect(new Set(Object.values(fold.names.channels))).toEqual(new Set(frame.channels));
+  expect([...fold.sources.keys()]).toEqual(['behaviour/windBrain.as', 'behaviour/windRows.as', 'behaviour/aqbarsBrain.as', 'behaviour/aqbarsRows.as',
+    'behaviour/kokboriBrain.as', 'behaviour/kokboriRows.as', 'behaviour/argymaqBrain.as', 'behaviour/argymaqRows.as', 'behaviour/mountsElites.as']);
+  expect(fold.sources.get('behaviour/windBrain.as')).not.toContain('./generated/windBrain');
+  expect(fold.sources.get('behaviour/aqbarsBrain.as')).not.toContain('./generated/aqbarsBrain');
+  expect(fold.sources.get('behaviour/kokboriBrain.as')).not.toContain('./generated/kokboriBrain');
+  expect(fold.sources.get('behaviour/argymaqBrain.as')).not.toContain('./generated/argymaqBrain');
+  expect(fold.reads).toContain('groundHeight');
+  // the encounter rows admit (format plan/elites-2: an elite brain names no declared actor); their strikes are declared
+  expect(v.safeParse(EncountersSchema, [windEncounter(fold.wind), aqbarsEncounter(fold.aqbars), kokboriEncounter(fold.kokbori), argymaqEncounter(fold.argymaq)]).issues).toBeUndefined();
+  expect(windStrike()).toMatchObject({ id: 'strike.qyran.stoop', damage: 30, range: 2.4 });
+  expect(aqbarsStrikes().map(row => [row['id'], row['damage']])).toEqual([['strike.aqbars.swipe', 14], ['strike.aqbars.pounce', 35]]);
+  expect(kokboriStrikes().map(row => [row['id'], row['damage']])).toEqual([['strike.kokbori.bite', 22]]);
+  // his ledges are the bake's six
+  expect(nalatiPouncerRows().ledges.length).toBe(6);
 });
 
 test('HA18: the Titan\'s law is a brain source, kept out of every other program', () => {

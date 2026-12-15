@@ -14,6 +14,7 @@ import { nalatiDeclaredBootSpawns, nalatiPhysics } from './physics';
 import { nalatiRidingPopulation, type NalatiRidingPrograms } from './ridingRows.mjs';
 import type { NalatiTitanProgram } from './stormTitanRows.mjs';
 import { haPort } from './haPorts';
+import { EAGLE_ROCK } from './layout';
 
 function declared<T>(value: T | undefined, message: string): T { if (value === undefined) throw new Error(message); return value; }
 
@@ -118,8 +119,13 @@ export function nalatiServerFiles(pasture: NalatiTitanProgram, admission: Nalati
   const { constants } = nalatiNativeAssemblyRows(pasture, admission, nativeShelters);
   const strike = (at: number) => declared(constants.pageElites.strikes[at], 'Missing elite strikes').strike;
   const strikes = [strike(0), strike(1), strike(2)], [swipe, pounce, bite] = strikes;
-  const elites = nalatiEliteRows({ ...constants, nativeKnockdown: parsePopulationKnockdownSource(bootFile.riding) },
+  const eliteRoster = nalatiEliteRows({ ...constants, nativeKnockdown: parsePopulationKnockdownSource(bootFile.riding) },
     { swipe: declared(swipe, 'swipe'), pounce: declared(pounce, 'pounce'), bite: declared(bite, 'bite') });
+  // HA18 (lane elites-3, `elites` on): the wind host's rows (its profile, its strikes, its rock) ride in game/elites, the
+  // roster's own rows, as the plan's `elite.construct` and `elite.entry` carried them; off, nothing here changes
+  const wind = constants.pageElites.profiles.find(row => (row.value as { readonly pattern?: string }).pattern === 'wind')?.value;
+  const elites = haPort('elites') ? { ...eliteRoster as Record<string, unknown>, wind: { profile: declared(wind, 'Missing wind elite'), strikes: constants.pageElites.strikes,
+    rock: { x: EAGLE_ROCK.x, z: EAGLE_ROCK.z, top: EAGLE_ROCK.top } } } : eliteRoster;
   // FORMAT-PRUNE FP21: no plan file; the world's settings are the server/world section (nalatiHostSections)
   // HOST-AUDIT HA17 (switch `ride`): the saddled camp horses are the roster's own (boot.json `mountable`), with no ride file
   const ride = haPort('ride');
