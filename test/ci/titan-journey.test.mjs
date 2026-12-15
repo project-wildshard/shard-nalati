@@ -16,18 +16,21 @@ test('nalati-grasslands: the Titan refuses an unearned mounted encounter and rew
   try {
     const r = rider(resident), { host, player } = r;
     const state = () => JSON.parse(host.adapters.get('nalati.titan').snapshot());
+    // HA18: with `titan` on the Titan is an encounter brain; its prompt and lines are its host half, `nalati.titan.host`
+    // (the old fight kept them in `nalati.titan`). The reads below answer on either build.
+    const said = () => { const half = host.adapters.get('nalati.titan.host'); return half === undefined ? state() : JSON.parse(half.snapshot()); };
     r.press('storm-titan.tie'); r.press('storm-titan.reward');
     assert.equal(state().boss.state, 'dormant', 'Remote presses cannot start the fight');
     assert.equal(state().boss.saved.rewardTaken, false, 'A remote reward press grants nothing');
     r.walk(TITAN_ROUTE);
-    const before = state();
+    const before = said();
     assert.equal(before.prompt.label, 'Tie a cloth strip · the wind wants a rider');
     assert.ok(before.prompt.radius > 0, 'The actual cairn offers its on-foot refusal prompt');
     r.press('storm-titan.tie');
     const refused = state();
     assert.equal(refused.boss.state, 'dormant');
     assert.equal(actRoutes(host).tied(), false, 'A player on foot cannot tie the mounted encounter');
-    assert.ok(refused.toasts.includes('The wind wants a rider'), 'The actual nearby press explains the refusal');
+    assert.ok(said().toasts.includes('The wind wants a rider'), 'The actual nearby press explains the refusal');
     r.press('storm-titan.reward');
     assert.equal(state().boss.saved.defeated, false);
     assert.equal(state().boss.saved.rewardTaken, false, 'Reaching the cairn does not earn Naizagai');
