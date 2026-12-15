@@ -72,3 +72,9 @@ export function argymaqRowsSource(brain: Brain, names: TimedNames, binding: stri
     `export const ${ENTRIES.map(name => `E_${name}:i32=${sid(name)}`).join(',')};`];
   return `${lines.join('\n')}\n`;
 }
+
+/** His `world/waypoints` respawn post: a charge that fells you sends you where it always did, the spawn. */
+export function argymaqPost(spawn: { readonly x: number; readonly y: number; readonly z: number; readonly yaw: number }):
+  { id: string; kind: 'respawn'; at: [number, number, number]; yaw: number; encounter: string } {
+  return { id: `${ARGYMAQ_ID}.respawn`, kind: 'respawn', at: [spawn.x, spawn.y, spawn.z], yaw: spawn.yaw, encounter: ARGYMAQ_ID };
+}

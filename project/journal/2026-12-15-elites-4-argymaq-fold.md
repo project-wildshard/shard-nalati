@@ -16,5 +16,6 @@ the old projection, the roster's ten-hertz tick of admission's
   do. The frame is back to 240 fields and the fold test holds it to 256.
 - No format change: his state and flags ride the `update` entry's `arg`
   and `flag`.
-- The build adds his encounter row (kind `elite`, entity `argymaq`). He
-  has no strike, so there is no strike row and no respawn post.
+- The build adds his encounter row (kind `elite`, entity `argymaq`) and
+  his respawn post, the spawn, as before (the build asks every encounter
+  for one). He has no strike, so no strike row.
