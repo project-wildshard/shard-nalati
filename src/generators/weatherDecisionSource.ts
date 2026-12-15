@@ -3,7 +3,7 @@ import { hashImmutableBytes } from '@wildshard/sdk/immutable';
 import { parseDecisionScripts, type DecisionScriptRow } from '@wildshard/sdk/decisionScripts';
 import { parseReturnProjectionV2, type ReturnProjectionV2Rows } from '@wildshard/format/returnProjectionV2';
 import { NALATI_DECISION_SOURCES, TIMED_SOURCES } from './decisionSourceInventory';
-import { TIMED_OUTPUTS, timedFold, type ModuleNames } from './timedBrain';
+import { TIMED_BATCH, TIMED_OUTPUTS, timedFold, type ModuleNames } from './timedBrain';
 import { haPort } from './haPorts';
 
 /**
@@ -102,7 +102,8 @@ export async function weatherDecision(ctx: Pick<ProjectGenerationContext, 'cache
       reads: ['field', 'random', 'groundHeight', 'radial'], commands: ['channel'], ...names };
     const named = (book: Readonly<Record<string, string>>): Map<string, number> => registry(Object.values(book));
     const dual = await compile(source, { fields: named(names.fields), channels: named(names.channels), signals: named(names.signals) }, authored,
-      { asLineCeiling: 3184 + foldLines, singleSignal: true, outputCapacity: fold === undefined ? CHANNELS.length : TIMED_OUTPUTS, batch: WEATHER_BATCH });
+      { asLineCeiling: 3184 + foldLines, singleSignal: true, outputCapacity: fold === undefined ? CHANNELS.length : TIMED_OUTPUTS,
+        batch: fold === undefined ? WEATHER_BATCH : { ...TIMED_BATCH, pages: WEATHER_BATCH.pages } });
     return new Map([['weather.json', new TextEncoder().encode(JSON.stringify(dual.program))], ['weather.wasm', dual.binary]]);
   });
   const metadata = files.get('weather.json'), binary = files.get('weather.wasm');

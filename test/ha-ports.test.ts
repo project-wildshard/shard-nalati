@@ -72,7 +72,7 @@ test('HA18 (lane nal-fights-2): timed on folds the patrol brain into the weather
   expect(brain.memory.map(slot => slot.field)).toEqual(expect.arrayContaining(['kills', 'r0.dead', 'r0.dying', 'r5.dead', 'r5.dying']));
   expect(frame.fields.length).toBeLessThanOrEqual(256);
   expect(frame.channels.length).toBeLessThanOrEqual(256);
-  expect(frame).toMatchObject({ outputCapacity: 102, batch: { requests: 16, rows: 4096 }, queries: ['groundHeight'] });
+  expect(frame).toMatchObject({ outputCapacity: 102, batch: { requests: 8, rows: 4096 }, queries: ['groundHeight'] });
   // the encounter row admits (format 0.115: a bodiless brain, its `shares` batch and the room of memory, a verb and `again`)
   expect(v.safeParse(EncountersSchema, [timedEncounter(brain)]).issues).toBeUndefined();
   // weather's names come first and keep their aliases; the brain's join them once each

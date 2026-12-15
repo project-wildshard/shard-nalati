@@ -28,3 +28,32 @@ recommended. No cap raised, no other module merged.
 
 `timed` stays off. The test that asserted the refusal now asserts the fold: the
 brain's frame, room and batch, its row admitted, its names joined once.
+
+## The on build (later the same day)
+
+The first `timed` build refused: "Module requires at least 5 pages".
+The format check counts the I/O (4 pages hold it), but the module's
+statics sit above it. The batch scratch alone is 144 bytes a field,
+and the joined frame has 239 fields. At weather's 16 requests a call
+the I/O is 261,424 bytes. The fold now runs at 8 requests (163,952
+bytes of I/O). The host splits a longer list into calls of eight
+(ReturnProjectionV2.batch), and every request stands alone, so the
+answers are the same, in more calls. The harnesses below prove it.
+Off keeps 16.
+
+The second build refused because the encounter named no respawn post
+(format 0.113). `timedPost` puts the patrol's post at the shard's
+spawn, where a fallen player already wakes. It is a no-gate patrol,
+not a set fight.
+
+Proven (engine plan/nal-fights-2 caa445649, builds off and on):
+
+- Off is byte-equal to a build of its parent 13c1d61, 714 files.
+  Only the source-identity hashes differ: `build.sourceHash`,
+  `map.tilesHash`, and the index and section hashes over them.
+- The room's night on the on build's own folded brain against the
+  off build's old law: tick-equal over 4,200 ticks, with two kills,
+  a mid-line save and the dawn.
+- ha-port-compare (2,940 ticks), ha-ride-compare WS_FIGHT (13,736,
+  restore at breaking 250 equal), and the argymaq elite (41,500,
+  restore equal): identical every tick.

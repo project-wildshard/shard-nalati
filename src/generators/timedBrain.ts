@@ -29,9 +29,12 @@ const CYCLE = ['respawn', 'phase', 'kills', 'elapsed'] as const;
 const MOTION = ['x', 'z', 'vx', 'vz', 'first'] as const;
 const NIGHT_PHASES = ['dawn', 'day', 'golden', 'dusk', 'night'];
 const ARGS = 'abcde';
-/** Weather's batch (weatherDecisionSource.ts): a shared brain's frame carries it (format 0.115 `shares.batch`). */
-export const TIMED_BATCH = { requests: 16, rows: 4096 } as const;
-/** The output room four pages hold at weather's batch: the brain's memory (82), a verb and `again` fit it. */
+/** The folded weather module's batch (format 0.115 `shares.batch`): half of weather's 16 requests a call. Four pages hold
+ *  the I/O and the module's statics (the batch scratch alone is 144 bytes a field: 239 fields) only so; at 16 the module
+ *  needs a fifth page. The host splits a longer list into calls of eight (ReturnProjectionV2.batch), each request on its
+ *  own: the same answers, more calls. */
+export const TIMED_BATCH = { requests: 8, rows: 4096 } as const;
+/** The output room the fold keeps: the brain's memory (82), a verb and `again` fit it (the engine proved the law at it). */
 export const TIMED_OUTPUTS = 102;
 
 type Names = Record<string, string>;
@@ -71,6 +74,13 @@ export function timedEncounter(brain: Brain): Record<string, unknown> {
   return { id: TIMED_ENCOUNTER, kind: 'elite', entity: TIMED_ENCOUNTER, name: 'The night patrol', title: 'Ghost riders', retry: 'Ride out again',
     panel: null, arena: { at: [BOWL.x, 0, BOWL.z], radius: Math.max(BOWL.ax, BOWL.az) }, intro: 0, introShort: 0,
     phases: [{ at: 1, name: 'night', caption: 'Riders in the dark', speed: 0, stopDistance: 0, turnRate: 0 }], brain };
+}
+
+/** The night patrol's `world/waypoints` respawn post (format 0.113: an encounter retries at the post naming it). A rider's
+ *  arrow that fells you sends you where it always did, the shard's spawn: the patrol is no set fight with a gate. */
+export function timedPost(spawn: { readonly x: number; readonly y: number; readonly z: number; readonly yaw: number }):
+  { id: string; kind: 'respawn'; at: [number, number, number]; yaw: number; encounter: string } {
+  return { id: `${TIMED_ENCOUNTER}.respawn`, kind: 'respawn', at: [spawn.x, spawn.y, spawn.z], yaw: spawn.yaw, encounter: TIMED_ENCOUNTER };
 }
 
 /** Weather's names joined with the brain's (weather's own first, each name once): the fold's binding aliases. */
