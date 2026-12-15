@@ -24,6 +24,8 @@ export interface NalatiRidingPrograms {
   brain?: Brain;
   /** HA18 (lane elites-2, `elites` on): Aqbars' brain row, his law folded into this module beside the wind's (elitesFold.ts). */
   pouncer?: Brain;
+  /** HA18 (lane elites-3, `elites` on): Kokbori's brain row, her law folded into this module beside the other two. */
+  howler?: Brain;
 }
 /** The ecology rows the population reads. */
 export interface NalatiRidingEcology {
@@ -33,6 +35,6 @@ export interface NalatiRidingEcology {
 }
 export const NALATI_RIDING_SOURCES: readonly string[];
 export function nalatiRidingPopulation(ecology: NalatiRidingEcology): NalatiRidingPopulation;
-/** `elitesLaws` (HA18, `elites` on): behaviour/windBrain.as and aqbarsBrain.as, folded into the mounts module (elitesFold.ts). */
-export function nalatiRidingRows(compile: typeof compileReturnProjectionV2, read: (source: string) => string, ecology: NalatiRidingEcology, elitesLaws?: { readonly wind: string; readonly aqbars: string }):
+/** `elitesLaws` (HA18, `elites` on): behaviour/windBrain.as, aqbarsBrain.as and kokboriBrain.as, folded into the mounts module (elitesFold.ts). */
+export function nalatiRidingRows(compile: typeof compileReturnProjectionV2, read: (source: string) => string, ecology: NalatiRidingEcology, elitesLaws?: { readonly wind: string; readonly aqbars: string; readonly kokbori: string }):
   Promise<{ programs: NalatiRidingPrograms; wasm: Uint8Array }>;
