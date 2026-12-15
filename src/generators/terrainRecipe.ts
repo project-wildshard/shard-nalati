@@ -85,28 +85,6 @@ const BROOK_CUM = cumulative(MELT_STREAM);
 const S_ROAD_CUM = cumulative(S_ROAD_PTS);
 /** a soft minimum (k = blend metres) */
 const smin = (a: number, b: number, k: number): number => { const h = clamp(0.5 + (0.5 * (b - a)) / k, 0, 1); return lerp(b, a, h) - k * h * (1 - h); };
-/** the braided corridor's gravel bars stand here; the channels cut CHANNEL_DEPTH below them */
-const CHANNEL_BAR = -9.25;
-const CHANNEL_DEPTH = 1.95;
-/** a channel's cut (as a share of CHANNEL_DEPTH) where its bed meets the water */
-const CHANNEL_WET = (CHANNEL_BAR - RIVER_LEVEL) / CHANNEL_DEPTH;
-/** m of channel wall per metre of depth. A smoothstep wall's steepest band is 1.5 × its mean slope, 30° here, so the
- *  2 m terrain collider gives the motor (40°) no face it slides off, even by the bridge where the N road's ramp tilts
- *  the bank up (40° there over 2 m, 45° before). The old walls ran 0.06 … 0.13 of the corridor's half-width (1 … 2.5 m
- *  for 2 m of depth): a swimmer stood up on one (the bottom under SWIM_OUT) and could not walk up it, and sat in the
- *  riverbed for good (z 164.4 beside the bridge, HOST-AUDIT Z-NALATI, lane nal-river). */
-const CHANNEL_WALL = 2.6;
-/** One braided channel's cut (0 … `deep`) `d` off its line, all in units of the corridor's half-width `hw`: flat inside
- *  `inner`, its wall out to `outer`. A wall shorter than CHANNEL_WALL is re-cut that long about the same waterline, so
- *  the water keeps its width (the wet area moves under 1 %) and a narrow channel is shallower in its middle. */
-function channelCut(d: number, outer: number, inner: number, deep: number, hw: number): number {
-  const o = outer * hw, i = inner * hw, run = CHANNEL_WALL * CHANNEL_DEPTH * deep;
-  if (o - i >= run) return smoothstep(o, i, d * hw) * deep;
-  // how far down the old wall (0 at its top, 1 at its foot) the bed met the water: the inverse smoothstep
-  const wet = 0.5 - Math.sin(Math.asin(1 - 2 * Math.min(1, CHANNEL_WET / deep)) / 3);
-  const top = o - (o - i) * wet + run * wet;
-  return smoothstep(top, top - run, d * hw) * deep;
-}
 
 /** 0 outside → 1 inside the river's gravel corridor (the water can be anywhere in it) */
 export function riverMask(x: number, z: number): number {
@@ -282,13 +260,12 @@ function landscape(x: number, z: number, n: TerrainNoise, n2: TerrainNoise): num
     const fp = smoothstep(half + 9, half - 1, Math.abs(across));
     if (fp > 0) {
       let ch = 0;
-      const hw = Math.max(half, 1);
-      const u = across / hw;
-      ch = Math.max(ch, channelCut(Math.abs(u - 0.62 * Math.sin(x * 0.021 + 0.4)), 0.19, 0.06, 1, hw));
-      ch = Math.max(ch, channelCut(Math.abs(u - 0.7 * Math.sin(x * 0.034 + 2.3)), 0.13, 0.04, 0.85, hw));
-      ch = Math.max(ch, channelCut(Math.abs(u + 0.58 - 0.22 * Math.sin(x * 0.017 + 4.4)), 0.15, 0.05, 1, hw));
-      ch = Math.max(ch, channelCut(Math.abs(u - 0.2 * Math.sin(x * 0.05 + 1.1)), 0.09, 0.03, 0.6, hw) * smoothstep(-0.3, 0.4, n.get(x * 0.012, 5.5)));
-      const bed = CHANNEL_BAR + n.get(x * 0.06, z * 0.06) * 0.18 + n2.get(x * 0.02, z * 0.03) * 0.16 - ch * CHANNEL_DEPTH;
+      const u = across / Math.max(half, 1);
+      ch = Math.max(ch, smoothstep(0.19, 0.06, Math.abs(u - 0.62 * Math.sin(x * 0.021 + 0.4))));
+      ch = Math.max(ch, smoothstep(0.13, 0.04, Math.abs(u - 0.7 * Math.sin(x * 0.034 + 2.3))) * 0.85);
+      ch = Math.max(ch, smoothstep(0.15, 0.05, Math.abs(u + 0.58 - 0.22 * Math.sin(x * 0.017 + 4.4))));
+      ch = Math.max(ch, smoothstep(0.09, 0.03, Math.abs(u - 0.2 * Math.sin(x * 0.05 + 1.1))) * 0.6 * smoothstep(-0.3, 0.4, n.get(x * 0.012, 5.5)));
+      const bed = -9.25 + n.get(x * 0.06, z * 0.06) * 0.18 + n2.get(x * 0.02, z * 0.03) * 0.16 - ch * 1.95;
       h = lerp(h, bed, fp);
     }
   }
@@ -350,12 +327,10 @@ function landscape(x: number, z: number, n: TerrainNoise, n2: TerrainNoise): num
     const d = Math.hypot(x - k.x, z - k.z);
     if (d < k.r) { const q = 1 - (d / k.r) ** 2; h += k.h * q ** 1.25; }
   }
-  // the sky road: a graded bench cut into the escarpment (a steady climb from the bridge to the rim). Its round end
-  // under the bridge fades out over the 5 m before z 162 (nal-river): cut off there, it stood a 2 m step over the
-  // channel below, a wall to anyone walking out of the river to the south.
+  // the sky road: a graded bench cut into the escarpment (a steady climb from the bridge to the rim)
   if (z < 162 && z > 70 && x > -20 && x < 90) {
     const r = polyNearest(x, z, SKY_CLIMB, SKY_CLIMB_CUM);
-    if (r.d < 11) h = lerp(h, lerp(SKY_CLIMB_Y[0], SKY_CLIMB_Y[1], r.f), smoothstep(11, 4.5, r.d) * smoothstep(162, 157, z));
+    if (r.d < 11) h = lerp(h, lerp(SKY_CLIMB_Y[0], SKY_CLIMB_Y[1], r.f), smoothstep(11, 4.5, r.d));
   }
   // flat pads: the kokpar field (an oval of trodden earth), the summer camp
   {

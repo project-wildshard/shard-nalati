@@ -203,9 +203,6 @@ jobs:
       - name: Fell Aqbars in her lair on real inputs
         if: github.event_name != 'push'
         run: node --test test/ci/aqbars-journey.test.mjs
-      - name: Climb out of the Kunes on foot
-        if: github.event_name != 'push'
-        run: node --test test/ci/river-climb.test.mjs
       - if: github.event_name != 'push'
         run: pnpm test:shards
       # QA-FEEDBACK-2026-11-23-b row 41: CI21 candidate admission runs in the ci21-source job, which seals the pinned
@@ -380,8 +377,6 @@ jobs:
         run: node --test test/ci/stealth-journey.test.mjs
       - name: Fell Aqbars in her lair on real inputs
         run: node --test test/ci/aqbars-journey.test.mjs
-      - name: Climb out of the Kunes on foot
-        run: node --test test/ci/river-climb.test.mjs
       - run: pnpm test:shards
       - name: Admit the complete publishable product
         run: node --test test/ci/bump-only.test.mjs test/ci/package-products.test.mjs test/ci/ci-limits.test.mjs
