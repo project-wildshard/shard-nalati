@@ -31,6 +31,7 @@ import type { NalatiKokpar } from './kokparRows';
 import { titanModuleV2, type NalatiTitanPrograms } from './stormTitanRows.mjs';
 import { titanEncounter, titanFightRows, titanStrikeRows } from './titanBrain';
 import { timedEncounter, timedProductBrain } from './timedBrain';
+import { windEncounter, windStrike } from './windBrain';
 import { weatherNames } from './weatherDecisionSource';
 import { nalatiGoldenKingPose, nalatiGoldenKingRows } from './kurganRows';
 import { NALATI_ADMISSION_NAMES, type NalatiAdmission } from './admissionProgram';
@@ -106,8 +107,14 @@ function renderRows(value: unknown): { files: readonly unknown[]; tiles: readonl
 
 /** Compose the complete header with caller-owned byte lengths; retain module deduplication and page charges.
  * Named source programs carry empty inline bytes; historical fixture transport is measured by its fixture owner. */
+/** HA18 (lane elites): the wind elite's brain row, which the mounts compile made with his law folded in. */
+function windBrainOf(programs: Pick<NalatiRidingPrograms, 'brain'>): NonNullable<NalatiRidingPrograms['brain']> {
+  if (programs.brain === undefined) throw new Error('`elites` is on, but the mounts module folded no wind brain');
+  return programs.brain;
+}
+
 export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: NalatiHeldProgramCosts, render: unknown,
-  queryTerrain: Omit<BakedQueryTerrain, 'assets'>, navigation: Awaited<ReturnType<typeof nalatiNavigationProgram>>, kokpar: Pick<NalatiKokpar, 'program' | 'course' | 'compiled'>, ridingPrograms: Pick<NalatiRidingPrograms, 'approach' | 'breaking' | 'riding' | 'compiled'>, titanProgram: NalatiTitanPrograms, weather: Pick<NalatiWeather, 'rows' | 'channels'>, admission: NalatiAdmission, charge: Pick<NalatiCharge, 'script' | 'bytes' | 'compiled'>, programByteLength: (program: NalatiSpeciesProgramCosts['program']) => number, creatureLooks?: CreatureLookRows, guestProjection?: unknown, asset?: (bytes: Uint8Array) => string, grassCover?: NalatiGrassCover): ReturnType<typeof parseShardfile> {
+  queryTerrain: Omit<BakedQueryTerrain, 'assets'>, navigation: Awaited<ReturnType<typeof nalatiNavigationProgram>>, kokpar: Pick<NalatiKokpar, 'program' | 'course' | 'compiled'>, ridingPrograms: Pick<NalatiRidingPrograms, 'approach' | 'breaking' | 'riding' | 'compiled' | 'brain'>, titanProgram: NalatiTitanPrograms, weather: Pick<NalatiWeather, 'rows' | 'channels'>, admission: NalatiAdmission, charge: Pick<NalatiCharge, 'script' | 'bytes' | 'compiled'>, programByteLength: (program: NalatiSpeciesProgramCosts['program']) => number, creatureLooks?: CreatureLookRows, guestProjection?: unknown, asset?: (bytes: Uint8Array) => string, grassCover?: NalatiGrassCover): ReturnType<typeof parseShardfile> {
   const weatherDecision = weather.rows, weatherChannels = weather.channels.weather, herdChannels = weather.channels.herd;
   const pasture = titanProgram.wind;
   const files = [...navigation.files, ...queryTerrain.files, ...grassCover === undefined ? [] : [grassCover.file]].sort((a, b) => a.hash.localeCompare(b.hash));
@@ -146,9 +153,10 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
     // HA18 (switch `titan`, needs `king`): the Storm Titan's `storm-titan` encounter row, his brain over titan's module, and
     // the strike rows the brain names (titanBrain.ts)
     // HA18 (switch `timed`, lane nal-fights-2): the night patrol's encounter, its bodiless brain folded into weather's module
-    ...haPort('king') || haPort('timed') ? { encounters: [...base.encounters, ...haPort('king') ? [...kingRows().encounters, ...titanRows(titanProgram).encounters] : [],
-      ...haPort('timed') ? [timedEncounter(timedProductBrain(weatherNames()))] : []] } : {},
-    rows: { ...base.rows, days: [...base.rows.days, nalatiDaysRow()], ...haPort('king') ? { strikes: [...base.rows.strikes, ...goldenKingStrikes(nalatiGoldenKingRows()), ...titanRows(titanProgram).strikes] } : {},
+    // HA18 (switch `elites`, lane elites): the wind elite's encounter, his brain folded into the mounts module (windBrain.ts)
+    ...haPort('king') || haPort('timed') || haPort('elites') ? { encounters: [...base.encounters, ...haPort('king') ? [...kingRows().encounters, ...titanRows(titanProgram).encounters] : [],
+      ...haPort('timed') ? [timedEncounter(timedProductBrain(weatherNames()))] : [], ...haPort('elites') ? [windEncounter(windBrainOf(ridingPrograms))] : []] } : {},
+    rows: { ...base.rows, days: [...base.rows.days, nalatiDaysRow()], ...haPort('king') || haPort('elites') ? { strikes: [...base.rows.strikes, ...haPort('king') ? [...goldenKingStrikes(nalatiGoldenKingRows()), ...titanRows(titanProgram).strikes] : [], ...haPort('elites') ? [windStrike()] : []] } : {},
       // HOST-AUDIT HA9 (switch `weather`): the steppe sky's climate row, its program Nalati's (climateProgram.ts)
       ...haPort('weather') ? { weather: [...base.rows.weather, nalatiClimateRow()] } : {}, species: [...base.rows.species, ...withGuestProjection(creatureLooks?.species ?? [], guestProjection)], looks: [...base.rows.looks, ...creatureLooks?.looks ?? []] },
     // HOST-AUDIT HA15 (switch `camps`): each herd of the boot rows is one camp with a point per body

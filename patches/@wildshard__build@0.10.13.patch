@@ -1,7 +1,8 @@
 diff --git a/dist/build.mjs b/dist/build.mjs
+index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..d61265af374998e5098c050f42017c42b09c3038 100755
 --- a/dist/build.mjs
 +++ b/dist/build.mjs
-@@ -38260,469 +38260,909 @@
+@@ -38260,469 +38260,909 @@ var init_body_rules = __esm({
  });
  
  // ../../../../../setup-pnpm/node_modules/.bin/store/v10/links/@wildshard/shard-format/0.114.0/645ba104ae4a3214a1d9f513c6e9ec69729fb2f98dfe5d6b8aa53d75c532b86f/node_modules/@wildshard/shard-format/src/format/encounter-brain.ts
@@ -34,45 +35,6 @@ diff --git a/dist/build.mjs b/dist/build.mjs
 -      "each entry once"
 -    )
 -  );
--}
--function raisedHolds(row5) {
--  return row5.shape === "box" || (row5.from[0] !== row5.to[0] || row5.from[1] !== row5.to[1]) && (row5.sink ?? NONE41) < row5.radius;
--}
--function memoryNames(brain2) {
--  return brain2.memory.map(
--    (slot12) => slot12.field
--  );
--}
--function pieceFields(brain2) {
--  const tracked = Array.from(
--    { length: brain2.track ?? NONE41 },
--    (_unused, slot12) => slot12
--  );
--  return [
--    ...brain2.mount === true ? ["mounted"] : [],
--    ...brain2.weather === void 0 ? [] : ["storm", "flash"],
--    // The encounter's state (0 dormant, 1 armed, 2 intro, 3 fight, 4 beat, 5 victory): its threshold reads it
--    ...brain2.prompt === void 0 ? [] : ["boss"],
--    ...tracked.flatMap((slot12) => [
--      `add.${String(slot12)}.x`,
--      `add.${String(slot12)}.z`
--    ])
--  ];
--}
--function brainFields(brain2) {
--  const adds2 = [];
--  for (let slot12 = NONE41; slot12 < MAX_ADDS; slot12 += ONE40) {
--    adds2.push(`add.${String(slot12)}.alive`, `add.${String(slot12)}.hidden`);
--  }
--  return [
--    ...memoryNames(brain2),
--    ...BRAIN_FIELDS,
--    ...brain2.marks.map(
--      (_mark, index5) => `mark.${String(index5)}`
--    ),
--    ...adds2,
--    ...pieceFields(brain2)
--  ];
 +// HOST-AUDIT HA18 (lane nal-fights-2): format 0.115's encounter-brain.ts in place of 0.114.0's, until the sdk ships it.
 +import * as nf115V from "valibot";
 +var brainProgramErrors, brainStrikeErrors, BRAIN_FIGHT_ENTRIES;
@@ -270,10 +232,8 @@ diff --git a/dist/build.mjs b/dist/build.mjs
 +    ),
 +  )
  }
--function brainEntries(brain2) {
--  return Object.keys(BRAIN_ENTRIES).filter(
--    (entry3) => entry3 !== "tie" && entry3 !== "seal" || brain2.prompt !== void 0
--  );
+-function raisedHolds(row5) {
+-  return row5.shape === "box" || (row5.from[0] !== row5.to[0] || row5.from[1] !== row5.to[1]) && (row5.sink ?? NONE41) < row5.radius;
 +
 +const RaisedSchema                        = union([
 +  strictObject({
@@ -298,7 +258,11 @@ diff --git a/dist/build.mjs b/dist/build.mjs
 +    ((row.from[0] !== row.to[0] || row.from[1] !== row.to[1]) &&
 +      (row.sink ?? NONE) < row.radius)
 +  )
-+}
+ }
+-function memoryNames(brain2) {
+-  return brain2.memory.map(
+-    (slot12) => slot12.field
+-  );
 +
 +const FloorSchema                       = strictObject({
 +  at: tuple([coord, coord, coord]),
@@ -423,13 +387,7 @@ diff --git a/dist/build.mjs b/dist/build.mjs
 +  return brain.memory.map(
 +    (slot                             )         => slot.field,
 +  )
- }
--function brainChannels(brain2) {
--  const verbs = [];
--  for (let index5 = NONE41; index5 < brain2.verbs; index5 += ONE40) {
--    verbs.push(`verb.${String(index5)}`);
--    for (let arg = ONE40; arg <= VERB_ARGS; arg += ONE40) {
--      verbs.push(`verb.${String(index5)}.${String(arg)}`);
++}
 +
 +/**
 + * HA18 (0.115): a brain with `presence` reads the encounter's state (one `boss` field with a prompt's) and the day
@@ -457,18 +415,30 @@ diff --git a/dist/build.mjs b/dist/build.mjs
 +    ...(brain.day === true ? ['dayPhase'] : []),
 +    ...(brain.wind === true ? ['windX', 'windZ'] : []),
 +  ]
-+}
+ }
+-function pieceFields(brain2) {
 +
 +/** HA18 (0.114): the fields a brain's pieces add, after the add slots, so a brain without them keeps its frame. */
 +function pieceFields(brain                 )           {
-+  const tracked = Array.from(
+   const tracked = Array.from(
+-    { length: brain2.track ?? NONE41 },
+-    (_unused, slot12) => slot12
+-  );
 +    { length: brain.track ?? NONE },
 +    (_unused         , slot        )         => slot,
 +  )
-+  return [
+   return [
+-    ...brain2.mount === true ? ["mounted"] : [],
+-    ...brain2.weather === void 0 ? [] : ["storm", "flash"],
 +    ...(brain.mount === true ? ['mounted'] : []),
 +    ...(brain.weather === undefined ? [] : ['storm', 'flash']),
-+    // The encounter's state (0 dormant, 1 armed, 2 intro, 3 fight, 4 beat, 5 victory): its threshold reads it
+     // The encounter's state (0 dormant, 1 armed, 2 intro, 3 fight, 4 beat, 5 victory): its threshold reads it
+-    ...brain2.prompt === void 0 ? [] : ["boss"],
+-    ...tracked.flatMap((slot12) => [
+-      `add.${String(slot12)}.x`,
+-      `add.${String(slot12)}.z`
+-    ])
+-  ];
 +    ...(brain.prompt === undefined ? [] : ['boss']),
 +    ...tracked.flatMap((slot        )           => [
 +      `add.${String(slot)}.x`,
@@ -477,7 +447,11 @@ diff --git a/dist/build.mjs b/dist/build.mjs
 +    ...presenceFields(brain),
 +    ...clockFields(brain),
 +  ]
-+}
+ }
+-function brainFields(brain2) {
+-  const adds2 = [];
+-  for (let slot12 = NONE41; slot12 < MAX_ADDS; slot12 += ONE40) {
+-    adds2.push(`add.${String(slot12)}.alive`, `add.${String(slot12)}.hidden`);
 +
 +/** The add slots a brain's frame carries: its `slots`, else all 16. */
 +function addSlots(brain                 )         {
@@ -489,17 +463,35 @@ diff --git a/dist/build.mjs b/dist/build.mjs
 +  const adds           = []
 +  for (let slot = NONE; slot < addSlots(brain); slot += ONE) {
 +    adds.push(`add.${String(slot)}.alive`, `add.${String(slot)}.hidden`)
-+  }
-+  return [
+   }
+   return [
+-    ...memoryNames(brain2),
 +    ...memoryNames(brain),
-+    ...BRAIN_FIELDS,
+     ...BRAIN_FIELDS,
+-    ...brain2.marks.map(
+-      (_mark, index5) => `mark.${String(index5)}`
 +    ...brain.marks.map(
 +      (_mark        , index        )         => `mark.${String(index)}`,
-+    ),
+     ),
+-    ...adds2,
+-    ...pieceFields(brain2)
+-  ];
+-}
+-function brainEntries(brain2) {
+-  return Object.keys(BRAIN_ENTRIES).filter(
+-    (entry3) => entry3 !== "tie" && entry3 !== "seal" || brain2.prompt !== void 0
+-  );
 +    ...adds,
 +    ...pieceFields(brain),
 +  ]
-+}
+ }
+-function brainChannels(brain2) {
+-  const verbs = [];
+-  for (let index5 = NONE41; index5 < brain2.verbs; index5 += ONE40) {
+-    verbs.push(`verb.${String(index5)}`);
+-    for (let arg = ONE40; arg <= VERB_ARGS; arg += ONE40) {
+-      verbs.push(`verb.${String(index5)}.${String(arg)}`);
+-    }
 +
 +/** The entries a brain answers: `tie` only with a prompt (the encounter's threshold), `seal` with a prompt or
 + *  `presence` (a ground fight's seal is its law's), `presence` only with `presence`, `shot` only with `arrows`, `ask`
@@ -513,11 +505,16 @@ diff --git a/dist/build.mjs b/dist/build.mjs
 +    presence: present,
 +    shot: brain.arrows !== undefined,
 +    ask: brain.variants !== undefined,
-+  }
+   }
+-  return [...memoryNames(brain2), ...verbs];
+-}
+-function joined2(own4, others = []) {
+-  return [.../* @__PURE__ */ new Set([...own4, ...others])];
 +  return Object.keys(BRAIN_ENTRIES).filter(
 +    (entry        )          => answers[entry] ?? true,
 +  )
-+}
+ }
+-function brainOutputs(brain2) {
 +
 +/** A brain's whole channel list: a memory slot's new value by its name, then each verb's id and five arguments. */
 +function brainChannels(brain                 )           {
@@ -526,13 +523,10 @@ diff --git a/dist/build.mjs b/dist/build.mjs
 +    verbs.push(`verb.${String(index)}`)
 +    for (let arg = ONE; arg <= VERB_ARGS; arg += ONE) {
 +      verbs.push(`verb.${String(index)}.${String(arg)}`)
-     }
-   }
--  return [...memoryNames(brain2), ...verbs];
++    }
++  }
 +  return [...memoryNames(brain), ...verbs]
- }
--function joined2(own4, others = []) {
--  return [.../* @__PURE__ */ new Set([...own4, ...others])];
++}
 +
 +/** A frame list with a brain's names and a shared module's others, each once, the brain's first. */
 +function joined(
@@ -540,12 +534,7 @@ diff --git a/dist/build.mjs b/dist/build.mjs
 +  others                    = [],
 +)           {
 +  return [...new Set([...own, ...others])]
- }
--function brainOutputs(brain2) {
--  return Math.min(
--    MAX_OUTPUTS,
--    brain2.memory.length + brain2.verbs * (ONE40 + VERB_ARGS)
--  );
++}
 +const binding = pipe(
 +  string(),
 +  regex(/^[A-Za-z_][A-Za-z0-9_.]*$/u),
@@ -683,16 +672,7 @@ diff --git a/dist/build.mjs b/dist/build.mjs
 +const BRAIN_FIGHT_ENTRIES                    = {
 +  brain: exactOptional(BrainSchema),
 +  floor: exactOptional(FloorSchema),
- }
--function brainFrame(brain2) {
--  const { shares } = brain2;
--  return {
--    fields: joined2(brainFields(brain2), shares?.fields),
--    signals: joined2(brainEntries(brain2), shares?.signals),
--    channels: joined2(brainChannels(brain2), shares?.channels),
--    outputCapacity: shares?.outputCapacity ?? brainOutputs(brain2),
--    ...brain2.ground === true ? { queries: ["groundHeight"] } : {}
--  };
++}
 +
 +/**
 + * The brain's verbs, applied in the order written, in the step of the call. Verb `i` is channel `verb.i` (its id) and its
@@ -901,12 +881,15 @@ diff --git a/dist/build.mjs b/dist/build.mjs
 +
 +/** One call's output room: every memory slot and each verb's six channels, up to the frame's 128. */
 +function brainOutputs(brain                 )         {
-+  return Math.min(
-+    MAX_OUTPUTS,
+   return Math.min(
+     MAX_OUTPUTS,
+-    brain2.memory.length + brain2.verbs * (ONE40 + VERB_ARGS)
+-  );
 +    brain.memory.length + brain.verbs * (ONE + VERB_ARGS),
 +  )
  }
--function frameBytes(brain2, pages) {
+-function brainFrame(brain2) {
+-  const { shares } = brain2;
 +
 +/**
 + * A brain's projection frame: its fields (`brainFields`), the entries as signals, its channels
@@ -924,7 +907,13 @@ diff --git a/dist/build.mjs b/dist/build.mjs
 +                                 
 +  {
 +  const { shares } = brain
-+  return {
+   return {
+-    fields: joined2(brainFields(brain2), shares?.fields),
+-    signals: joined2(brainEntries(brain2), shares?.signals),
+-    channels: joined2(brainChannels(brain2), shares?.channels),
+-    outputCapacity: shares?.outputCapacity ?? brainOutputs(brain2),
+-    ...brain2.ground === true ? { queries: ["groundHeight"] } : {}
+-  };
 +    fields: joined(brainFields(brain), shares?.fields),
 +    signals: joined(brainEntries(brain), shares?.signals),
 +    channels: joined(brainChannels(brain), shares?.channels),
@@ -934,7 +923,8 @@ diff --git a/dist/build.mjs b/dist/build.mjs
 +      : {}),
 +    ...(shares?.batch === undefined ? {} : { batch: shares.batch }),
 +  }
-+}
+ }
+-function frameBytes(brain2, pages) {
 +
 +/** The I/O bytes of a brain's frame at a module's pages, if it fits them. */
 +function frameBytes(brain                 , pages        )                     {
@@ -1016,12 +1006,12 @@ diff --git a/dist/build.mjs b/dist/build.mjs
 +  return brain.strikes
 +    .filter((id        )          => !strikes.has(id))
 +    .map((id        )         => `${where} brain strike ${id}`)
- }
--var NONE41, ONE40, MAX_ID26, MAX_LABEL4, MAX_MEMORY, MAX_MOVERS, MAX_POSE, MAX_PROMPTS, MAX_VERBS2, MAX_ADDS, VERB_ARGS, MAX_OUTPUTS, MAX_NAMES, MAX_MARKS, MAX_VIEWS, MAX_LINES2, MAX_STRIKES2, MAX_RAISED, MIN_CELLS, MAX_CELLS3, MAX_HALF, MAX_HEIGHT4, MAX_PUBLISH, CELL_HALF2, BOUND, STEP, between6, count36, value4, coord11, flat, ref9, name27, label7, MIN_SIZE, positive40, RaisedSchema, FloorSchema, BRAIN_ENTRIES, BRAIN_FIELDS, binding4, SharesSchema, RowsSchema4, BodySchema, BrainSchema, BRAIN_FIGHT_ENTRIES, BRAIN_VERBS;
++}
 +
 +
 +  return { brainProgramErrors, brainStrikeErrors, BRAIN_FIGHT_ENTRIES };
-+}
+ }
+-var NONE41, ONE40, MAX_ID26, MAX_LABEL4, MAX_MEMORY, MAX_MOVERS, MAX_POSE, MAX_PROMPTS, MAX_VERBS2, MAX_ADDS, VERB_ARGS, MAX_OUTPUTS, MAX_NAMES, MAX_MARKS, MAX_VIEWS, MAX_LINES2, MAX_STRIKES2, MAX_RAISED, MIN_CELLS, MAX_CELLS3, MAX_HALF, MAX_HEIGHT4, MAX_PUBLISH, CELL_HALF2, BOUND, STEP, between6, count36, value4, coord11, flat, ref9, name27, label7, MIN_SIZE, positive40, RaisedSchema, FloorSchema, BRAIN_ENTRIES, BRAIN_FIELDS, binding4, SharesSchema, RowsSchema4, BodySchema, BrainSchema, BRAIN_FIGHT_ENTRIES, BRAIN_VERBS;
  var init_encounter_brain = __esm({
    "../../../../../setup-pnpm/node_modules/.bin/store/v10/links/@wildshard/shard-format/0.114.0/645ba104ae4a3214a1d9f513c6e9ec69729fb2f98dfe5d6b8aa53d75c532b86f/node_modules/@wildshard/shard-format/src/format/encounter-brain.ts"() {
      init_returnProjectionV2();
@@ -1350,12 +1340,12 @@ diff --git a/dist/build.mjs b/dist/build.mjs
    }
  });
  
-@@ -39444,7 +39884,7 @@
+@@ -39444,7 +39884,7 @@ function scriptedHolds(row5) {
  function encounterRules(rows3, entities, refs2) {
    const errors = [];
    for (const row5 of rows3) {
 -    const brained = row5.brain !== void 0 && ((refs2.bossSpawns ?? []).includes(row5.entity) || row5.brain.body?.kind === "posed");
-+    const brained = row5.brain !== void 0 && ((refs2.bossSpawns ?? []).includes(row5.entity) || row5.brain.body?.kind === "posed" || row5.brain.body?.kind === "none");
++    const brained = row5.brain !== void 0 && ((refs2.bossSpawns ?? []).includes(row5.entity) || row5.brain.body?.kind === "posed" || row5.brain.body?.kind === "none" || row5.brain.wind === true);
      if (!entities.includes(row5.entity) && !brained)
        errors.push("declared encounter actor");
      if (row5.panel !== null && !refs2.panels.some((p) => p.id === row5.panel && p.encounter === row5.id))

@@ -1,7 +1,10 @@
 // HOST-AUDIT Z step (lane w2-nalati): ports land behind generators/haPorts.ts switches, on from the pin that reads them.
 import { afterEach, expect, test } from 'vitest';
 import { haPort } from '../src/generators/haPorts';
-import { BRAIN_SOURCES, TIMED_SOURCES, TITAN_SOURCES, withoutKing } from '../src/generators/decisionSourceInventory';
+import { BRAIN_SOURCES, TIMED_SOURCES, TITAN_SOURCES, WIND_SOURCES, withoutKing } from '../src/generators/decisionSourceInventory';
+import { readFileSync } from 'node:fs';
+import { NALATI_RIDING_SOURCES } from '../src/generators/ridingRows.mjs';
+import { WIND_PROGRAM, windEncounter, windFold, windStrike } from '../src/generators/windBrain';
 import { nalatiRiverBody } from '../src/generators/riverBody';
 import * as v from 'valibot';
 import { brainFrame } from '@wildshard/format/encounterBrain';
@@ -79,6 +82,41 @@ test('HA18 (lane nal-fights-2): timed on folds the patrol brain into the weather
   const names = timedJoinedNames(weatherNames(), brain);
   expect(Object.values(names.fields).length).toBe(frame.fields.length);
   expect(new Set(Object.values(names.channels))).toEqual(new Set(frame.channels));
+});
+
+test('HA18 (lane elites): elites is off; only WS_HA_PORTS switches it on', () => {
+  delete process.env['WS_HA_PORTS'];
+  expect(haPort('elites')).toBe(false);
+  process.env['WS_HA_PORTS'] = 'elites';
+  expect(haPort('elites')).toBe(true);
+});
+
+test('HA18 (lane elites): the wind elite\'s law is a brain source, kept out of every other program', () => {
+  expect(WIND_SOURCES).toEqual(['behaviour/windBrain.as']);
+  const authored = new Map([...BRAIN_SOURCES, 'behaviour/mounts.as'].map(name => [name, '']));
+  expect([...withoutKing(authored).keys()]).toEqual(['behaviour/mounts.as']);
+});
+
+test('HA18 (lane elites): elites on folds the wind brain into the mounts module, within its frame and room', () => {
+  // the mounts' names as ridingRows.mjs reads them off its sources
+  const text = NALATI_RIDING_SOURCES.map(name => readFileSync(`src/${name}`, 'utf8')).join('\n');
+  const names = (prefix: string): string[] => [...new Set([...text.matchAll(new RegExp(`${prefix}\\.([A-Za-z0-9_]+)`, 'g'))].map(m => m[1] ?? ''))];
+  const host = { fields: names('Field'), channels: names('Channel'), signals: names('Signal') };
+  const fold = windFold(host, readFileSync('src/behaviour/windBrain.as', 'utf8'), './generated/nalatiMounts'), frame = brainFrame(fold.brain);
+  expect(fold.brain).toMatchObject({ program: WIND_PROGRAM, verbs: 10, wind: true, slots: 1, strikes: ['strike.qyran.stoop'] });
+  expect(fold.brain.memory.length).toBe(11);
+  expect(frame.fields.length).toBeLessThanOrEqual(256);
+  expect(frame.channels.length).toBeLessThanOrEqual(256);
+  expect(frame.outputCapacity).toBe(96);
+  // the mounts answer none of the brain's entries; their names keep their aliases, the brain's join once each
+  for (const name of host.signals) expect(fold.names.signals[name]).toBe(name);
+  expect(Object.values(fold.names.fields).length).toBe(frame.fields.length);
+  expect(new Set(Object.values(fold.names.channels))).toEqual(new Set(frame.channels));
+  expect([...fold.sources.keys()]).toEqual(['behaviour/windBrain.as', 'behaviour/windRows.as', 'behaviour/mountsWind.as']);
+  expect(fold.sources.get('behaviour/windBrain.as')).not.toContain('./generated/windBrain');
+  // the encounter row admits (format plan/elites: a wind brain names no declared actor); its strike is declared
+  expect(v.safeParse(EncountersSchema, [windEncounter(fold.brain)]).issues).toBeUndefined();
+  expect(windStrike()).toMatchObject({ id: 'strike.qyran.stoop', damage: 30, range: 2.4 });
 });
 
 test('HA18: the Titan\'s law is a brain source, kept out of every other program', () => {

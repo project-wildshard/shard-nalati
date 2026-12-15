@@ -1,5 +1,5 @@
 diff --git a/src/format/encounter-brain.ts b/src/format/encounter-brain.ts
-index 98d1392d..fe1764af 100644
+index 98d1392d..c06b771b 100644
 --- a/src/format/encounter-brain.ts
 +++ b/src/format/encounter-brain.ts
 @@ -44,6 +44,7 @@ import {
@@ -325,6 +325,15 @@ index 98d1392d..fe1764af 100644
    steer: 1,
    // [seconds]
    attack: 2,
+@@ -553,7 +684,7 @@ const BRAIN_VERBS: Readonly<{
+   cancel: 3,
+   // [mark index, value]
+   mark: 4,
+-  // [yaw]
++  // [yaw, 1 to turn the body's heading too (HA18 0.115, the wind elite: a flyer's steer reads its heading)]
+   yaw: 5,
+   // [x, z, yaw]
+   place: 6,
 @@ -565,7 +696,8 @@ const BRAIN_VERBS: Readonly<{
    view: 9,
    // [line index]
@@ -424,26 +433,28 @@ index 98d1392d..fe1764af 100644
    BrainProgram,
    BrainRows,
 diff --git a/src/format/encounters.ts b/src/format/encounters.ts
-index c0105050..ad54ba10 100644
+index c0105050..4ea4f488 100644
 --- a/src/format/encounters.ts
 +++ b/src/format/encounters.ts
-@@ -155,7 +155,8 @@ export const EncountersSchema: v.GenericSchema<
+@@ -155,7 +155,9 @@ export const EncountersSchema: v.GenericSchema<
   * Full-loader references: declared actor spawn and the existing SF7f boss panel (if any). HA18 (0.113): an encounter
   * with an in-step brain may instead name a runtime boss spawn (`runtime.spawns.bosses`), the body a room's own entry
   * stands (Nalati's Golden King), since its brain, not a spawn's creature host, runs the fight. HA18 (0.114): a brain
 - * with a posed body (the Storm Titan's cloud) needs neither: the body is the brain's own.
 + * with a posed body (the Storm Titan's cloud) needs neither: the body is the brain's own. HA18 (0.115): nor does one
-+ * with no body (Nalati's night patrol, whose riders are all adds).
++ * with no body (Nalati's night patrol, whose riders are all adds), nor a wind brain (Nalati's wind elite, Qyran: his
++ * body is the elite roster's, which stands it at his lair).
   */
  export function encounterRules(
    rows: ShardEncounters,
-@@ -171,7 +172,8 @@ export function encounterRules(
+@@ -171,7 +173,9 @@ export function encounterRules(
      const brained =
        row.brain !== undefined &&
        ((refs.bossSpawns ?? []).includes(row.entity) ||
 -        row.brain.body?.kind === 'posed')
 +        row.brain.body?.kind === 'posed' ||
-+        row.brain.body?.kind === 'none')
++        row.brain.body?.kind === 'none' ||
++        row.brain.wind === true)
      if (!entities.includes(row.entity) && !brained)
        errors.push('declared encounter actor')
      if (

@@ -3,6 +3,7 @@ import type { compileReturnProjectionV2 } from '@wildshard/sdk/returnProjectionV
 import type rules from '../data/ridingRules.json';
 import type reins from '../data/reins.json';
 import type forager from '../data/marmotForager.json';
+import type { Brain } from '@wildshard/format/encounterBrain';
 
 type Dual = Awaited<ReturnType<typeof compileReturnProjectionV2>>;
 type Rules = typeof rules;
@@ -19,6 +20,8 @@ export interface NalatiRidingPrograms {
   client: Rules['client']; reins: typeof reins; population: NalatiRidingPopulation; initial: Rules['initial'];
   approach: NalatiRidingProgram; breaking: NalatiRidingProgram; riding: NalatiRidingProgram;
   compiled: { source: string; bytes: number; hash: string };
+  /** HA18 (lane elites, `elites` on): the wind elite's brain row, its law folded into this module (windBrain.ts). */
+  brain?: Brain;
 }
 /** The ecology rows the population reads. */
 export interface NalatiRidingEcology {
@@ -28,5 +31,6 @@ export interface NalatiRidingEcology {
 }
 export const NALATI_RIDING_SOURCES: readonly string[];
 export function nalatiRidingPopulation(ecology: NalatiRidingEcology): NalatiRidingPopulation;
-export function nalatiRidingRows(compile: typeof compileReturnProjectionV2, read: (source: string) => string, ecology: NalatiRidingEcology):
+/** `windLaw` (HA18, `elites` on): behaviour/windBrain.as, folded into the mounts module (windBrain.ts). */
+export function nalatiRidingRows(compile: typeof compileReturnProjectionV2, read: (source: string) => string, ecology: NalatiRidingEcology, windLaw?: string):
   Promise<{ programs: NalatiRidingPrograms; wasm: Uint8Array }>;

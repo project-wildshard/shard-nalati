@@ -2,7 +2,7 @@
 // switch, so main keeps building on the pinned sdk until the engine that reads the new rows is live. A switch is on when
 // `WS_HA_PORTS` (comma separated) names it, or when it is in ON below. ON grows at the pin that carries its reader.
 // Off, the build is byte for byte the shipped one.
-export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | 'panels' | 'sky' | 'arms' | 'king' | 'titan' | 'timed';
+export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | 'panels' | 'sky' | 'arms' | 'king' | 'titan' | 'timed' | 'elites';
 
 // sdk 0.10.11 (format 0.112.0, engine v0.1.144): `camps` joins Wave 2. `thrown` stays off in the ride fields. `camps`
 // waited for c627501be, which v0.1.144 carries: before it, a camped page stopped at "Wildlife feature is not installed"
@@ -26,6 +26,9 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // `day`, `arrows`, `variants`), its AS law `behaviour/timedBrain.as` over the weather module's own patrol projections.
 // Off, the weather program is byte for byte the shipped one. On, it waits for a frame: the patrol brain's own frame
 // (199 fields, 253 channels) joined with the weather module's passes a projection's 256 names (weatherDecisionSource.ts).
+// `elites` (HA18, lane elites) is off: the wind elite, Qyran, as an in-step encounter brain over his body (format 0.115
+// `wind`), his AS law `behaviour/windBrain.as` folded into the mounts module (windBrain.ts). Off, the mounts program is
+// byte for byte the shipped one. EliteCore still keeps his lair, record and leash from the old rows.
 const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
