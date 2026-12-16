@@ -158,7 +158,7 @@
       "@wildshard/dev": "0.10.15",
       "@wildshard/format": "npm:@wildshard/shard-format@0.116.0",
       "@wildshard/cli": "0.10.15",
-      "@wildshard/engine": "0.1.149"
+      "@wildshard/engine": "0.1.150"
     }
   },
   "binDependencies": {
