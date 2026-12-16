@@ -1,6 +1,6 @@
 import { NALATI_ADMISSION, NALATI_ADMISSION_PROGRAM } from './nalati-admission';
 import { originalHeldMetadata } from './nalati-held-original';
-import { NALATI_TITAN, NALATI_TITAN_PROGRAMS as programs } from './nalati-titan';
+import { NALATI_TITAN, NALATI_TITAN_ATTACK_WASM, NALATI_TITAN_PROGRAMS as programs } from './nalati-titan';
 import { NALATI_RIDING_PROGRAMS, NALATI_RIDING_WASM } from './nalati-riding';
 import { NALATI_KOKPAR, NALATI_KOKPAR_WASM } from './nalati-kokpar';
 import { originalSpeciesFile } from './nalati-original-species';
@@ -34,7 +34,7 @@ const mounts=v.parse(v.object({approach:v.strictObject({...ReturnProgramSchema.e
   structuredClone(NALATI_RIDING_PROGRAMS));
 export const heldModuleBytes=originalSpeciesFile('held-weapons.wasm');
 export const ridingModuleBytes=Uint8Array.from(NALATI_RIDING_WASM);
-export const titanModuleBytes=Uint8Array.from(NALATI_TITAN.titan.wasm);
+export const titanModuleBytes=Uint8Array.from(NALATI_TITAN_ATTACK_WASM);
 const heldScript=parseDecisionScripts([held.program.script])[0];
 if(heldScript===undefined)throw new Error('Missing actual held script');
 const ridingScript=parseDecisionScripts([mounts.approach.script])[0];

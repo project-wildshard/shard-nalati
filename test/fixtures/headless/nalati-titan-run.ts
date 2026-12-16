@@ -170,7 +170,8 @@ try{
       for(const reference of sources){assert.ok('saved'in reference);
         assert.equal(questObservation(reference,{flags:()=>host.flags,quest:()=>{throw new Error('No quest read was requested');},
           active:()=>{throw new Error('No chapter read was requested');},saved:()=>titan.records}),Number(saved[reference.saved.field]));}
-      const readout=host.adapters.get('nalati.titan');assert.ok(readout);
+      // HA18: a `titan` build's lines are the brain's host half (`nalati.titan.host`), the old fight's in its readout
+      const readout=host.adapters.get('nalati.titan.host')??host.adapters.get('nalati.titan');assert.ok(readout);
       const readoutWire=readout.snapshot();assert.equal(typeof readoutWire,'string');if(typeof readoutWire!=='string')throw new Error('Missing actual Titan readouts');
       const text=v.parse(v.object({toasts:v.array(v.string()),feeds:v.array(v.string())}),JSON.parse(readoutWire));
       assert.ok(text.feeds.includes(rows.lines.grassFire),'the actual fire phase must publish its authored feed instruction');

@@ -24,6 +24,9 @@ const ENTRIES = ['update'] as const;
 
 /** The brain row: an elite over a borrowed body, no marks, three views, no strikes, his memory, one add slot he never fills, the ground asked (the
  *  module's one I/O layout); the module's other names shared. */
+/** The row without its shared names (exact optional types refuse `shares: undefined`). */
+const unshared = ({ shares: _shares, ...rest }: Brain): Brain => rest;
+
 export function argymaqBrainRow(program: string, shares?: TimedNames & { readonly outputCapacity: number }): Brain {
   return { program, think: 0.1, verbs: ARGYMAQ_VERBS, memory: HERD_MEMORY.map(name => ({ field: `g.${name}`, initial: 0 })),
     marks: [], views: [...HERD_VIEWS], lines: [], strikes: [], elite: true, ground: true, slots: 1,
@@ -41,7 +44,7 @@ export function argymaqEncounter(brain: Brain): Record<string, unknown> {
 
 /** His own names over the module's: his memory aliased `g<alias>`, the rest as the engine's helper names them. */
 export function argymaqOwnNames(brain: Brain): TimedNames {
-  const own = titanBrainNames({ ...brain, shares: undefined }), memory = new Set(brain.memory.map(slot => slot.field));
+  const own = titanBrainNames(unshared(brain)), memory = new Set(brain.memory.map(slot => slot.field));
   const rename = (book: Readonly<Record<string, string>>): Record<string, string> =>
     Object.fromEntries(Object.entries(book).map(([alias, name]) => [memory.has(name) ? `g${alias}` : alias, name]));
   return { fields: rename(own.fields), channels: rename(own.channels), signals: own.signals };
@@ -65,7 +68,7 @@ export function argymaqRowsSource(brain: Brain, names: TimedNames, binding: stri
     `export const MEM_F:usize=memory.data<i32>([${brain.memory.map(s => fid(s.field)).join(',')}]);`,
     `export const MEM_C:usize=memory.data<i32>([${brain.memory.map(s => cid(s.field)).join(',')}]);`,
     `export const MEM_I:usize=memory.data<f64>([${brain.memory.map(s => num(s.initial)).join(',')}]);`,
-    `export const VERB_C:usize=memory.data<i32>([${Array.from({ length: brain.verbs }, (_unused, i) => [verbChannel(i), ...[...ARGS].map((_arg, k) => verbChannel(i, k + 1))].join(',')).join(',')}]);`,
+    `export const VERB_C:usize=memory.data<i32>([${Array.from({ length: brain.verbs }, (_unused, i) => [verbChannel(i), ...Array.from({ length: ARGS.length }, (_arg, k) => verbChannel(i, k + 1))].join(',')).join(',')}]);`,
     `export const ${Object.entries(BRAIN_VERBS).map(([name, id]) => `V_${name}:i32=${String(id)}`).join(',')};`,
     `export const ${HERD_MEMORY.map(name => `M_${name}:i32=${String(slot(name))}`).join(',')};`,
     `export const ${FRAME.map(name => `F_${name.replace('.', '')}:i32=${fid(name)}`).join(',')};`,

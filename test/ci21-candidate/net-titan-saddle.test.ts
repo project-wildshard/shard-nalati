@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { loadRapier } from '@wildshard/sdk/headless/physics/rapier';
 import { actRoutes } from '@wildshard/sdk/internal/engine/sim/actRoutes';
-import { openArenaOf } from '@wildshard/sdk/internal/engine/game/boss/openArenaNative';
+import { nalatiTitanOf } from '../fixtures/nalati-titan-native';
 import { mountedPlayerOf } from '@wildshard/sdk/internal/engine/game/riding/native';
 import { outputDescriptor } from '@wildshard/sdk/headless/game/shardfile/outputDescriptor';
 import { loadHeadlessFolder } from '@wildshard/sdk/headless/host/headlessFolder';
@@ -21,7 +21,9 @@ test('a rider at a gallop takes the Titan\'s heart to his next phase with real a
   const live = await createNativeHeadlessResident({ product, shard: product.shardfile, assets, rapier: await loadRapier(Uint8Array.from(readFileSync(nativeRapierFile))) }, undefined, { room: true }), { host } = live;
   try {
     const step = (commands: readonly HeadlessCommand[]): Promise<void> => { live.step(commands); return Promise.resolve(); };
-    const titan = openArenaOf(host), seat = mountedPlayerOf(host);
+    // a served world locks a fight's intro (the cell world's act route); the Titan's brain locks only there, as every brain fight
+    actRoutes(host).introLocks = true;
+    const titan = nalatiTitanOf(host), seat = mountedPlayerOf(host);
     if (titan === undefined || seat === undefined) throw new Error('No Titan or no seat');
     for (let i = 0; i < 120; i++) await step([]);
     const horse = seat.mountables.find(body => seat.canRide(body.entityId));

@@ -14,8 +14,10 @@ test('the fenced typed Nalati oracle retains every former boot byte', async () =
   const wire = new TextEncoder().encode(ordered);
   // OF24y adds one telegraph channel and the matching compiled program identity to each riding phase; H13 renames each program's module to its v2 module (same length). HA27 (sdk 0.10.0) labels the five v2-built rows abi
   // 2.0 and their modules' hashes move with it (same length); nothing else differs from the 0.9.21 oracle.
-  expect(wire.byteLength).toBe(109341);
-  expect(hashImmutableBytes(wire)).toBe('e886843fb150c127cc42085667a2e93e3ddbe6cc6e195a74d66ded95925a2523');
+  // sdk 0.10.15 (lane f114): `timed` and `elites` go on. The weather program carries the patrol brain and the mounts
+  // program the wind and herd laws, so the boot wire grows 109341 -> 143818 bytes; with the three off it is the old wire.
+  expect(wire.byteLength).toBe(143818);
+  expect(hashImmutableBytes(wire)).toBe('e07889340804939907183ad51e3f1ea3646e68380ab98f17aa5cd4c3eea42644');
 });
 
 test('the fenced typed Nalati oracle retains every former assembly byte', async () => {

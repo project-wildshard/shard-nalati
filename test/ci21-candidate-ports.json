@@ -323,7 +323,7 @@
         "the generated programme stays binary through the existing project reader and original scope"
       ],
       "fixturePath": "test/fixtures/nalati-titan.ts",
-      "fixtureBlob": "0d6942dc3323009542679327c721fcca314dcde0",
+      "fixtureBlob": "8332aa445e5462a305a84ffaf42a53ff635da17c",
       "changes": "Whole original cases and assertions retained; imports use real public engine/SDK entries and the same owner fixtures. Real strict compiler and typed lint; no source removal/default admission before C11. OS scratch moves into repo-owned tmp; actual project reader, module bytes and scoped owner stay."
     },
     {
@@ -459,7 +459,7 @@
         "packed wind preserves the existing native trajectory and hit clock"
       ],
       "fixturePath": "test/fixtures/titanInlinePrograms.ts",
-      "fixtureBlob": "abd60cc446b81629d1d67b9d966c307db0ed5912",
+      "fixtureBlob": "ef1f333fcc52e9a7d4eee1ea9394f13a20d90cf8",
       "changes": "Whole original case and numerical oracle retained; public Scope/ReturnProgram imports and one extra fixture path segment only. Uses existing actual owner module loans, raw wind witness and unchanged compiled programme. Original stays pending until published/default admission. C4source first file."
     },
     {
@@ -568,16 +568,16 @@
         "the native world receives bounded wind positions and doorway decisions"
       ],
       "fixturePath": "test/fixtures/nalati-titan.ts",
-      "fixtureBlob": "0d6942dc3323009542679327c721fcca314dcde0",
+      "fixtureBlob": "8332aa445e5462a305a84ffaf42a53ff635da17c",
       "changes": "Whole original numerical cases, loops, seeds, refusals and oracles retained. Only public engine imports, owner fixture paths and equivalent typed dot notation. Existing actual owner fixtures; weather witness reads exact frozen bytes with the original hash check. No default admission or engine removal before C10/C11.",
       "additionalFixtures": [
         {
           "targetPath": "test/fixtures/titanInlinePrograms.ts",
-          "targetBlob": "abd60cc446b81629d1d67b9d966c307db0ed5912"
+          "targetBlob": "ef1f333fcc52e9a7d4eee1ea9394f13a20d90cf8"
         },
         {
           "targetPath": "test/fixtures/nalati-return-modules.ts",
-          "targetBlob": "b17c225cdbfb94a97252886209aa14331caf5482"
+          "targetBlob": "58ac7cfc451173757fe01969b7b38a1a65488353"
         }
       ]
     },
@@ -850,7 +850,7 @@
         "test/fixtures/headless/nalati-titan-run.ts"
       ],
       "fixturePath": "test/fixtures/headless/nalati-titan-run.ts",
-      "fixtureBlob": "c7558e60e601be24c146bf234a22190d0b6eebd4",
+      "fixtureBlob": "31aad7bd0d8f0889b76bef223cd46d7b1c553886",
       "changes": "Whole original cases, routes, loops, seeds, real native owners, earned continuations and replay assertions retained. Public source imports and equivalent explicit presence checks; native Rapier resolves from the installed engine. Product bytes come from a normal pinned build with complete sealed source/file hashes. Local source qualification passes on exact8b2ee5a5; C10/C11 retain default admission and paired removal. Capture admission now applies the same save field order as the replay decoder.",
       "caseAdaptations": [
         {
@@ -908,20 +908,20 @@
       "sourcePath": "test/net-titan-saddle.test.ts",
       "sourceBlob": "edf9870cf385ce75ef608936f7d7c5087d07979c",
       "targetPath": "test/ci21-candidate/net-titan-saddle.test.ts",
-      "targetBlob": "563553393aca9ed5137054c397755ca1b533f730",
+      "targetBlob": "137db496a8e290f5cf807a0688580917af575c56",
       "originalTests": [
         "a rider at a gallop takes the Titan's heart to his next phase with real arrows"
       ],
       "compilerSupport": [],
       "fixturePath": "test/proof/nalati-grasslands/titanCombat.ts",
-      "fixtureBlob": "4f0b72ef0d011f08e48b9de73dccedcbb3ef14fd",
+      "fixtureBlob": "1dc20f066e3b40f3874a1159105a5ee423e4b5e2",
       "changes": "Prototype complete original native journey. Preserve every actual route, allowance, earned continuation, physical input and snapshot assertion. Public defining engine imports and owner-root paths only. No admission/completion credit until full compiler, typed lint and actual runtime pass."
     },
     {
       "sourcePath": "test/native-oracle.test.ts",
       "sourceBlob": "06d68e9e94ea5850fc9281cebbf7f0f3f5566222",
       "targetPath": "test/ci21-candidate/nalati-native-oracle.test.ts",
-      "targetBlob": "f9158e6929a95e19ef9cea4b6993b7855a44132a",
+      "targetBlob": "9f4e27844a9be7f451d8987997df54c49cf99b09",
       "originalTests": [
         "the fenced typed Nalati oracle retains every former boot byte",
         "the fenced typed Nalati oracle retains every former assembly byte"
@@ -1435,11 +1435,11 @@
     },
     {
       "targetPath": "test/fixtures/nalati-return-modules.ts",
-      "targetBlob": "b17c225cdbfb94a97252886209aa14331caf5482"
+      "targetBlob": "58ac7cfc451173757fe01969b7b38a1a65488353"
     },
     {
       "targetPath": "test/fixtures/nalati-riding-compile.mjs",
-      "targetBlob": "17949c5db69c296448fa0eb92834d7b543294445"
+      "targetBlob": "b370c3c5f6b8c85388700f85cf332e0005356b68"
     },
     {
       "targetPath": "test/fixtures/nalati-riding-loan.ts",
@@ -1547,11 +1547,11 @@
     },
     {
       "targetPath": "test/fixtures/nalati-titan-compile.mjs",
-      "targetBlob": "defb75278b5b0b87c3c5fb8d0e694d514440fe18"
+      "targetBlob": "abae77ed396a1a687cc64b917705229074b04715"
     },
     {
       "targetPath": "test/fixtures/nalati-titan.ts",
-      "targetBlob": "0d6942dc3323009542679327c721fcca314dcde0"
+      "targetBlob": "8332aa445e5462a305a84ffaf42a53ff635da17c"
     },
     {
       "targetPath": "test/fixtures/nalati-view-compile.mjs",
@@ -1643,7 +1643,7 @@
     },
     {
       "targetPath": "test/fixtures/titanInlinePrograms.ts",
-      "targetBlob": "abd60cc446b81629d1d67b9d966c307db0ed5912"
+      "targetBlob": "ef1f333fcc52e9a7d4eee1ea9394f13a20d90cf8"
     },
     {
       "targetPath": "test/fixtures/view-author-original.json",
@@ -1743,7 +1743,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-titan-native.ts",
-      "targetBlob": "6849a3a60c857c5c89a69e7672b43ae0dee493b9"
+      "targetBlob": "6d194b48cc28294be3bff5425b620a2e4a7643ce"
     },
     {
       "targetPath": "test/fixtures/nalati-verbs.ts",
@@ -1767,7 +1767,7 @@
     },
     {
       "targetPath": "test/proof/nalati-grasslands/titanCombat.ts",
-      "targetBlob": "4f0b72ef0d011f08e48b9de73dccedcbb3ef14fd"
+      "targetBlob": "1dc20f066e3b40f3874a1159105a5ee423e4b5e2"
     },
     {
       "targetPath": "test/fixtures/headless/nalati-kokpar-run.ts",
@@ -1851,7 +1851,7 @@
     },
     {
       "targetPath": "test/fixtures/headless/nalati-titan-run.ts",
-      "targetBlob": "c7558e60e601be24c146bf234a22190d0b6eebd4"
+      "targetBlob": "31aad7bd0d8f0889b76bef223cd46d7b1c553886"
     },
     {
       "targetPath": "test/proof/nalati-grasslands/titanTravel.ts",

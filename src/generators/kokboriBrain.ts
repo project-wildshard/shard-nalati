@@ -30,6 +30,9 @@ type Spec = typeof kokbori.spec;
 export interface HowlerRows { readonly spec: Spec; readonly lair: { readonly x: number; readonly z: number }; readonly strike: string }
 
 /** Nalati's howler rows: her profile, her lair and her bite's strike. */
+/** The row without its shared names (exact optional types refuse `shares: undefined`). */
+const unshared = ({ shares: _shares, ...rest }: Brain): Brain => rest;
+
 export function nalatiHowlerRows(): HowlerRows {
   const def = NALATI_ECOLOGY.elites[KOKBORI_ID];
   if (def === undefined) throw new Error('Nalati has no howler elite');
@@ -73,7 +76,7 @@ export function kokboriPost(spawn: { readonly x: number; readonly y: number; rea
 
 /** Her own names over the module's: her memory aliased `k<alias>`, the rest as the engine's helper names them. */
 export function kokboriOwnNames(brain: Brain): TimedNames {
-  const own = titanBrainNames({ ...brain, shares: undefined }), memory = new Set(brain.memory.map(slot => slot.field));
+  const own = titanBrainNames(unshared(brain)), memory = new Set(brain.memory.map(slot => slot.field));
   const rename = (book: Readonly<Record<string, string>>): Record<string, string> =>
     Object.fromEntries(Object.entries(book).map(([alias, name]) => [memory.has(name) ? `k${alias}` : alias, name]));
   return { fields: rename(own.fields), channels: rename(own.channels), signals: own.signals };
@@ -100,7 +103,7 @@ export function kokboriRowsSource(rows: HowlerRows, brain: Brain, names: TimedNa
     `export const MEM_F:usize=memory.data<i32>([${brain.memory.map(s => fid(s.field)).join(',')}]);`,
     `export const MEM_C:usize=memory.data<i32>([${brain.memory.map(s => cid(s.field)).join(',')}]);`,
     `export const MEM_I:usize=memory.data<f64>([${brain.memory.map(s => num(s.initial)).join(',')}]);`,
-    `export const VERB_C:usize=memory.data<i32>([${Array.from({ length: brain.verbs }, (_unused, i) => [verbChannel(i), ...[...ARGS].map((_arg, k) => verbChannel(i, k + 1))].join(',')).join(',')}]);`,
+    `export const VERB_C:usize=memory.data<i32>([${Array.from({ length: brain.verbs }, (_unused, i) => [verbChannel(i), ...Array.from({ length: ARGS.length }, (_arg, k) => verbChannel(i, k + 1))].join(',')).join(',')}]);`,
     `export const ${Object.entries(BRAIN_VERBS).map(([name, id]) => `V_${name}:i32=${String(id)}`).join(',')};`,
     `export const ${HOWLER_MEMORY.map(name => `M_${name}:i32=${String(slot(name))}`).join(',')};`,
     `export const ${FRAME.map(name => `F_${name.replace('.', '')}:i32=${fid(name)}`).join(',')};`,

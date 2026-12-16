@@ -5,7 +5,10 @@ import { haPort } from './haPorts';
 import { nalatiTitanBrain, titanFightRows } from './titanBrain';
 
 /** The Storm Titan and pasture programs' rows and both selected v2 modules' bytes. */
-export interface NalatiTitan { readonly programs: NalatiTitanPrograms; readonly titan: NalatiTitanModule; readonly pasture: NalatiTitanModule }
+export interface NalatiTitan { readonly programs: NalatiTitanPrograms; readonly titan: NalatiTitanModule; readonly pasture: NalatiTitanModule;
+  /** HA18: with `titan` on, the attack program's own module (its row's hash), which titan's no longer ships: the CI21
+   *  unit oracles of the fight's decisions still read it. Absent with `titan` off (`titan` is that module). */
+  readonly fight?: NalatiTitanModule }
 
 type Compile = NonNullable<ProjectGenerationContext['compileReturnProjection']>;
 const PREFIX = '/src/shards/nalati-grasslands/';
@@ -46,7 +49,7 @@ export async function nalatiTitanCompiled(compile: Compile, every: ReadonlyMap<s
   const law = await nalatiTitanBrain(compile, authored, data);
   const programs = { ...built.programs, brain: { row: law.brain, v2: law.v2 },
     compiled: { ...built.programs.compiled, attack: { source: NALATI_TITAN_MODULE, bytes: law.wasm.length, hash: law.v2.artifact.hash } } };
-  return { programs, titan: { wasm: law.wasm }, pasture: built.pasture };
+  return { programs, titan: { wasm: law.wasm }, pasture: built.pasture, fight: built.titan };
 }
 
 /** Read the titan rows back from their JSON (this module's cache envelope, or a test's compiled copy). */

@@ -161,7 +161,7 @@ export function timedRowsSource(patrol: EncounterPatrolRows, motion: EncounterSc
   lines.push(`export const MEM_F:usize=memory.data<i32>([${brain.memory.map(s => fid(s.field)).join(',')}]);`);
   lines.push(`export const MEM_C:usize=memory.data<i32>([${brain.memory.map(s => cid(s.field)).join(',')}]);`);
   lines.push(`export const MEM_I:usize=${f64s(brain.memory.map(s => s.initial))};`);
-  lines.push(`export const VERB_C:usize=memory.data<i32>([${Array.from({ length: brain.verbs }, (_v, i) => [verbChannel(i), ...[...ARGS].map((_a, k) => verbChannel(i, k + 1))].join(',')).join(',')}]);`);
+  lines.push(`export const VERB_C:usize=memory.data<i32>([${Array.from({ length: brain.verbs }, (_v, i) => [verbChannel(i), ...Array.from({ length: ARGS.length }, (_a, k) => verbChannel(i, k + 1))].join(',')).join(',')}]);`);
   lines.push(`export const ${Object.entries(BRAIN_VERBS).map(([name, id]) => `V_${name}:i32=${String(id)}`).join(',')};`);
   lines.push('export const MEM_BASE:usize=memory.data(MEMORY*8);');
   lines.push('@inline export function mem(i:i32):f64{return load<f64>(MEM_BASE+(<usize>i<<3));}');

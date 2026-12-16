@@ -131,9 +131,10 @@ export async function titanBowPilot(product:ShardFolder,host:SimHost,step:(comma
 export async function titanRidersPilot(product:ShardFolder,host:SimHost,step:(commands:readonly HeadlessCommand[])=>Promise<void>,borrowedHorseId?:string):Promise<void>{
  const titan=nalatiTitanOf(host),mount=mountedPlayerOf(host),patrol=nalatiPatrolOf(host);assert.ok(titan);assert.ok(mount);assert.ok(patrol);
  const slots=parseHeldSlots(await product.json('held/slots.json')),blade=slots.slots.find(row=>row.kind==='blade');assert.ok(blade);
- const equipment=host.adapters.get('nalati.weapons'),encounter=host.adapters.get('nalati.titan');assert.ok(equipment);assert.ok(encounter);
+ const equipment=host.adapters.get('nalati.weapons');assert.ok(equipment);
  const weapon=()=>v.parse(v.object({slot:v.string(),blade:v.object({contacts:v.number()})}),snapshotValue(equipment));
- const support=()=>v.parse(v.object({support:v.array(v.tuple([v.number(),v.string()]))}),snapshotValue(encounter)).support;
+ // HA18: the live support riders' ids, from the old fight's readout or the brain's adds (nalatiTitanOf reads either)
+ const support=()=>titan.support();
  // A real throw clears the current seat without retiring the borrowed horse.
  // Keep its entered identity across phases; never choose a replacement body.
  const head=new Vector3(),horse=borrowedHorseId===undefined?mount.horse:mount.mountables.find(body=>body.entityId===borrowedHorseId);assert.ok(horse);
@@ -145,7 +146,7 @@ export async function titanRidersPilot(product:ShardFolder,host:SimHost,step:(co
  assert.equal(weapon().slot,blade.id);
  let lastContacts=weapon().blade.contacts,lastEvade=-60;
  for(let tick=0;tick<6000&&titan.fight.phase===1;tick++){
-  const saved=support(),bodies=saved.map(([,id])=>{const body=patrol.law.riders.find(row=>row.a.entityId===id)?.a;
+  const saved=support(),bodies=saved.map(id=>{const body=patrol.law.riders.find(row=>row.a.entityId===id)?.a;
     assert.ok(body);assert.equal(host.entities.get(id),body);return body;}).filter(body=>body.alive);
   bodies.sort((a,b)=>a.position.distanceToSquared(leadPlayer(host).position)-b.position.distanceToSquared(leadPlayer(host).position));
   const target=bodies[0];
@@ -155,8 +156,8 @@ export async function titanRidersPilot(product:ShardFolder,host:SimHost,step:(co
   patrol.aimPoint(target,head);
   // Generic bodies keep their ordinary flee state; the arena's actual
   // retained rider law owns the visible charge tell. Read it without mutation.
-  const charging=titan.fight.snapshot().riders.some(({law})=>{
-    const mode=law.state.mode,time=law.state.t;if(mode===undefined||time===undefined)throw new Error('Missing real support charge observation');
+  const charging=titan.fight.riders().some(({mode,t:time})=>{
+    if(!Number.isFinite(mode)||!Number.isFinite(time))throw new Error('Missing real support charge observation');
     return mode===2||mode===1&&time>=.9;
   });
   const threatened=charging&&bodies.some(body=>body.position.distanceTo(at)<8);

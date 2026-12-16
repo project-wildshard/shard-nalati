@@ -30,7 +30,10 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // `wind`), his AS law `behaviour/windBrain.as` folded into the mounts module (windBrain.ts). Off, the mounts program is
 // byte for byte the shipped one. EliteCore still keeps his lair, record and leash from the old rows. Lane elites-2 folds
 // Aqbars' law (`behaviour/aqbarsBrain.as`, format 0.116 `elite`) in beside it (elitesFold.ts).
-const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king']);
+// sdk 0.10.15 (format 0.116.0, engine v0.1.149, lane f114): `titan`, `timed` and `elites` join, in one build (the CI21
+// candidates green with all three on). `panels` stays on: off, the build writes quests/finds.json, which format 0.117
+// refuses (lane ha22).
+const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king', 'titan', 'timed', 'elites']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
 export function haPort(port: HaPort): boolean {
