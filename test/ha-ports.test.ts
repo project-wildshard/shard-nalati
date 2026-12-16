@@ -47,19 +47,14 @@ test('panels and king are on; arms waits, which WS_HA_PORTS still switches', () 
   expect(haPort('arms')).toBe(true);
 });
 
-test('HA18: titan is off (lane f114); WS_HA_PORTS switches it on beside king, which is on', () => {
+test('HA18: titan is on beside king (sdk 0.10.15, lane f114)', () => {
   delete process.env['WS_HA_PORTS'];
-  expect(haPort('titan')).toBe(false);
-  expect(haPort('king')).toBe(true);
-  process.env['WS_HA_PORTS'] = 'titan';
   expect(haPort('titan')).toBe(true);
   expect(haPort('king')).toBe(true);
 });
 
-test('HA18: timed is off; only WS_HA_PORTS switches it on', () => {
+test('HA18: timed is on (sdk 0.10.15, lane f114)', () => {
   delete process.env['WS_HA_PORTS'];
-  expect(haPort('timed')).toBe(false);
-  process.env['WS_HA_PORTS'] = 'timed';
   expect(haPort('timed')).toBe(true);
 });
 
@@ -88,10 +83,8 @@ test('HA18 (lane nal-fights-2): timed on folds the patrol brain into the weather
   expect(new Set(Object.values(names.channels))).toEqual(new Set(frame.channels));
 });
 
-test('HA18 (lane elites): elites is off; only WS_HA_PORTS switches it on', () => {
+test('HA18 (lane elites): elites is on (sdk 0.10.15, lane f114)', () => {
   delete process.env['WS_HA_PORTS'];
-  expect(haPort('elites')).toBe(false);
-  process.env['WS_HA_PORTS'] = 'elites';
   expect(haPort('elites')).toBe(true);
 });
 
