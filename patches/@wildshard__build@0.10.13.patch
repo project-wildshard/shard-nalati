@@ -1,5 +1,5 @@
 diff --git a/dist/build.mjs b/dist/build.mjs
-index d6f62e8..b24d0da 100755
+index d6f62e8..e6d33f6 100755
 --- a/dist/build.mjs
 +++ b/dist/build.mjs
 @@ -7271,7 +7271,7 @@ var init_creatures = __esm({
@@ -64,6 +64,15 @@ index d6f62e8..b24d0da 100755
        species: id66,
        variant: id66,
        tint: v138.pipe(number167, v138.minValue(0), v138.maxValue(1))
+@@ -28645,7 +28655,7 @@ var init_nativeAssembly = __esm({
+         entrance: v167.tuple([number194, number194, number194, number194])
+       }),
+       v167.strictObject({ host: v167.literal("held.arms"), step: key28, slots: key28, speed: number194, weather: read3, input: heldInput }),
+-      v167.strictObject({ host: v167.literal("encounter.patrol"), step: key28, rows: key28, actors: key28, looks: key28, herds: key28, external: read3 }),
++      v167.strictObject({ host: v167.literal("encounter.patrol"), step: key28, rows: key28, actors: v167.exactOptional(key28), looks: key28, herds: key28, external: read3 }),
+       v167.strictObject({ host: v167.literal("boss.open-arena"), id: key28, fight: key28, geometry: key28, view: key28, groups: key28, input: arenaInput, target: key28, grants: grants2 })
+     ]);
+     names14 = v167.pipe(v167.array(key28), v167.maxLength(16));
 @@ -28674,6 +28684,10 @@ var init_nativeAssembly = __esm({
        entries: entriesSchema,
        boot: v167.exactOptional(read3),
@@ -75,7 +84,7 @@ index d6f62e8..b24d0da 100755
        // FORMAT-PRUNE FP16: a plan may name no host; each family stands from its `server/*` section
        features: v167.pipe(v167.array(feature), v167.maxLength(64))
      }));
-@@ -29236,6 +29250,16 @@ function registeredJsonContract(name36) {
+@@ -29236,6 +29250,26 @@ function registeredJsonContract(name36) {
        throw new Error("World scene JSON requires one bounded platform id");
      return worldSceneContract;
    }
@@ -83,6 +92,16 @@ index d6f62e8..b24d0da 100755
 +    if (!/^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name36))
 +      throw new Error("Crowd body JSON requires one bounded platform id");
 +    return crowdBodyContract;
++  }
++  if (name36.endsWith(".json") && name36.startsWith("actors/populations/")) {
++    if (!/^actors\/populations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name36))
++      throw new Error("Population table JSON requires one bounded platform id");
++    return populationTableContract;
++  }
++  if (name36.endsWith(".json") && name36.startsWith("world/habitats/")) {
++    if (!/^world\/habitats\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name36))
++      throw new Error("Habitat JSON requires one bounded platform id");
++    return habitatContract;
 +  }
 +  if (name36.endsWith(".json") && name36.startsWith("look/creature-books/")) {
 +    if (!/^look\/creature-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name36))
@@ -92,7 +111,7 @@ index d6f62e8..b24d0da 100755
    if (name36.endsWith(".json") && name36.startsWith("world/fields/")) {
      if (!/^world\/fields\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name36))
        throw new Error("Field JSON requires one bounded platform id");
-@@ -29569,6 +29593,14 @@ function validateRegisteredJson(name36, value5) {
+@@ -29569,6 +29603,22 @@ function validateRegisteredJson(name36, value5) {
          v178.parse(DirectorDocumentSchema, value5);
          break;
        }
@@ -104,41 +123,62 @@ index d6f62e8..b24d0da 100755
 +        v178.parse(PackedCreatureLooksSchema, value5);
 +        break;
 +      }
++      if (registeredJsonContract(name36) === populationTableContract) {
++        v178.parse(WildlifePopulationSchema, value5);
++        break;
++      }
++      if (registeredJsonContract(name36) === habitatContract) {
++        v178.parse(PopulationHabitatSchema, value5);
++        break;
++      }
        if (registeredJsonContract(name36) === fieldContract) {
          parseSceneBuffers(value5);
          break;
-@@ -29585,7 +29617,7 @@ function validateRegisteredJson(name36, value5) {
+@@ -29585,7 +29635,7 @@ function validateRegisteredJson(name36, value5) {
        throw new Error(`Unregistered JSON name: ${name36}`);
    }
  }
 -var HELD_CLASS_CONTRACTS, REGISTERED_JSON, scenePageContract, worldSceneContract, directorContract, fieldContract, placementContract, placementPageContract, placementPrefixes;
-+var HELD_CLASS_CONTRACTS, REGISTERED_JSON, scenePageContract, worldSceneContract, directorContract, creatureBookContract, crowdBodyContract, fieldContract, placementContract, placementPageContract, placementPrefixes;
++var HELD_CLASS_CONTRACTS, REGISTERED_JSON, scenePageContract, worldSceneContract, directorContract, creatureBookContract, populationTableContract, habitatContract, crowdBodyContract, fieldContract, placementContract, placementPageContract, placementPrefixes;
  var init_registeredJson = __esm({
    "../../../../../setup-pnpm/node_modules/.bin/store/v10/links/@wildshard/shard-format/0.114.0/645ba104ae4a3214a1d9f513c6e9ec69729fb2f98dfe5d6b8aa53d75c532b86f/node_modules/@wildshard/shard-format/src/format/registeredJson.ts"() {
      init_speciesActorsFile();
-@@ -29775,6 +29807,8 @@ var init_registeredJson = __esm({
+@@ -29775,6 +29825,10 @@ var init_registeredJson = __esm({
      scenePageContract = { schema: WorldScenePageSchema, source: "@wildshard/format/worldScenePages#WorldScenePageSchema" };
      worldSceneContract = { schema: WorldSceneSchema, source: "@wildshard/format/clientChannels#WorldSceneSchema" };
      directorContract = { schema: DirectorDocumentSchema, source: "@wildshard/format/directorDocument#DirectorDocumentSchema" };
 +    creatureBookContract = { schema: PackedCreatureLooksSchema, source: "@wildshard/format/speciesLooks#PackedCreatureLooksSchema" };
++    populationTableContract = { schema: WildlifePopulationSchema, source: "@wildshard/format/wildlifePopulation#WildlifePopulationSchema" };
++    habitatContract = { schema: PopulationHabitatSchema, source: "@wildshard/format/populationEnvironment#PopulationHabitatSchema" };
 +    crowdBodyContract = { schema: CrowdBodySchema, source: "@wildshard/format/speciesActorsFile#CrowdBodySchema" };
      fieldContract = { schema: SceneBuffersSchema, source: "@wildshard/format/sceneBuffers#SceneBuffersSchema" };
      placementContract = { schema: WorldScenePlacementSchema, source: "@wildshard/format/worldScenePlacement#WorldScenePlacementSchema" };
      placementPageContract = { schema: WorldScenePlacementPageSchema, source: "@wildshard/format/worldScenePlacement#WorldScenePlacementPageSchema" };
-@@ -29978,6 +30012,12 @@ var init_platformFileFamilies = __esm({
-         source: "@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema",
+@@ -29901,7 +29955,7 @@ var init_platformFileFamilies = __esm({
+         reader: "src/game/quest/pageComposition.ts"
+       },
+       {
+-        pattern: /^sim\/population-metadata\.json$/u,
++        pattern: /^(?:sim\/population-metadata|world\/habitats\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$/u,
+         schema: PopulationHabitatSchema,
+         source: "@wildshard/format/populationEnvironment#PopulationHabitatSchema",
+         reader: "src/game/shardfile/nativeAssemblyHosts.ts"
+@@ -29979,7 +30033,13 @@ var init_platformFileFamilies = __esm({
          reader: "src/game/population/wildlife.ts"
        },
-+      {
+       {
+-        pattern: /^actors\/wildlife\.json$/u,
 +        pattern: /^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,
 +        schema: CrowdBodySchema,
 +        source: "@wildshard/format/speciesActorsFile#CrowdBodySchema",
 +        reader: "src/game/population/wildlife.ts"
 +      },
-       {
-         pattern: /^actors\/wildlife\.json$/u,
++      {
++        pattern: /^(?:actors\/wildlife|actors\/populations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$/u,
          schema: WildlifePopulationSchema,
-@@ -30210,7 +30250,7 @@ var init_platformFileFamilies = __esm({
+         source: "@wildshard/format/wildlifePopulation#WildlifePopulationSchema",
+         reader: "src/game/population/wildlife.ts"
+@@ -30210,7 +30270,7 @@ var init_platformFileFamilies = __esm({
          reader: "src/game/quest/trader.ts"
        },
        {
@@ -147,7 +187,7 @@ index d6f62e8..b24d0da 100755
          schema: PackedCreatureLooksSchema,
          source: "@wildshard/format/speciesLooks#PackedCreatureLooksSchema",
          reader: "src/game/looks/speciesBook.ts"
-@@ -31543,7 +31583,11 @@ var init_server_world = __esm({
+@@ -31543,7 +31603,11 @@ var init_server_world = __esm({
        collision: exactOptional168(SettingsSchema),
        entries: SettingsSchema,
        boot: exactOptional168(SettingsSchema),
@@ -160,7 +200,7 @@ index d6f62e8..b24d0da 100755
      });
    }
  });
-@@ -36757,6 +36801,12 @@ var init_creature_mount = __esm({
+@@ -36757,6 +36821,12 @@ var init_creature_mount = __esm({
      init_creature_mount_ride();
      init_creature_skeletons();
      init_creature_volumes();
@@ -173,7 +213,7 @@ index d6f62e8..b24d0da 100755
      DEFAULT_SEAT = "seat";
      MAX_GAIT = 40;
      ZERO11 = 0;
-@@ -36779,7 +36829,29 @@ var init_creature_mount = __esm({
+@@ -36779,7 +36849,29 @@ var init_creature_mount = __esm({
            check178(rising2, "Mount gaits rise from walk to gallop")
          ),
          fly: exactOptional199(boolean137()),
@@ -204,7 +244,7 @@ index d6f62e8..b24d0da 100755
        },
        "Unknown mount field"
      );
-@@ -37060,6 +37132,7 @@ function rowRules(rows3) {
+@@ -37060,6 +37152,7 @@ function rowRules(rows3) {
    const speciesIds = new Set(rows3.species.map((s) => s.id));
    errors.push(...strikeDebrisCatalogueRules(rows3), ...creatureSizeRules(rows3.species), ...creatureMountRules(rows3.species));
    for (const s of rows3.species) if (new Set(s.variants.map((r) => r.id)).size !== s.variants.length || s.variants.some((r) => r.scale[1] > 10)) errors.push("species variants");
@@ -212,7 +252,7 @@ index d6f62e8..b24d0da 100755
    const strikeIds = /* @__PURE__ */ new Set();
    for (const strikeRow of rows3.strikes) {
      strikeIds.add(strikeRow.id);
-@@ -37259,7 +37332,13 @@ var init_rows = __esm({
+@@ -37259,7 +37352,13 @@ var init_rows = __esm({
        mount: v209.exactOptional(CreatureMountSchema),
        attackable: v209.exactOptional(CreatureAttackableSchema),
        // ONE-FORMAT OF30: a declared species may carry its view projection (Nalati's balbal guest), so no species programme holds it
@@ -227,7 +267,7 @@ index d6f62e8..b24d0da 100755
      });
      parameter = v209.union([finite324, v209.boolean(), text50, v209.pipe(v209.array(finite324), v209.maxLength(16))]);
      animationParameters = v209.record(id104, parameter);
-@@ -38260,469 +38339,925 @@ var init_body_rules = __esm({
+@@ -38260,469 +38359,925 @@ var init_body_rules = __esm({
  });
  
  // ../../../../../setup-pnpm/node_modules/.bin/store/v10/links/@wildshard/shard-format/0.114.0/645ba104ae4a3214a1d9f513c6e9ec69729fb2f98dfe5d6b8aa53d75c532b86f/node_modules/@wildshard/shard-format/src/format/encounter-brain.ts
@@ -456,9 +496,7 @@ index d6f62e8..b24d0da 100755
 +      'each entry once',
 +    ),
 +  )
- }
--function raisedHolds(row5) {
--  return row5.shape === "box" || (row5.from[0] !== row5.to[0] || row5.from[1] !== row5.to[1]) && (row5.sink ?? NONE41) < row5.radius;
++}
 +
 +const RaisedSchema                        = union([
 +  strictObject({
@@ -484,10 +522,8 @@ index d6f62e8..b24d0da 100755
 +      (row.sink ?? NONE) < row.radius)
 +  )
  }
--function memoryNames(brain2) {
--  return brain2.memory.map(
--    (slot12) => slot12.field
--  );
+-function raisedHolds(row5) {
+-  return row5.shape === "box" || (row5.from[0] !== row5.to[0] || row5.from[1] !== row5.to[1]) && (row5.sink ?? NONE41) < row5.radius;
 +
 +const FloorSchema                       = strictObject({
 +  at: tuple([coord, coord, coord]),
@@ -612,7 +648,11 @@ index d6f62e8..b24d0da 100755
 +  return brain.memory.map(
 +    (slot                             )         => slot.field,
 +  )
-+}
+ }
+-function memoryNames(brain2) {
+-  return brain2.memory.map(
+-    (slot12) => slot12.field
+-  );
 +
 +/**
 + * HA18 (0.115): a brain with `presence` reads the encounter's state (one `boss` field with a prompt's) and the day
@@ -1581,7 +1621,7 @@ index d6f62e8..b24d0da 100755
    }
  });
  
-@@ -39444,7 +39979,7 @@ function scriptedHolds(row5) {
+@@ -39444,7 +39999,7 @@ function scriptedHolds(row5) {
  function encounterRules(rows3, entities, refs2) {
    const errors = [];
    for (const row5 of rows3) {

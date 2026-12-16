@@ -846,12 +846,15 @@ index 3d34b20..027dd90 100644
      variant: string;
      tint: number;
 diff --git a/src/format/nativeAssembly.ts b/src/format/nativeAssembly.ts
-index 4687955..126f466 100644
+index 4687955..37ee762 100644
 --- a/src/format/nativeAssembly.ts
 +++ b/src/format/nativeAssembly.ts
-@@ -38,6 +38,8 @@ export type NativeAssemblyFeature =
+@@ -36,8 +36,10 @@ export type NativeAssemblyFeature =
+   | { host: 'portal.ride'; step: string; rows: NativeAssemblyRead }
+   | { host: 'boss.arena'; id: string; file: string; body: { kind: string; variant: string }; reward: string; entrance: [number, number, number, number] }
    | { host: 'held.arms'; step: string; slots: string; speed: number; weather: NativeAssemblyRead; input: { attack: string; swap: string; aim: string; pitch: string } }
-   | { host: 'encounter.patrol'; step: string; rows: string; actors: string; looks: string; herds: string; external: NativeAssemblyRead }
+-  | { host: 'encounter.patrol'; step: string; rows: string; actors: string; looks: string; herds: string; external: NativeAssemblyRead }
++  | { host: 'encounter.patrol'; step: string; rows: string; actors?: string; looks: string; herds: string; external: NativeAssemblyRead }
    | { host: 'boss.open-arena'; id: string; fight: string; geometry: string; view: string; groups: string; input: { use: string; skip: string }; target: string; grants: { item: string; count: number }[] };
 +/** HOST-AUDIT HA17 (0.119): the plan's elite roster, the `riding.elites` row's reads and settings. */
 +export interface NativeAssemblyElites { rows: NativeAssemblyRead; strikes: NativeAssemblyRead; conditions: NativeEliteConditions; projected: number }
@@ -893,6 +896,15 @@ index 4687955..126f466 100644
    features: NativeAssemblyFeature[];
  }
  
+@@ -122,7 +152,7 @@ const feature = v.variant('host', [
+   v.strictObject({ host: v.literal('boss.arena'), id: key, file: key, body: v.strictObject({ kind: key, variant: key }), reward: key,
+     entrance: v.tuple([number, number, number, number]) }),
+   v.strictObject({ host: v.literal('held.arms'), step: key, slots: key, speed: number, weather: read, input: heldInput }),
+-  v.strictObject({ host: v.literal('encounter.patrol'), step: key, rows: key, actors: key, looks: key, herds: key, external: read }),
++  v.strictObject({ host: v.literal('encounter.patrol'), step: key, rows: key, actors: v.exactOptional(key), looks: key, herds: key, external: read }),
+   v.strictObject({ host: v.literal('boss.open-arena'), id: key, fight: key, geometry: key, view: key, groups: key, input: arenaInput, target: key, grants }),
+ ]);
+ const names = v.pipe(v.array(key), v.maxLength(16));
 @@ -133,6 +163,10 @@ const collisionSchema = v.strictObject({ resolution: number, provenance: v.exact
  const provenEntries = v.strictObject({ lanes: number, steps: number, portalTransfers: number });
  const entriesSchema = v.strictObject({ walk: v.exactOptional(v.unknown()), fresh: v.exactOptional(v.strictObject({ omit: names })), proven: v.exactOptional(provenEntries) });
@@ -916,7 +928,7 @@ index 4687955..126f466 100644
    features: v.pipe(v.array(feature), v.maxLength(64)),
  }));
 diff --git a/src/format/platformFileFamilies.ts b/src/format/platformFileFamilies.ts
-index 41633a9..fc7db15 100644
+index 41633a9..ef7cb3e 100644
 --- a/src/format/platformFileFamilies.ts
 +++ b/src/format/platformFileFamilies.ts
 @@ -1,4 +1,4 @@
@@ -925,15 +937,26 @@ index 41633a9..fc7db15 100644
  import { QuestRuntimeDocumentSchema } from './questRuntime.ts';
  import { QuestStoryBindingsSchema } from './questStoryBindings.ts';
  import { PerchBodyFileSchema } from './mixedPopulation.ts';
-@@ -122,6 +122,8 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
+@@ -96,7 +96,7 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
+     source: '@wildshard/format/mixedPopulation#PerchBodyFileSchema', reader: 'src/game/population/productCreatures.ts' },
+   { pattern: /^quests\/interaction-source\.json$/u, schema: QuestInteractionSourceSchema,
+     source: '@wildshard/format/questInteractionSource#QuestInteractionSourceSchema', reader: 'src/game/quest/pageComposition.ts' },
+-  { pattern: /^sim\/population-metadata\.json$/u, schema: PopulationHabitatSchema,
++  { pattern: /^(?:sim\/population-metadata|world\/habitats\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$/u, schema: PopulationHabitatSchema,
+     source: '@wildshard/format/populationEnvironment#PopulationHabitatSchema', reader: 'src/game/shardfile/nativeAssemblyHosts.ts' },
+   { pattern: /^sim\/taming-poses\.json$/u, schema: TamingPoseFileSchema,
+     source: '@wildshard/format/populationRoster#TamingPoseFileSchema', reader: 'src/game/shardfile/nativeAssemblyHosts.ts' },
+@@ -122,7 +122,9 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
      source: '@wildshard/format/herdShelter#PopulationShelterSchema', reader: 'src/game/population/shelter.ts' },
    { pattern: /^actors\/sheep\.json$/u, schema: SpeciesActorsFileSchema,
      source: '@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema', reader: 'src/game/population/wildlife.ts' },
+-  { pattern: /^actors\/wildlife\.json$/u, schema: WildlifePopulationSchema,
 +  { pattern: /^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: CrowdBodySchema,
 +    source: '@wildshard/format/speciesActorsFile#CrowdBodySchema', reader: 'src/game/population/wildlife.ts' },
-   { pattern: /^actors\/wildlife\.json$/u, schema: WildlifePopulationSchema,
++  { pattern: /^(?:actors\/wildlife|actors\/populations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$/u, schema: WildlifePopulationSchema,
      source: '@wildshard/format/wildlifePopulation#WildlifePopulationSchema', reader: 'src/game/population/wildlife.ts' },
    // G1004: complete encounter/riding roots; original native owners stay authoritative.
+   { pattern: /^combat\/roaming\.json$/u, schema: RoamingCombatSchema,
 @@ -202,7 +204,7 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
      source: '@wildshard/format/questPageComposition#QuestPageCompositionSchema', reader: 'src/game/quest/pageComposition.ts' },
    { pattern: /^quests\/stall\.json$/u, schema: QuestTraderSchema,
@@ -944,7 +967,7 @@ index 41633a9..fc7db15 100644
    { pattern: /^look\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,173}-draw\.json$/u, schema: PosedLibrarySchema,
      source: '@wildshard/format/namedJsonContracts#PosedLibrarySchema', reader: 'src/game/looks/posedInstances.ts' },
 diff --git a/src/format/registeredJson.ts b/src/format/registeredJson.ts
-index 1e84b1b..ab557da 100644
+index 1e84b1b..3bf314a 100644
 --- a/src/format/registeredJson.ts
 +++ b/src/format/registeredJson.ts
 @@ -1,4 +1,4 @@
@@ -953,7 +976,7 @@ index 1e84b1b..ab557da 100644
  import { QuestRuntimeDocumentSchema } from './questRuntime.ts';
  import { QuestStoryBindingsSchema } from './questStoryBindings.ts';
  import { PerchBodyFileSchema } from './mixedPopulation.ts';
-@@ -323,7 +323,11 @@ export type RegisteredScenePageJsonName=`world/scene-pages/${string}.json`;
+@@ -323,7 +323,15 @@ export type RegisteredScenePageJsonName=`world/scene-pages/${string}.json`;
  export type RegisteredPlacementPageJsonName=`world/placement-pages/${string}.json`;
  export type RegisteredFieldJsonName=`world/fields/${string}.json`;
  export type RegisteredWorldSceneJsonName=`world/scenes/${string}.json`;
@@ -962,11 +985,15 @@ index 1e84b1b..ab557da 100644
 +export type RegisteredCreatureBookJsonName=`look/creature-books/${string}.json`;
 +/** HOST-AUDIT HA15 (0.119): a page herd's crowd body under any bounded id, named by the camps' `herd`. */
 +export type RegisteredCrowdBodyJsonName=`look/crowd-bodies/${string}.json`;
-+export type RegisteredSchemaJsonName=RegisteredJsonName|RegisteredCreatureBookJsonName|RegisteredCrowdBodyJsonName|RegisteredScenePageJsonName|RegisteredPlacementJsonName|RegisteredPlacementPageJsonName|RegisteredFieldJsonName|RegisteredWorldSceneJsonName;
++/** HOST-AUDIT HA15 (0.119): a population table (page wildlife rows) and its habitat under any bounded id, named by the
++ *  rows that read them (the camps' `herd.file`, an elite entry's `admission`, the bake's `owners`). */
++export type RegisteredPopulationTableJsonName=`actors/populations/${string}.json`;
++export type RegisteredHabitatJsonName=`world/habitats/${string}.json`;
++export type RegisteredSchemaJsonName=RegisteredJsonName|RegisteredCreatureBookJsonName|RegisteredCrowdBodyJsonName|RegisteredPopulationTableJsonName|RegisteredHabitatJsonName|RegisteredScenePageJsonName|RegisteredPlacementJsonName|RegisteredPlacementPageJsonName|RegisteredFieldJsonName|RegisteredWorldSceneJsonName;
  export interface RegisteredPlacementContract {
    readonly schema:typeof WorldScenePlacementSchema;
    readonly source:'@wildshard/format/worldScenePlacement#WorldScenePlacementSchema';
-@@ -344,13 +348,16 @@ export interface RegisteredWorldSceneContract {
+@@ -344,13 +352,18 @@ export interface RegisteredWorldSceneContract {
    readonly schema:typeof WorldSceneSchema;
    readonly source:'@wildshard/format/clientChannels#WorldSceneSchema';
  }
@@ -980,11 +1007,13 @@ index 1e84b1b..ab557da 100644
  const placementPageContract:RegisteredPlacementPageContract={schema:WorldScenePlacementPageSchema,source:'@wildshard/format/worldScenePlacement#WorldScenePlacementPageSchema'};
 +const creatureBookContract:RegisteredJsonContracts['look/creature-looks.json']={schema:PackedCreatureLooksSchema,source:'@wildshard/format/speciesLooks#PackedCreatureLooksSchema'};
 +export interface RegisteredCrowdBodyContract { readonly schema:typeof CrowdBodySchema; readonly source:'@wildshard/format/speciesActorsFile#CrowdBodySchema' }
++const populationTableContract:RegisteredJsonContracts['actors/wildlife.json']={schema:WildlifePopulationSchema,source:'@wildshard/format/wildlifePopulation#WildlifePopulationSchema'};
++const habitatContract:RegisteredJsonContracts['sim/population-metadata.json']={schema:PopulationHabitatSchema,source:'@wildshard/format/populationEnvironment#PopulationHabitatSchema'};
 +const crowdBodyContract:RegisteredCrowdBodyContract={schema:CrowdBodySchema,source:'@wildshard/format/speciesActorsFile#CrowdBodySchema'};
  const placementPrefixes=['world/placements/','scenes/placements/','world/foliage/','world/piers/'];
  /** Shared families use the existing defining parser, not an inferred schema.
   * Binary members keep their original independent admission. */
-@@ -381,6 +388,16 @@ export function registeredJsonContract(name:string):RegisteredJsonContract|undef
+@@ -381,6 +394,26 @@ export function registeredJsonContract(name:string):RegisteredJsonContract|undef
        throw new Error('World scene JSON requires one bounded platform id');
      return worldSceneContract;
    }
@@ -992,6 +1021,16 @@ index 1e84b1b..ab557da 100644
 +    if(!/^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name))
 +      throw new Error('Crowd body JSON requires one bounded platform id');
 +    return crowdBodyContract;
++  }
++  if(name.endsWith('.json')&&name.startsWith('actors/populations/')){
++    if(!/^actors\/populations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name))
++      throw new Error('Population table JSON requires one bounded platform id');
++    return populationTableContract;
++  }
++  if(name.endsWith('.json')&&name.startsWith('world/habitats/')){
++    if(!/^world\/habitats\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name))
++      throw new Error('Habitat JSON requires one bounded platform id');
++    return habitatContract;
 +  }
 +  if(name.endsWith('.json')&&name.startsWith('look/creature-books/')){
 +    if(!/^look\/creature-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name))
@@ -1001,12 +1040,14 @@ index 1e84b1b..ab557da 100644
    if(name.endsWith('.json')&&name.startsWith('world/fields/')){
      if(!/^world\/fields\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name))
        throw new Error('Field JSON requires one bounded platform id');
-@@ -533,6 +550,8 @@ export function validateRegisteredJson(name:string,value:unknown):void {
+@@ -533,6 +566,10 @@ export function validateRegisteredJson(name:string,value:unknown):void {
        if(registeredJsonContract(name)===worldSceneContract){parseWorldScene(value);break;}
        if(registeredJsonContract(name)===directorContract){v.parse(DirectorDocumentSchema,value);break;}
        if(registeredJsonContract(name)===fieldContract){parseSceneBuffers(value);break;}
 +      if(registeredJsonContract(name)===creatureBookContract){v.parse(PackedCreatureLooksSchema,value);break;}
 +      if(registeredJsonContract(name)===crowdBodyContract){v.parse(CrowdBodySchema,value);break;}
++      if(registeredJsonContract(name)===populationTableContract){v.parse(WildlifePopulationSchema,value);break;}
++      if(registeredJsonContract(name)===habitatContract){v.parse(PopulationHabitatSchema,value);break;}
        if(registeredJsonContract(name)===placementPageContract){parseWorldScenePlacementPage(value);break;}
        if(registeredJsonContract(name)===placementContract){parseWorldScenePlacement(value);break;}
        // J91: a server-class file's own platform family admits it; no client contract names it.

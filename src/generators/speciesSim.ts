@@ -77,6 +77,13 @@ export function crowdFile<T extends { readonly species: unknown }>(file: T): T |
   return body;
 }
 
+/** HOST-AUDIT HA15 (`creatures`, lane ha15-6): the population table (the page wildlife rows) and the habitat the bake's
+ *  owners read, under their folder homes (format 0.119), where the shard shipped `actors/wildlife.json` and
+ *  `sim/population-metadata.json`. */
+export function populationNames(): { readonly table: string; readonly habitat: string } {
+  return haPort('creatures') ? { table: 'actors/populations/grasslands.json', habitat: 'world/habitats/grasslands.json' }
+    : { table: 'actors/wildlife.json', habitat: 'sim/population-metadata.json' };
+}
 /** HOST-AUDIT HA3/HA27: the wildlife population's own plan row (moved from output.ts, lane ha15-5). */
 export const NALATI_WILDLIFE_ROW = { kind: 'population.wildlife', file: 'actors/wildlife.json', crowd: { json: 'actors/sheep.json', binary: 'actors/sheep.bin' },
   navSteer: true, publish: 'wildlife', frame: { id: 'engine.population.wildlife', after: [], before: ['engine.creatures.update'] } } as const;
@@ -84,5 +91,5 @@ export const NALATI_WILDLIFE_ROW = { kind: 'population.wildlife', file: 'actors/
  *  over the crowd body's generic names, so the page needs no `population.wildlife` row. */
 export function nalatiPageHerd(): { file: string; crowd: { json: string; binary: string }; navSteer: boolean; publish: string; frame: { id: string; after: string[]; before: string[] } } {
   const { kind: _kind, crowd: _crowd, frame, ...row } = NALATI_WILDLIFE_ROW;
-  return { ...row, crowd: { ...crowdNames() }, frame: { id: frame.id, after: [...frame.after], before: [...frame.before] } };
+  return { ...row, file: populationNames().table, crowd: { ...crowdNames() }, frame: { id: frame.id, after: [...frame.after], before: [...frame.before] } };
 }

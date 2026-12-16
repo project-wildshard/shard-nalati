@@ -15,7 +15,7 @@ import { nalatiRidingPopulation, type NalatiRidingPrograms } from './ridingRows.
 import type { NalatiTitanProgram } from './stormTitanRows.mjs';
 import { NALATI_ENVIRONMENT } from './grassEnvironment';
 import { haPort } from './haPorts';
-import { creatureBookName } from './speciesSim';
+import { creatureBookName, populationNames } from './speciesSim';
 import { EAGLE_ROCK } from './layout';
 
 function declared<T>(value: T | undefined, message: string): T { if (value === undefined) throw new Error(message); return value; }
@@ -72,7 +72,7 @@ export const NALATI_ELITE_CONDITIONS = { rules: { always: { rule: 0, phase: fals
 function nalatiNativeAssemblyPlan(nativeBake: NonNullable<NativeAssemblyPlan['bake']>['reader'] & { readonly size: number; readonly resolution: number }): NativeAssemblyPlan {
   return { kind: 'native-assembly', level: { speed: 5, authorCap: true, ground: { size: nativeBake.size, height: 0 } }, terrain: { kind: 'shard-tile', resolution: 256, size: 500 }, navigation: 'shard',
     bake: { rows: { file: 'server/physics.json' }, reader: nativeBake, ground: 'data/physics-ground.bin', colliders: ['data/physics-colliders-0.bin', 'data/physics-colliders-1.bin'], read: 'bake', keep: ['spawns'],
-      owners: { file: 'sim/population-metadata.json' }, seal: { file: 'combat/room-entry.json', path: ['room'] } },
+      owners: { file: populationNames().habitat }, seal: { file: 'combat/room-entry.json', path: ['room'] } },
     collision: { resolution: nativeBake.resolution }, entries: { walk: { lanes: 23, walk: 40, start: 249, maxTicks: 800 } },
     boot: { file: 'server/boot.json' },
     // FORMAT-PRUNE FP16d: no host row. The engine stands collision (the bake is read whole), the day (the forest weather's
@@ -92,9 +92,10 @@ export function nalatiFamilyHosts(rows: { readonly herds: string; readonly group
   // step guests), and the host row goes
   // HOST-AUDIT HA17 (lane ha17-8): `mounts` on, the plan's `hunt` names the population config and the pasture module, whose
   // AS twin answers the bodies' trample (huntTrample.ts), and the host row goes
+  // HOST-AUDIT HA17 (lane ha15-6): `mounts` on, the boot rows' `roster` is the roster's row (the engine stands it there)
   // HOST-AUDIT HA17 (lane ha17-9): `mounts` on, the plan's `elites` names the roster's four fields (format 0.119); the
   // engine stands the roster where its row stood and the readiness where `riding.elites-ready` stood, and both rows go
-  const hosts = familyHosts(rows), moved = new Set(['riding.trample', 'riding.environment', 'riding.groups', 'riding.hunt', 'riding.elites', 'riding.elites-ready']);
+  const hosts = familyHosts(rows), moved = new Set(['riding.roster', 'riding.trample', 'riding.environment', 'riding.groups', 'riding.hunt', 'riding.elites', 'riding.elites-ready']);
   return haPort('mounts') ? hosts.filter(row => !moved.has(row.host)) : hosts;
 }
 /** HOST-AUDIT HA17 (lane ha17-6): with `mounts` on, server/world's `groups`, the read the `riding.groups` row held. */
@@ -126,7 +127,7 @@ function familyHosts(rows: { readonly herds: string; readonly groups: string; re
       { host: 'riding.elites-ready' },
       // OF38d4b: no held.arms row; the engine stands the arsenal from held/slots.json (nalati.arsenal: step nalati.weapons,
       // inputs nalati.weapon.*), the sprint speed and the storm's wind rows, as this row once wrote them
-      { host: 'encounter.patrol', step: 'nalati.patrol', rows: 'combat/timed-encounters.json', actors: 'actors/sheep.json', looks: creatureBookName(), herds: rows.herds, external: { value: rows.external } },
+      { host: 'encounter.patrol', step: 'nalati.patrol', rows: 'combat/timed-encounters.json', ...haPort('creatures') ? {} : { actors: 'actors/sheep.json' }, looks: creatureBookName(), herds: rows.herds, external: { value: rows.external } },
       { host: 'boss.open-arena', id: 'nalati.titan', fight: 'combat/titan-fight.json', geometry: 'combat/titan-geometry.json', view: 'titan-view', groups: rows.groups,
         input: { use: 'nalati.titan.use', skip: 'nalati.titan.skip' }, target: 'encounter:storm-titan:heart', grants: [{ item: 'naizagai', count: 1 }, { item: 'sky-marked-saddle', count: 1 }] }];
 }
@@ -140,7 +141,10 @@ export function nalatiHostSections(pasture: NalatiTitanProgram, admission: Nalat
   // HOST-AUDIT HA17 (lane ha17-5, `mounts` on): the environment brain is the admission module's program row (the boot's)
   const { compiled: _compiled, ...admitted } = admission;
   const environment = haPort('mounts') ? { environment: { value: admitted } } : {};
-  return [['server/world', { version: 1, ...world, ...environment, ...nalatiGroupsRunner(), ...nalatiHuntPlan(pasture), ...nalatiElitesPlan() }], ['server/riding', family(host => host.startsWith('riding.'))], ['server/boss', family(host => host.startsWith('boss.'))], ['server/patrol', family(host => host === 'encounter.patrol')]];
+  return [['server/world', { version: 1, ...world, ...environment, ...nalatiGroupsRunner(), ...nalatiHuntPlan(pasture), ...nalatiElitesPlan() }],
+    // HOST-AUDIT HA17 (lane ha15-6): `mounts` on, the roster stands from the boot rows' `roster` and no riding row is left,
+    // so the family section goes with it
+    ...haPort('mounts') ? [] : [['server/riding', family(host => host.startsWith('riding.'))] as const], ['server/boss', family(host => host.startsWith('boss.'))], ['server/patrol', family(host => host === 'encounter.patrol')]];
 }
 
 /** Nalati's server-class files (J91), built from the same programs the shard file ships: a client never fetches one. */
