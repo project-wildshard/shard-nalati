@@ -1,6 +1,8 @@
 // HOST-AUDIT Z step (lane w2-nalati): ports land behind generators/haPorts.ts switches, on from the pin that reads them.
 import { afterEach, expect, test } from 'vitest';
 import { haPort } from '../src/generators/haPorts';
+import { nalatiFamilyHosts } from '../src/generators/nativeServer';
+import grassView from '../src/data/grassView.json' with { type: 'json' };
 import { AQBARS_SOURCES, ARGYMAQ_SOURCES, KOKBORI_SOURCES, BRAIN_SOURCES, TIMED_SOURCES, TITAN_SOURCES, WIND_SOURCES, withoutKing } from '../src/generators/decisionSourceInventory';
 import { readFileSync } from 'node:fs';
 import { NALATI_RIDING_SOURCES } from '../src/generators/ridingRows.mjs';
@@ -281,4 +283,21 @@ test('HA18: the Golden King\'s brain folds onto admission\'s frame, on', () => {
     expect(values.length).toBeLessThanOrEqual(256);
   }
   expect(() => joinedNames({ ...NALATI_ADMISSION_NAMES, channels: [...NALATI_ADMISSION_NAMES.channels, 'glow'] }, goldenKingNames(brain))).toThrow(/overlap/u);
+});
+
+test('HA17 (lane ha17): mounts is off; only WS_HA_PORTS switches it on', () => {
+  delete process.env['WS_HA_PORTS'];
+  expect(haPort('mounts')).toBe(false);
+  process.env['WS_HA_PORTS'] = 'mounts';
+  expect(haPort('mounts')).toBe(true);
+});
+
+test('HA17 (lane ha17): mounts on drops the riding.trample row, whose numbers are the page\'s own trail rows', () => {
+  const rows = { herds: 'herds', groups: 'groups', external: [] };
+  delete process.env['WS_HA_PORTS'];
+  const off = nalatiFamilyHosts(rows), trample = off.find(row => row.host === 'riding.trample');
+  expect(trample).toEqual({ host: 'riding.trample', id: 'nalati.trample', radius: grassView.playerRadius, strength: grassView.trail.strength, speedLimit: grassView.trail.speedLimit });
+  process.env['WS_HA_PORTS'] = 'mounts';
+  const on = nalatiFamilyHosts(rows);
+  expect(on.map(row => row.host)).toEqual(off.map(row => row.host).filter(host => host !== 'riding.trample'));
 });

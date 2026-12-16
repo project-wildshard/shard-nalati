@@ -80,7 +80,12 @@ function nalatiNativeAssemblyPlan(nativeBake: NonNullable<NativeAssemblyPlan['ba
 }
 
 /** FORMAT-PRUNE FP16d: Nalati's riding, boss and patrol hosts, each family's rows in install order, as its section holds them. */
-function nalatiFamilyHosts(rows: { readonly herds: string; readonly groups: string; readonly external: readonly unknown[] }): NativeAssemblyPlan['features'] {
+export function nalatiFamilyHosts(rows: { readonly herds: string; readonly groups: string; readonly external: readonly unknown[] }): NativeAssemblyPlan['features'] {
+  // HOST-AUDIT HA17 (lane ha17): `mounts` on, the engine tramples by the page's trail rows, and the host's row goes
+  const hosts = familyHosts(rows);
+  return haPort('mounts') ? hosts.filter(row => row.host !== 'riding.trample') : hosts;
+}
+function familyHosts(rows: { readonly herds: string; readonly groups: string; readonly external: readonly unknown[] }): NativeAssemblyPlan['features'] {
   return [{ host: 'riding.roster' },
       { host: 'riding.trample', id: 'nalati.trample', radius: 0.55, strength: 1, speedLimit: 30 }, { host: 'riding.environment', wind: { x: -0.8, z: 0.6, strength: 0.5 }, flatten: 0.85 },
       { host: 'riding.groups', rows: { file: 'server/groups.json' } },

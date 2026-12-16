@@ -2,7 +2,7 @@
 // switch, so main keeps building on the pinned sdk until the engine that reads the new rows is live. A switch is on when
 // `WS_HA_PORTS` (comma separated) names it, or when it is in ON below. ON grows at the pin that carries its reader.
 // Off, the build is byte for byte the shipped one.
-export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | 'panels' | 'sky' | 'arms' | 'king' | 'titan' | 'timed' | 'elites';
+export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | 'panels' | 'sky' | 'arms' | 'king' | 'titan' | 'timed' | 'elites' | 'mounts';
 
 // sdk 0.10.11 (format 0.112.0, engine v0.1.144): `camps` joins Wave 2. `thrown` stays off in the ride fields. `camps`
 // waited for c627501be, which v0.1.144 carries: before it, a camped page stopped at "Wildlife feature is not installed"
@@ -30,6 +30,9 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // `wind`), his AS law `behaviour/windBrain.as` folded into the mounts module (windBrain.ts). Off, the mounts program is
 // byte for byte the shipped one. EliteCore still keeps his lair, record and leash from the old rows. Lane elites-2 folds
 // Aqbars' law (`behaviour/aqbarsBrain.as`, format 0.116 `elite`) in beside it (elitesFold.ts).
+// `mounts` (HA17, lane ha17) is off: the mount primitive's rows in place of the `riding.*` hosts, one at a time. So far
+// the player's trail: no `riding.trample` row, the engine (plan/ha17) tramples by the page's own painted grass trail rows
+// (`grassView.json`, the same numbers). Off, the build is byte for byte the shipped one.
 const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
