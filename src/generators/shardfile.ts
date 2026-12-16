@@ -231,7 +231,7 @@ function withoutPostRows(declaration: Parameters<typeof parseShardfile>[0]): { h
   if (typeof look !== 'object' || look === null || !('painted' in look)) return { held: undefined, rest: declaration };
   const { post, painted, style, ...kept } = look as { post?: unknown; painted?: unknown; style?: { chain?: unknown } };
   const { chain, ...light } = style ?? {};
-  return { held: { post, painted, chain }, rest: { ...declaration as object, look: { ...kept, ...style === undefined ? {} : { style: light } } } as Parameters<typeof parseShardfile>[0] };
+  return { held: { post, painted, chain }, rest: { ...declaration, look: { ...kept, ...style === undefined ? {} : { style: light } } } as Parameters<typeof parseShardfile>[0] };
 }
 function withPostRows(shard: ReturnType<typeof parseShardfile>, held: PostHeld): ReturnType<typeof parseShardfile> {
   if (held === undefined) return shard;
@@ -248,7 +248,7 @@ function withoutColourGraphs(declaration: Parameters<typeof parseShardfile>[0]):
   const entries = Object.entries(materials), lowered = (entry: unknown): boolean => typeof entry === 'object' && entry !== null && 'lowering' in entry;
   const held = Object.fromEntries(entries.filter(([, entry]) => lowered(entry)));
   if (Object.keys(held).length === 0) return { held, rest: declaration };
-  return { held, rest: { ...declaration as object, look: { ...look as object, materials: Object.fromEntries(entries.filter(([, entry]) => !lowered(entry))) } } as Parameters<typeof parseShardfile>[0] };
+  return { held, rest: { ...declaration, look: { ...look as object, materials: Object.fromEntries(entries.filter(([, entry]) => !lowered(entry))) } } as Parameters<typeof parseShardfile>[0] };
 }
 function withColourGraphs(shard: ReturnType<typeof parseShardfile>, held: Record<string, unknown>): ReturnType<typeof parseShardfile> {
   return Object.keys(held).length === 0 ? shard : { ...shard, look: { ...shard.look, materials: { ...shard.look.materials, ...held } as typeof shard.look.materials } };
