@@ -37,7 +37,7 @@ import { nalatiDeclaredBootSpawns, nalatiHerdSpawns } from './physics';
 import { spawnGroupCamps } from '@wildshard/sdk/hostRows';
 import { nalatiDaysRow } from './dayClock';
 import { AUDIO_SCENE_FILE, haPort } from './haPorts';
-import { nalatiLookStyle } from './painterlyStyle';
+import { nalatiGroundColour, nalatiLookStyle } from './painterlyStyle';
 import { nalatiFindsBook, nalatiFindsPanel } from './finds';
 import { nalatiRiverBody } from './riverBody';
 import { goldenKingSections, goldenKingStrikes } from './goldenKingBrain';
@@ -163,7 +163,7 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
     // ONE-FORMAT OF31h3: the awake cost, engine's measured SC8 table (v0.1.19): 2.741 ms per tick with one player
     serverBudget: { ...base.serverBudget, awakeMicros: 2741, memory: base.serverBudget.memory + resident + programMemory },
     budgets: { ...base.budgets, tier: 'large', library: { ...base.budgets.library, resident: base.budgets.library.resident + viewMemory + lookResident, compressed: base.budgets.library.compressed + lookWire }, sim: { resident: files.reduce((sum, file) => sum + file.decoded + file.gpu, 0) + programMemory, compressed: files.reduce((sum, file) => sum + file.compressed, 0) + programBytes + held.compiledBytes + ridingPrograms.compiled.bytes+titanProgram.compiled.pasture.bytes+admission.compiled.bytes } },
-    look: { ...base.look, ...haPort('looks') ? { style: nalatiLookStyle() } : {}, materials: { ...base.look.materials, ...Object.fromEntries(Object.entries({ ...lookGraphs, ...presentationGraphs, 'nalati-sky-dome': skyDome }).map(([id, graph]) => [id, { family: 'graph' as const, graph }])) },
+    look: { ...base.look, ...haPort('looks') ? { style: nalatiLookStyle() } : {}, materials: { ...base.look.materials, ...Object.fromEntries(Object.entries({ ...lookGraphs, ...presentationGraphs, 'nalati-sky-dome': skyDome }).map(([id, graph]) => [id, { family: 'graph' as const, graph }])), ...haPort('looks') ? { terrain: nalatiGroundColour() } : {} },
       // HOST-AUDIT HA20: the baked grass the senses' field cover reads (grassCover.ts)
       ...grassCover === undefined ? {} : { fields: [grassCover.field] } },
     accent: 'ember', runtime: { kind: 'client-plan', cost: NALATI_RUNTIME_COST, binds: ['quests', 'ledger', 'state', 'items', 'spawns', 'modes', 'clientChannels', 'terrain', 'props'], spawns: NALATI_RUNTIME_SPAWNS },
@@ -175,10 +175,26 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
 /** ONE-FORMAT OF30: the declaration with its material graphs lowered to graph files first (the build's own D74 step, which
  *  runs after this parse), so the declared creature skins fit the 100,000 JSON nodes; with no `asset` it parses as it is. */
 function parseLowered(declaration: Parameters<typeof parseShardfile>[0], asset: ((bytes: Uint8Array) => string) | undefined): ReturnType<typeof parseShardfile> {
-  if (asset === undefined) return parseShardfile(declaration);
-  const lowered = lowerMaterialGraphs(declaration);
+  const { held, rest } = withoutColourGraphs(declaration);
+  if (asset === undefined) return withColourGraphs(parseShardfile(rest), held);
+  const lowered = lowerMaterialGraphs(rest);
   for (const [hash, bytes] of lowered.assets) if (asset(bytes) !== hash) throw new Error('Material graph file identity differs');
-  return parseShardfile(lowered.declaration);
+  return withColourGraphs(parseShardfile(lowered.declaration), held);
+}
+
+/** Lane ha7-3 (`looks`): a lowered colour graph (`look.materials` `terrain`, format 0.118) stays inline: the pinned sdk's
+ *  graph lowering would file it without its `lowering`, and format 0.114's parse has no field for it. It is held out of
+ *  both and put back as written; the build's own admission checks it. Off, there is none and nothing changes. */
+function withoutColourGraphs(declaration: Parameters<typeof parseShardfile>[0]): { held: Record<string, unknown>; rest: Parameters<typeof parseShardfile>[0] } {
+  const look: unknown = Reflect.get(declaration as object, 'look'), materials: unknown = typeof look === 'object' && look !== null ? Reflect.get(look, 'materials') : undefined;
+  if (typeof materials !== 'object' || materials === null) return { held: {}, rest: declaration };
+  const entries = Object.entries(materials), lowered = (entry: unknown): boolean => typeof entry === 'object' && entry !== null && 'lowering' in entry;
+  const held = Object.fromEntries(entries.filter(([, entry]) => lowered(entry)));
+  if (Object.keys(held).length === 0) return { held, rest: declaration };
+  return { held, rest: { ...declaration as object, look: { ...look as object, materials: Object.fromEntries(entries.filter(([, entry]) => !lowered(entry))) } } as Parameters<typeof parseShardfile>[0] };
+}
+function withColourGraphs(shard: ReturnType<typeof parseShardfile>, held: Record<string, unknown>): ReturnType<typeof parseShardfile> {
+  return Object.keys(held).length === 0 ? shard : { ...shard, look: { ...shard.look, materials: { ...shard.look.materials, ...held } as typeof shard.look.materials } };
 }
 
 /** OF30: a fresh balbal row with the guest projection; every other row as it is. */
