@@ -37,7 +37,7 @@ import { kokboriEncounter, kokboriStrikes } from './kokboriBrain';
 import { argymaqEncounter } from './argymaqBrain';
 import { weatherNames } from './weatherDecisionSource';
 import { nalatiGoldenKingPose, nalatiGoldenKingRows } from './kurganRows';
-import { NALATI_ADMISSION_NAMES, type NalatiAdmission } from './admissionProgram';
+import { nalatiAdmissionNames, type NalatiAdmission } from './admissionProgram';
 import type { CreatureLookRows } from './declaredCreatureLook';
 import { nalatiDeclaredBootSpawns, nalatiHerdSpawns } from './physics';
 import { spawnGroupCamps } from '@wildshard/sdk/hostRows';
@@ -50,7 +50,7 @@ import bossArenaRoom from '../data/bossArenaRoom.json' with { type: 'json' };
 /** HA18 (`king` on): the King's rows, as the room entry finds them by his encounter's id. */
 /** Where a fresh player stands: the shardfile's spawn and the start post a `king` build writes beside the King's. */
 export const NALATI_SPAWN = { x: 0, y: 0, z: 232, yaw: 0 } as const;
-const kingRows = (): ReturnType<typeof goldenKingSections> => goldenKingSections(nalatiGoldenKingRows(), bossArenaRoom, NALATI_ADMISSION_NAMES);
+const kingRows = (): ReturnType<typeof goldenKingSections> => goldenKingSections(nalatiGoldenKingRows(), bossArenaRoom, nalatiAdmissionNames());
 
 /** The Titan's rows a `titan` build adds (none without it): his encounter and the strike rows his brain names. */
 function titanRows(programs: NalatiTitanPrograms): { encounters: Record<string, unknown>[]; strikes: Record<string, unknown>[] } {

@@ -65,35 +65,20 @@ export const KING_DOOR_PROJECT = [
 /** Compile both programmes (`compile`: the build's return-projection compiler) from the authored `behaviour/*.as` map;
  *  returns the titan rows (attack, fire, wind, rules, compiled) and both v2 modules' bytes (no ABI-1 witness, WASM-HOST H13).
  *  `door` (HA18, `titan` on): the pasture module also answers the King's door (`KING_DOOR_SOURCE`). */
-/** HA17 (lane ha17-5, `mounts` on): the pasture module's entry when it also answers the environment brain
- *  (grassEnvironment.ts): its two signals first, then the King's door (`door`), then the module's own. */
-function grassProject(door) {
-  return [
-    `import {onSignal as numericSignal} from './pastureWind';${door?"import {isKingDoor,kingDoor} from './kingDoor';":''}import {isGrass,grassEntry} from './grassEnvironment';import {herdGroupStep} from './herdGroup';import * as core from '../sdk/as/wsV2';import {init,tick,drive} from './pack';`,
-    ` export function onSignal(signal:i32,value:f64,source:i32):void{if(isGrass(signal))grassEntry(signal);else ${door?'if(isKingDoor(signal))kingDoor();else ':''}numericSignal(signal,value,source);}`,
-    ' export function groupStep():void{if(core.parameter(2)==1){const s=i32(core.parameter(0));if(s==1)init();else if(s==2)tick();else if(s<19)drive(s-3,false);else drive(s-19,true);}else herdGroupStep();}',
-    '',
-  ].join('\n');
-}
-
-export async function nalatiTitanRows(compile, everySource, { door = false, grass } = {}) {
+export async function nalatiTitanRows(compile, everySource, { door = false } = {}) {
   const authored = withoutKing(everySource);
   const row={...source,id:'nalati.titan-combined',source:'behaviour/titanCombined.as'};
   const dual=await compile(row,{fields:registry(fields),channels:registry(channels),signals:registry(signals)},authored,{asLineCeiling:3184,projectSource:'behaviour/titanCommands.as',outputCapacity:96,worldActions:true,additional:{fields:['zzzzIntroT',...Object.keys(titanWhirlGate(8).law.initial).sort()],signals:['zzzzDismount','zzzzIgnite','zzzzIntroClock','zzzzWhirlArm','zzzzWhirlGate'],channels:['zzzzIntroT','zzzzIntroTick',...Object.keys(titanWhirlGate(8).law.initial).sort()]}});
   const program=dual.program;
-  const doorAuthored=door?new Map([...authored,['behaviour/kingDoor.as',KING_DOOR_SOURCE],['behaviour/pastureDoorProject.as',KING_DOOR_PROJECT]]):authored;
-  // HA17 (`grass`, the environment brain's AS law): its file and the entry that answers it first
-  const pastureAuthored=grass===undefined?doorAuthored:new Map([...doorAuthored,['behaviour/grassEnvironment.as',grass],['behaviour/pastureGrassProject.as',grassProject(door)]]);
-  const project=grass!==undefined?'behaviour/pastureGrassProject.as':door?'behaviour/pastureDoorProject.as':'behaviour/pastureProject.as';
-  const projectLines=grass!==undefined?grass.split('\n').length+grassProject(door).split('\n').length+(door?KING_DOOR_SOURCE.split('\n').length:0):door?KING_DOOR_SOURCE.split('\n').length+KING_DOOR_PROJECT.split('\n').length:0;
-  const pastureText=[...['pastureWind','pasture','titanWind','titanFire'].map(name=>authored.get(`behaviour/${name}.as`)),...door?[KING_DOOR_SOURCE]:[],...grass===undefined?[]:[grass]].join('\n');
+  const pastureAuthored=door?new Map([...authored,['behaviour/kingDoor.as',KING_DOOR_SOURCE],['behaviour/pastureDoorProject.as',KING_DOOR_PROJECT]]):authored;
+  const pastureText=[...['pastureWind','pasture','titanWind','titanFire'].map(name=>authored.get(`behaviour/${name}.as`)),...door?[KING_DOOR_SOURCE]:[]].join('\n');
   const names=prefix=>[...new Set([...pastureText.matchAll(new RegExp(`${prefix}\\.([A-Za-z0-9_]+)`,'g'))].map(match=>match[1]))];
   const pf=names('Field'),pc=names('Channel'),ps=names('Signal');
   const pastureSource={...source,id:'nalati.pasture-wind',source:'behaviour/pastureWind.as',reads:['field','random','radial'],fields:aliases(pf),channels:aliases(pc),signals:aliases(ps)};
   // R10b: the shared pasture programme (wind, fire, pasture; the pack and herd group profiles join it) selected as ABI v2 with
   // no ABI-1 witness shipped (WASM-HOST H13, sdk 0.9.19)
   const herd=parseGroupStepV2(herdRows),groups=parseGroupStepV2({...herd,profiles:[PACK_PROFILE]});
-  const pastureDual=await compile(pastureSource,{fields:registry(pf),channels:registry(pc),signals:registry(ps)},pastureAuthored,{asLineCeiling:3184+projectLines,projectSource:project,groups:{rows:groups,helpers:{'sdk/as/groupBankV2.herd.ts':groupBankSourceV2(0,herd.bank.length),'sdk/as/groupBankV2.pack.ts':groupBankSourceV2(0,PACK_PROFILE.bank.reduce((sum,field)=>sum+groupBankWidthV2(field),0)),'sdk/as/groupStepV2.pack.ts':groupStepSourceV2(PACK_PROFILE.columns.length,PACK_PROFILE.members),'sdk/as/groupStepV2.herd.ts':groupStepSourceV2(herd.columns.length,herd.members)}}});
+  const pastureDual=await compile(pastureSource,{fields:registry(pf),channels:registry(pc),signals:registry(ps)},pastureAuthored,{asLineCeiling:3184+(door?KING_DOOR_SOURCE.split('\n').length+KING_DOOR_PROJECT.split('\n').length:0),projectSource:door?'behaviour/pastureDoorProject.as':'behaviour/pastureProject.as',groups:{rows:groups,helpers:{'sdk/as/groupBankV2.herd.ts':groupBankSourceV2(0,herd.bank.length),'sdk/as/groupBankV2.pack.ts':groupBankSourceV2(0,PACK_PROFILE.bank.reduce((sum,field)=>sum+groupBankWidthV2(field),0)),'sdk/as/groupStepV2.pack.ts':groupStepSourceV2(PACK_PROFILE.columns.length,PACK_PROFILE.members),'sdk/as/groupStepV2.herd.ts':groupStepSourceV2(herd.columns.length,herd.members)}}});
   // The selected artifact stays binary; JSON retains only its descriptor.
   const pastureBytes=pastureDual.binary;
   const wind=pastureDual.program;

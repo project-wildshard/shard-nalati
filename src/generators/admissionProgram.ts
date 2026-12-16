@@ -6,6 +6,8 @@ import { KING_SOURCES, NALATI_DECISION_SOURCES } from './decisionSourceInventory
 import { goldenKingBrain, goldenKingNames, joinedNames } from './goldenKingBrain';
 import { nalatiGoldenKingRows } from './kurganRows';
 import bossArenaRoom from '../data/bossArenaRoom.json' with { type: 'json' };
+import { GRASS_NAMES, grassEntrySource, grassEnvironmentSource } from './grassEnvironment';
+import { haPort } from './haPorts';
 
 export interface NalatiAdmission {
   script: DecisionScriptRow; bytes: ''; v2: ReturnProjectionV2Rows;
@@ -25,6 +27,13 @@ const source={id:'nalati.admission',abi:'2.0',side:'sim',module:`blobs/wasm/${'0
 const registries={fields:registry(fields),channels:registry(channels),signals:registry(signals)};
 /** Admission's own names, which the King's brain shares when `king` is on. */
 export const NALATI_ADMISSION_NAMES={fields:[...fields].sort(),channels:[...channels].sort(),signals:[...signals].sort()};
+/** HOST-AUDIT HA17 (lane ha17-5): admission's names as the build folds them: with the environment brain's when `mounts` is
+ *  on (the King's brain shares them, so his frame is the module's). */
+export function nalatiAdmissionNames(): typeof NALATI_ADMISSION_NAMES {
+  if (!haPort('mounts')) return NALATI_ADMISSION_NAMES;
+  const join = (own: readonly string[], more: readonly string[]): string[] => [...own, ...more].sort();
+  return { fields: join(NALATI_ADMISSION_NAMES.fields, GRASS_NAMES.fields), channels: join(NALATI_ADMISSION_NAMES.channels, GRASS_NAMES.channels), signals: join(NALATI_ADMISSION_NAMES.signals, GRASS_NAMES.signals) };
+}
 /**
  * HOST-AUDIT HA18 (`king` on): the Golden King's law folds into this module (the eight-module cap is the per-level
  * instance budget). `behaviour/admissionKing.as` sends his calls (they carry `present`) to `goldenKing.as` and the rest
@@ -34,10 +43,22 @@ export const NALATI_ADMISSION_NAMES={fields:[...fields].sort(),channels:[...chan
 function kingSource(){
   const profile=nalatiGoldenKingRows().profile;
   if(profile.pattern!=='arena')throw new Error('The Golden King is an arena fight');
-  const {brain}=goldenKingBrain(profile.fight,NALATI_ADMISSION_NAMES),names=joinedNames(NALATI_ADMISSION_NAMES,goldenKingNames(brain)),{origin}=bossArenaRoom;
+  const own=nalatiAdmissionNames(),{brain}=goldenKingBrain(profile.fight,own),names=joinedNames(own,goldenKingNames(brain)),{origin}=bossArenaRoom;
   const row={...source,source:'behaviour/admissionKing.as',params:{originX:origin.x,originY:origin.y,originZ:origin.z},...names};
   const sorted=(values: Record<string, string>): ReadonlyMap<string, number> =>registry(Object.values(values));
   return {row,registries:{fields:sorted(names.fields),channels:sorted(names.channels),signals:sorted(names.signals)}};
+}
+
+/** HA17 (lane ha17-5): the row and generated files with the environment brain folded in: its names joined to the row's,
+ *  its law and the entry that answers it first (grassEnvironment.ts). `hash` keys the cache to the generated text. */
+function grassFold(row: typeof source) {
+  const law = grassEnvironmentSource(), entry = grassEntrySource(row.source);
+  const join = (names: Record<string, string>, more: readonly string[]): Record<string, string> => ({ ...names, ...aliases(more) });
+  const grassed = { ...row, source: 'behaviour/admissionGrass.as', fields: join(row.fields, GRASS_NAMES.fields), channels: join(row.channels, GRASS_NAMES.channels), signals: join(row.signals, GRASS_NAMES.signals) };
+  const sorted = (values: Record<string, string>): ReadonlyMap<string, number> => registry(Object.values(values));
+  let hash = 0x811c9dc5; for (const char of law + entry) hash = Math.imul(hash ^ (char.codePointAt(0) ?? 0), 0x01000193) >>> 0;
+  return { row: grassed, registries: { fields: sorted(grassed.fields), channels: sorted(grassed.channels), signals: sorted(grassed.signals) },
+    files: [['behaviour/grassEnvironment.as', law], ['behaviour/admissionGrass.as', entry]] as const, lines: law.split('\n').length + entry.split('\n').length, hash };
 }
 
 const record = (value: unknown): value is Readonly<Record<string, unknown>> => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -63,11 +84,15 @@ export async function nalatiAdmissionProgram(ctx: Pick<ProjectGenerationContext,
   const compileDual = ctx.compileReturnProjection;
   if (compileDual === undefined) throw new Error('Admission requires an injected projection compiler');
   const king = folded ? kingSource() : undefined;
-  const files = await ctx.cached({ id: king === undefined ? 'admission-program-v2-only' : 'admission-program-v2-king', native: true,
+  // HOST-AUDIT HA17 (lane ha17-5, `mounts` on, with the build's `king`): the environment brain folds in too (grassEnvironment.ts)
+  const grass = folded && haPort('mounts') ? grassFold(king?.row ?? source) : undefined;
+  const id = `${king === undefined ? 'admission-program-v2-only' : 'admission-program-v2-king'}${grass === undefined ? '' : `-grass-${String(grass.hash)}`}`;
+  const files = await ctx.cached({ id, native: true,
     inputs: king === undefined ? NALATI_DECISION_SOURCES : [...NALATI_DECISION_SOURCES, ...KING_SOURCES] }, async inputs => {
     const authored = new Map([...inputs].map(([name, bytes]): [string, string] => [name, decode.decode(bytes)]));
     const kingLines = KING_SOURCES.reduce((sum, name) => sum + (authored.get(name)?.split('\n').length ?? 0), 0);
-    const dual = king === undefined ? await compileDual(source, registries, authored, { asLineCeiling: 3184 })
+    const dual = grass !== undefined ? await compileDual(grass.row, grass.registries, new Map([...authored, ...grass.files]), { asLineCeiling: 3184 + kingLines + grass.lines, outputCapacity: 128 })
+      : king === undefined ? await compileDual(source, registries, authored, { asLineCeiling: 3184 })
       : await compileDual(king.row, king.registries, authored, { asLineCeiling: 3184 + kingLines, outputCapacity: 128 });
     const compiled = { source: 'behaviour/admission.generated.wasm', bytes: dual.binary.length, hash: dual.candidate.artifact.hash };
     const program = { ...dual.program, compiled };

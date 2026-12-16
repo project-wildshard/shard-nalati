@@ -83,7 +83,7 @@ function nalatiNativeAssemblyPlan(nativeBake: NonNullable<NativeAssemblyPlan['ba
 /** FORMAT-PRUNE FP16d: Nalati's riding, boss and patrol hosts, each family's rows in install order, as its section holds them. */
 export function nalatiFamilyHosts(rows: { readonly herds: string; readonly groups: string; readonly external: readonly unknown[] }): NativeAssemblyPlan['features'] {
   // HOST-AUDIT HA17 (lane ha17): `mounts` on, the engine tramples by the page's trail rows, and the host's row goes
-  // HOST-AUDIT HA17 (lane ha17-5): `mounts` on, the environment is a brain in the pasture module (grassEnvironment.ts),
+  // HOST-AUDIT HA17 (lane ha17-5): `mounts` on, the environment is a brain in the admission module (grassEnvironment.ts),
   // named by the plan's `environment`, and its host row goes
   const hosts = familyHosts(rows);
   return haPort('mounts') ? hosts.filter(row => row.host !== 'riding.trample' && row.host !== 'riding.environment') : hosts;
@@ -111,8 +111,9 @@ export function nalatiHostSections(pasture: NalatiTitanProgram, admission: Nalat
   const hosts = nalatiFamilyHosts({ herds: constants.nativeTaming.herds, groups: constants.nativePopulation.groups, external: constants.pageElites.borrowed });
   const family = (owns: (host: string) => boolean) => ({ version: 1, hosts: hosts.filter(row => owns(row.host)) });
   const { kind: _kind, features: _features, ...world } = nalatiNativeAssemblyPlan(constants.nativeBake);
-  // HOST-AUDIT HA17 (lane ha17-5, `mounts` on): the environment brain is the pasture module's program row
-  const environment = haPort('mounts') ? { environment: { value: pasture } } : {};
+  // HOST-AUDIT HA17 (lane ha17-5, `mounts` on): the environment brain is the admission module's program row (the boot's)
+  const { compiled: _compiled, ...admitted } = admission;
+  const environment = haPort('mounts') ? { environment: { value: admitted } } : {};
   return [['server/world', { version: 1, ...world, ...environment }], ['server/riding', family(host => host.startsWith('riding.'))], ['server/boss', family(host => host.startsWith('boss.'))], ['server/patrol', family(host => host === 'encounter.patrol')]];
 }
 
