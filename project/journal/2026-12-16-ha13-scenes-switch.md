@@ -11,3 +11,11 @@ Schema are the same. The server finds the field through the row's `file`
 the giant plan line in `output.ts` is untouched; the blob line changes by
 one token. Off, the build is the shipped one. `scenes` needs format 0.118
 (the row and the folder) and the engine that installs it.
+
+## The dressing row
+
+With `scenes` on, the fieldless `world.dressing` row also goes. The
+engine (plan/ha13 4525b0a54) stands the dressing from `world/scenes`'
+`dressing` tiers, which the plan already declares, so the row said
+nothing new. The build then differs from the meadow-only `on` in that
+row alone, in both plans.

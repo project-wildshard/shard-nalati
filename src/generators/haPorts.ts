@@ -14,6 +14,7 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
   | 'looks'
   // lane ha13, off: `scenes` (HA13) names the meadow's grass by the generic `world.grass-field` row and moves its field
   // to `world/population-fields/grasslands.json` (format 0.118); it waits for the engine that installs the row (plan/ha13).
+  // It also drops the fieldless `world.dressing` row: that engine stands the dressing from `world/scenes`' `dressing` tiers.
   | 'scenes';
 
 // sdk 0.10.11 (format 0.112.0, engine v0.1.144): `camps` joins Wave 2. `thrown` stays off in the ride fields. `camps`
@@ -101,9 +102,10 @@ export function withShapeBook<T extends { construction: { prelude: { draws: stri
 export function populationFieldFile(): string {
   return haPort('scenes') ? 'world/population-fields/grasslands.json' : 'world/meadow.json';
 }
-/** HOST-AUDIT HA13 (switch `scenes`, lane ha13): the plan's rows with the meadow row as the generic grass row, in place. */
+/** HOST-AUDIT HA13 (switch `scenes`, lane ha13): the plan's rows with the meadow row as the generic grass row, in place,
+ *  and no `world.dressing` row (the engine stands it from the scene tiers). */
 export function scenesPlanRows<Row extends { readonly kind: string }>(rows: readonly Row[]): Row[] {
   if (!haPort('scenes')) return [...rows];
   // the row's own shape moves to its successor kind; Row stays the plan row type the caller spreads into the plan
-  return rows.map(row => row.kind === 'world.meadow' ? { kind: 'world.grass-field', file: populationFieldFile() } as unknown as Row : row);
+  return rows.filter(row => row.kind !== 'world.dressing').map(row => row.kind === 'world.meadow' ? { kind: 'world.grass-field', file: populationFieldFile() } as unknown as Row : row);
 }
