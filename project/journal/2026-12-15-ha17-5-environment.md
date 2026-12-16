@@ -10,4 +10,7 @@ The frame grows by 2 fields, 4 channels and 2 signals; still 8 modules.
 
 Build env: both patches gain format plan/ha17-5's `environment` (the plan
 and the server/world section), by `pnpm patch`; the bundled build.mjs copy
-by hand. Off, nothing the build writes moves.
+by hand. The bundled riding/session schema also gains ha17-3's optional
+`profile` and `roads`: without it a fresh install refuses even 66b5246's off
+build ("Registered JSON requires its exact defining format contract:
+riding/session.json"), so the base build used this toolchain too. Off, nothing the build writes moves.

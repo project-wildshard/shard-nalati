@@ -25,7 +25,7 @@ packageExtensionsChecksum: sha256-2iR/tyewmKRF8HKl4DUgPzXpMtk7WkFFvrGnilKna/k=
 
 patchedDependencies:
   '@wildshard/build@0.10.13':
-    hash: 6f8d380cf8c6de84b18a64e754d56b0b8e38904470e3ade98e9eebf6c4c30542
+    hash: 64ad96763c54ea4770b1a67f4f7517f47dc430f8fc59c8984883c0707992cb80
     path: patches/@wildshard__build@0.10.13.patch
   '@wildshard/shard-format@0.114.0':
     hash: ea5eee64e4b490847b52cba0c26d28cb11e1f5fa1475169319d4c2a4ef38db14
@@ -37,7 +37,7 @@ importers:
     dependencies:
       '@wildshard/build':
         specifier: 0.10.13
-        version: 0.10.13(patch_hash=6f8d380cf8c6de84b18a64e754d56b0b8e38904470e3ade98e9eebf6c4c30542)(@types/node@24.3.1)(@wildshard/engine@0.1.147(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2)))(three@0.186.0)(typescript@6.0.3)
+        version: 0.10.13(patch_hash=64ad96763c54ea4770b1a67f4f7517f47dc430f8fc59c8984883c0707992cb80)(@types/node@24.3.1)(@wildshard/engine@0.1.147(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2)))(three@0.186.0)(typescript@6.0.3)
       '@wildshard/cli':
         specifier: 0.10.13
         version: 0.10.13(@types/node@24.3.1)(@wildshard/engine@0.1.147(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2)))(three@0.186.0)(typescript@6.0.3)
@@ -1732,7 +1732,7 @@ snapshots:
 
   '@vitest/spy@5.0.1': {}
 
-  '@wildshard/build@0.10.13(patch_hash=6f8d380cf8c6de84b18a64e754d56b0b8e38904470e3ade98e9eebf6c4c30542)(@types/node@24.3.1)(@wildshard/engine@0.1.147(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2)))(three@0.186.0)(typescript@6.0.3)':
+  '@wildshard/build@0.10.13(patch_hash=64ad96763c54ea4770b1a67f4f7517f47dc430f8fc59c8984883c0707992cb80)(@types/node@24.3.1)(@wildshard/engine@0.1.147(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2)))(three@0.186.0)(typescript@6.0.3)':
     dependencies:
       '@gltf-transform/core': 4.5.0
       '@gltf-transform/extensions': 4.5.0
@@ -1762,7 +1762,7 @@ snapshots:
 
   '@wildshard/cli@0.10.13(@types/node@24.3.1)(@wildshard/engine@0.1.147(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2)))(three@0.186.0)(typescript@6.0.3)':
     dependencies:
-      '@wildshard/build': 0.10.13(patch_hash=6f8d380cf8c6de84b18a64e754d56b0b8e38904470e3ade98e9eebf6c4c30542)(@types/node@24.3.1)(@wildshard/engine@0.1.147(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2)))(three@0.186.0)(typescript@6.0.3)
+      '@wildshard/build': 0.10.13(patch_hash=64ad96763c54ea4770b1a67f4f7517f47dc430f8fc59c8984883c0707992cb80)(@types/node@24.3.1)(@wildshard/engine@0.1.147(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2)))(three@0.186.0)(typescript@6.0.3)
       '@wildshard/dev': 0.10.13(@types/node@24.3.1)(three@0.186.0)(typescript@6.0.3)
       '@wildshard/upload': 0.10.13(typescript@6.0.3)
     transitivePeerDependencies:
@@ -1807,7 +1807,7 @@ snapshots:
       '@loaders.gl/textures': 4.5.3(@loaders.gl/core@4.5.3)
       '@types/three': 0.186.0
       '@typescript/typescript6': 6.0.2
-      '@wildshard/build': 0.10.13(patch_hash=6f8d380cf8c6de84b18a64e754d56b0b8e38904470e3ade98e9eebf6c4c30542)(@types/node@24.3.1)(@wildshard/engine@0.1.147(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2)))(three@0.186.0)(typescript@6.0.3)
+      '@wildshard/build': 0.10.13(patch_hash=64ad96763c54ea4770b1a67f4f7517f47dc430f8fc59c8984883c0707992cb80)(@types/node@24.3.1)(@wildshard/engine@0.1.147(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2)))(three@0.186.0)(typescript@6.0.3)
       '@wildshard/engine': 0.1.147(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2))
       '@wildshard/format': '@wildshard/shard-format@0.114.0(patch_hash=ea5eee64e4b490847b52cba0c26d28cb11e1f5fa1475169319d4c2a4ef38db14)(typescript@6.0.3)'
       '@wildshard/kit': 0.10.13(@wildshard/sdk@0.10.13(@types/node@24.3.1)(@wildshard/engine@0.1.147(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2)))(three@0.186.0)(typescript@6.0.3))(typescript@6.0.3)

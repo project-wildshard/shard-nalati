@@ -1,7 +1,18 @@
 diff --git a/dist/build.mjs b/dist/build.mjs
-index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..2573bb8cc527ac53fa5a9fef0dc06554fb8f28fd 100755
+index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..27c758802b9442131d2e81c8208667bdbc549a65 100755
 --- a/dist/build.mjs
 +++ b/dist/build.mjs
+@@ -23751,8 +23751,8 @@ var init_riding = __esm({
+         initial: v106.record(v106.string(), v106.number()),
+         reins: ReinPresentationSchema
+       }),
+-      profile: v106.strictObject({ speeds: v106.strictObject({ walk: v106.number(), trot: v106.number(), canter: v106.number(), gallop: v106.number() }), thrownDamage: v106.number(), thrownLabel: v106.string() }),
+-      roads: v106.array(v106.array(v106.tuple([v106.number(), v106.number()]))),
++      profile: v106.exactOptional(v106.strictObject({ speeds: v106.strictObject({ walk: v106.number(), trot: v106.number(), canter: v106.number(), gallop: v106.number() }), thrownDamage: v106.number(), thrownLabel: v106.string() })),
++      roads: v106.exactOptional(v106.array(v106.array(v106.tuple([v106.number(), v106.number()])))),
+       rest: v106.strictObject({ ...point14.entries, face: point14 }),
+       taming: v106.strictObject({ binding: PageTamingBindingSchema, rail: point14 }),
+       naming: v106.strictObject({ panel: PanelDefinitionSchema, action: v106.string(), maximum: v106.pipe(v106.number(), v106.integer(), v106.minValue(1), v106.maxValue(128)), notice: v106.string(), bondedFeat: v106.string() }),
 @@ -26090,7 +26090,7 @@ var init_mountedSpecimenRows = __esm({
      MountedSpecimenSchema = v138.pipe(v138.unknown(), v138.check(isJsonData), v138.strictObject({
        model: SpecimenModelMetadataSchema,
