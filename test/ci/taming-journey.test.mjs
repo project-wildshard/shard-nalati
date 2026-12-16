@@ -207,15 +207,12 @@ export async function earnTameKokparTitan(t, finish) {
       console.log(`kokpar ${JSON.stringify({ startTick: start, pickupTick, wonTick, topSpeed: Math.round(topSpeed * 10) / 10, closest: Math.round(closest * 100) / 100, snatched, goat: goat(), elapsedMs: Math.round(performance.now() - begun) })}`);
     });
     await t.test('mounted: the earned tulpar wakes the Storm Titan', async () => {
-      const { openArenaOf } = await import('@wildshard/sdk/internal/engine/game/boss/openArenaNative');
       const { actRoutes } = await import('@wildshard/sdk/internal/engine/sim/actRoutes');
       const { createSimSnapshotSerializer, snapshotSimHostBytes } = await import('@wildshard/sdk/headless/sim/snapshot');
-      // HA18: with `titan` on the Titan is an encounter brain and the old fight's owner (`openArenaOf`) stands only on
-      // an off build. Both answer the reads below: `nalati.titan` (the boss), the tie route, and the lines (the brain's
-      // in its host half, `nalati.titan.host`).
-      const arena = openArenaOf(host), brain = arena === undefined;
+      // HA18: with `titan` on the Titan is an encounter brain (engine 0.1.151 has no old open-arena owner): the boss
+      // is `nalati.titan`, the tie route, and the lines in the brain's host half, `nalati.titan.host`.
       const state = () => JSON.parse(host.adapters.get('nalati.titan').snapshot());
-      const lines = () => brain ? JSON.parse(host.adapters.get('nalati.titan.host').snapshot()).toasts : state().toasts;
+      const lines = () => JSON.parse(host.adapters.get('nalati.titan.host').snapshot()).toasts;
       const toward = (x, z) => {
         const dx = x - player.position.x, dz = z - player.position.z, distance = Math.hypot(dx, dz);
         const target = Math.atan2(dx, dz), delta = Math.atan2(Math.sin(mounted.body.heading - target), Math.cos(mounted.body.heading - target));
@@ -246,21 +243,14 @@ export async function earnTameKokparTitan(t, finish) {
       const routes = actRoutes(host); assert.ok(routes.climate);
       routes.climate({ op: 'mode', name: 'storm', at: -1 });
       const press = { kind: 'script', actorId: 'nalati.titan.use', value: 1 };
-      if (brain) {
-        // the brain's law ties only in a storm, at the strip's prompt (the arena anchor, 3 m north of the cairn): the
-        // rider walks the last metres to it pressing, as a player holds the prompt, until the storm comes and it ties
-        let tied = false;
-        for (let tick = 0; tick < 1200 && !tied; tick++) {
-          const leg = toward(-30, -42);
-          step([leg.distance < 2.5 ? stop() : { ...leg.command, sprint: false }, press]); tied = routes.tied();
-        }
-        assert.equal(tied, true, 'The mounted prompt earns the tied encounter in the storm');
-      } else {
-        for (let tick = 0; tick < 600 && !arena.storm(); tick++) step([stop()]);
-        assert.equal(arena.storm(), true, 'The admitted Storm setting produces actual storm weather');
-        step([stop(), press]);
-        assert.equal(routes.tied(), true, 'The mounted prompt earns the tied encounter');
+      // the brain's law ties only in a storm, at the strip's prompt (the arena anchor, 3 m north of the cairn): the
+      // rider walks the last metres to it pressing, as a player holds the prompt, until the storm comes and it ties
+      let tied = false;
+      for (let tick = 0; tick < 1200 && !tied; tick++) {
+        const leg = toward(-30, -42);
+        step([leg.distance < 2.5 ? stop() : { ...leg.command, sprint: false }, press]); tied = routes.tied();
       }
+      assert.equal(tied, true, 'The mounted prompt earns the tied encounter in the storm');
       for (let tick = 0; tick < 120 && state().boss.state === 'armed'; tick++) step([stop()]);
       assert.equal(state().boss.state, 'intro', 'The real strip press starts the Titan intro');
       assert.ok(lines().includes('The strip snaps in the wind — JEL ATA wakes'));

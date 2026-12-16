@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
-const { questSource } = await import('./quest-source.mjs');
+const { questSource, authoredQuests } = await import('./quest-source.mjs');
 
 const { loadHeadlessFolder } = await import('@wildshard/sdk/headless/host/headlessFolder');
 const { openWorldAdapter } = await import('@wildshard/sdk/internal/engine/host/openWorld');
@@ -32,7 +32,7 @@ function routeFor(slug, spawn) {
 
 for (const slug of products) test(`${slug}: enters and walks 1800 actual authored-route ticks`, {timeout:9500}, async () => {
   const started = performance.now(), directory = resolve('out', slug), product = await loadHeadlessFolder(directory), shard = product.shardfile;
-  assert.deepEqual(shard.quests,questSource(slug),'The real product must preserve its authored quest inventory');
+  assert.deepEqual(authoredQuests(shard.quests),questSource(slug),'The real product must preserve its authored quest inventory');
   const descriptor = outputDescriptor(shard); assert.ok(descriptor);
   const declared = shard.runtime === null && !product.has('sim/runtime-plan');
   const assets = new Map(descriptor.index.files.filter(file => declared || serverReadsFile(file,shard.terrain?.collider) && (file.name === undefined || file.kind === 'wasm' || file.kind === 'tile'))
