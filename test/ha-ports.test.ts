@@ -5,7 +5,7 @@ import { nalatiFamilyHosts, nalatiGroupsRunner, nalatiHuntPlan } from '../src/ge
 import { huntTrampleSource, HUNT_TRAMPLE_SLOTS } from '../src/generators/huntTrample';
 import { grassEnvironmentSource, NALATI_ENVIRONMENT } from '../src/generators/grassEnvironment';
 import { nalatiTamingPoseFiles } from '../src/generators/tamingPoseRows';
-import { CREATURE_BOOK, creatureBookName, withLookBones, withSpeciesSims } from '../src/generators/speciesSim';
+import { CREATURE_BOOK, NALATI_WILDLIFE_ROW, creatureBookName, crowdFile, crowdNames, nalatiPageHerd, withLookBones, withSpeciesSims } from '../src/generators/speciesSim';
 import { nalatiMountSession } from '../src/generators/clientRiding';
 import reins from '../src/data/reins.json' with { type: 'json' };
 import namePanel from '../src/data/namePanel.json' with { type: 'json' };
@@ -412,4 +412,25 @@ test('HA15 creatures: the look book is look/creature-books/grasslands, holding e
   expect(() => withLookBones({ rows: [{ kind: 'unicorn', skeleton: 'u.v1' }] }, presentation)).toThrow('Look unicorn has no packed skeleton');
   const clash = { rows: [{ kind: 'horse', skeleton: 'one.v1' }, { kind: 'wolf', skeleton: 'one.v1' }] };
   expect(() => withLookBones(clash, presentation)).toThrow('Skeleton one.v1 differs between looks');
+});
+
+test('HA15 creatures (ha15-5): the camps\' page herd over the crowd body, rows with `directed`, the book with `program`; off, as shipped', () => {
+  const presentation = { packedBodies: { skeletons: [{ bones: [{ name: 'body', parent: null, pos: [0, 1, 0] }] }], rows: [{ kind: 'horse', variant: 'horse:bay', skeleton: 0 }] },
+    lookBook: { program: { module: 'species' }, rows: [{ family: 'horse', metadata: { kind: 'ghost-rider', variants: [{ id: 'bay' }] }, variants: { bay: { body: 'horse:bay' } },
+      directed: { signal: 'patrolMotion' } }] } };
+  const looks = () => ({ poses: {}, rows: [{ kind: 'ghost-rider', skeleton: 'horse.v1' }] });
+  const rows = () => ({ species: [{ kind: 'ghost-rider' }] as { kind: string; directed?: unknown }[] });
+  const file = { species: presentation, page: {}, draws: [], pivots: [], parts: [], radius: 1 };
+  delete process.env['WS_HA_PORTS'];
+  expect(crowdNames()).toEqual({ json: 'actors/sheep.json', binary: 'actors/sheep.bin' });
+  expect(crowdFile(file)).toBe(file);
+  expect(withSpeciesSims(rows(), presentation)).toEqual(rows());
+  process.env['WS_HA_PORTS'] = 'creatures';
+  expect(crowdNames()).toEqual({ json: 'look/crowd-bodies/sheep.json', binary: 'look/crowd-bodies/sheep.bin' });
+  expect(crowdFile(file)).toEqual({ page: {}, draws: [], pivots: [], parts: [], radius: 1 });
+  expect(withSpeciesSims(rows(), presentation).species[0]?.directed).toEqual({ signal: 'patrolMotion' });
+  expect(withLookBones(looks(), presentation)).toMatchObject({ program: { module: 'species' } });
+  const { kind: _kind, ...row } = NALATI_WILDLIFE_ROW;
+  expect(nalatiPageHerd()).toEqual({ ...row, crowd: crowdNames() });
+  delete process.env['WS_HA_PORTS'];
 });

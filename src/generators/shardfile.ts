@@ -42,6 +42,7 @@ import type { CreatureLookRows } from './declaredCreatureLook';
 import { nalatiDeclaredBootSpawns, nalatiHerdSpawns } from './physics';
 import { spawnGroupCamps } from '@wildshard/sdk/hostRows';
 import { nalatiDaysRow } from './dayClock';
+import { nalatiPageHerd } from './speciesSim';
 import { haPort } from './haPorts';
 import { nalatiFindsBook, nalatiFindsPanel } from './finds';
 import { nalatiRiverBody } from './riverBody';
@@ -178,8 +179,9 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
       // HOST-AUDIT HA9 (switch `weather`): the steppe sky's climate row, its program Nalati's (climateProgram.ts)
       ...haPort('weather') ? { weather: [...base.rows.weather, nalatiClimateRow()] } : {}, species: [...base.rows.species, ...withGuestProjection(creatureLooks?.species ?? [], guestProjection)], looks: [...base.rows.looks, ...creatureLooks?.looks ?? []] },
     // HOST-AUDIT HA15 (switch `camps`): each herd of the boot rows is one camp with a point per body
-    creatures: creatureLooks !== undefined && haPort('camps') ? { ...base.creatures, ...herdCamps(), population: CAMP_POPULATION }
-      : { ...base.creatures, spawns: creatureLooks === undefined ? [] : nalatiDeclaredBootSpawns() },
+    // HOST-AUDIT HA15 (switch `creatures`, lane ha15-5): the camps declare the page herd (`herd`), so no plan row stands it
+    creatures: { ...creatureLooks !== undefined && haPort('camps') ? { ...base.creatures, ...herdCamps(), population: CAMP_POPULATION }
+      : { ...base.creatures, spawns: creatureLooks === undefined ? [] : nalatiDeclaredBootSpawns() }, ...haPort('creatures') ? { herd: nalatiPageHerd() } : {} },
     tiles: renderTiles.tiles, props: renderTiles.props,
     // HOST-AUDIT HA10 (switch `water`): the Kunes is a declared stream body, paired with its `world.water` draw row by id
     ...haPort('water') ? { water: [nalatiRiverBody(), ...base.water] } : {},

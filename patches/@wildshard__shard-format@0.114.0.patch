@@ -304,6 +304,42 @@ index ff1f6b84fcaf7001dc254cdc468e0e2ee5b7e699..e99ef197c31d9426b7c44cd82d58e578
 +export type { CreatureMount, CreatureMountInput, MountGaits }
  export type { MountRelease } from './creature-mount-ride.ts'
  export { CreatureMountSchema, DEFAULT_SEAT, creatureMountRules }
+diff --git a/src/format/creatures.ts b/src/format/creatures.ts
+index f4cd06566eb906aae7f3b194d57cfe3cc6732548..0a9a849916a1862e5722e10e2fb0bce89b82adff 100644
+--- a/src/format/creatures.ts
++++ b/src/format/creatures.ts
+@@ -110,8 +110,19 @@
+ /** HA8 (G12): a placed row's optional tags, declared in `world/tags`. */
+ const placeTags = v.exactOptional(PlaceTagListSchema);
+ const spawn = v.strictObject({ leash: v.exactOptional(LeashSchema), tags: placeTags, place: v.exactOptional(PlaceIdSchema), hold: v.exactOptional(hold), perchBody: v.exactOptional(id), group: v.exactOptional(id), rank: v.exactOptional(rank), count: v.exactOptional(count), when: v.exactOptional(when), phaseOffset: v.optional(phase), home: v.optional(CreatureHomeSchema), respawn: v.optional(respawn), respawnWhen: v.exactOptional(respawnWhen), id, species: speciesId, variant: id, brain: v.nullable(id), strike: v.nullable(id), seed: v.pipe(finite, v.integer(), v.minValue(0), v.maxValue(0xffffffff)), scale: v.pipe(finite, v.minValue(0.1), v.maxValue(10)), at: v.tuple([coord, coord, coord]), yaw: finite });
++const frameId = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9.:-]*$/u), v.maxLength(ID_LENGTH));
++const frameIds = v.pipe(v.array(frameId), v.maxLength(16));
++const crowdJson = v.pipe(v.string(), v.regex(/^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u));
++const crowdBin = v.pipe(v.string(), v.regex(/^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.bin$/u));
++/** HOST-AUDIT HA15 (0.119): the page herd the camps' page draws (its wildlife rows, its crowd body and binary under
++ *  `look/crowd-bodies/<id>`, nav steering, the object it publishes and its frame's place), where a shard declared it as
++ *  a `population.wildlife` client plan row over `actors/sheep.json` and `actors/sheep.bin`. */
++export const PageHerdSchema: v.GenericSchema<PageHerd, PageHerd> = v.strictObject({ file: v.pipe(v.string(), v.minLength(1), v.maxLength(256)),
++  crowd: v.strictObject({ json: crowdJson, binary: crowdBin }), navSteer: v.boolean(), publish: v.exactOptional(frameId),
++  frame: v.strictObject({ id: frameId, after: frameIds, before: frameIds }) });
++export interface PageHerd { file: string; crowd: { json: string; binary: string }; navSteer: boolean; publish?: string; frame: { id: string; after: string[]; before: string[] } }
+ /** Pure-data creature archetypes and stable spawn layouts, expanded before the local sim boots. */
+-export const CreaturesSchema: v.GenericSchema<ShardCreaturesInput, ShardCreatures> = v.pipe(v.strictObject({ perchBodies: v.exactOptional(CreaturePerchBodiesSchema), brains: v.pipe(v.array(v.variant('kind', [brain, SkirmisherSchema, GuardianSchema, PerchHunterSchema, ScriptBrainSchema, RamGrazerSchema, ChallengeGrazerSchema, OrbitDiverSchema, PatrolDiverSchema, BurstFlyerSchema, GrazerSchema, DiverSchema, GuardianPatternsSchema, StalkerSchema])), v.maxLength(64)), groups: v.optional(v.pipe(v.array(GroupBrainSchema), v.maxLength(64)), []), patrols: v.exactOptional(CreaturePatrolsSchema), population: v.exactOptional(PopulationSchema), camps: v.exactOptional(CampsSchema), limbPoses: v.exactOptional(LimbPosesSchema), schedule: v.exactOptional(BodyScheduleSchema), spawns: v.pipe(v.array(spawn), v.maxLength(10000)) }),
++export const CreaturesSchema: v.GenericSchema<ShardCreaturesInput, ShardCreatures> = v.pipe(v.strictObject({ perchBodies: v.exactOptional(CreaturePerchBodiesSchema), brains: v.pipe(v.array(v.variant('kind', [brain, SkirmisherSchema, GuardianSchema, PerchHunterSchema, ScriptBrainSchema, RamGrazerSchema, ChallengeGrazerSchema, OrbitDiverSchema, PatrolDiverSchema, BurstFlyerSchema, GrazerSchema, DiverSchema, GuardianPatternsSchema, StalkerSchema])), v.maxLength(64)), groups: v.optional(v.pipe(v.array(GroupBrainSchema), v.maxLength(64)), []), patrols: v.exactOptional(CreaturePatrolsSchema), population: v.exactOptional(PopulationSchema), camps: v.exactOptional(CampsSchema), limbPoses: v.exactOptional(LimbPosesSchema), schedule: v.exactOptional(BodyScheduleSchema), herd: v.exactOptional(PageHerdSchema), spawns: v.pipe(v.array(spawn), v.maxLength(10000)) }),
+ v.check((c) => creatureRules(c).length === 0 && patrolsAdmitted(c.patrols ?? [], c.spawns, c.groups), 'creature reference rules'));
+ /** Validated brain parameters and spawn layout, with no rig or runtime closure. */
+ 
+@@ -217,8 +228,8 @@
+ export interface CreatureBodyRecipeRowsInput { actions?: CreatureMemoryActionsRowsInput; offset?: { field: string; from: number; to: number; }; kind: 'animal'; motion: 'ground' | 'flight'; attack: 'keeper' | 'unlimited'; stunned: 'none' | 'look-hold'; contact: ({ kind: 'environment'; halfArc: number; }) | ({ kind: 'actor'; halfArc: number; move: string; }); }
+ export interface CreatureBodyRecipeRows { actions?: CreatureMemoryActionsRows; offset?: { field: string; from: number; to: number; }; kind: 'animal'; motion: 'ground' | 'flight'; attack: 'keeper' | 'unlimited'; stunned: 'none' | 'look-hold'; contact: ({ kind: 'environment'; halfArc: number; }) | ({ kind: 'actor'; halfArc: number; move: string; }); }
+ // oxlint-disable-next-line typescript/consistent-type-definitions -- Valibot's readonly defaults need the alias's implicit dictionary compatibility.
+-export type ShardCreaturesInput = { perchBodies?: CreaturePerchBodyInput[]; brains: (({ id: string; kind: 'pursue'; awareRadius: number; leashRadius: number; speed: number; returnSpeed: number; stopDistance: number; turnRate: number; thinkDivisor: number; attackCooldownTicks: number; wanderRadius: number; wanderEveryTicks: number; }) | (v.InferInput<typeof SkirmisherSchema>) | (v.InferInput<typeof GuardianSchema>) | (v.InferInput<typeof PerchHunterSchema>) | (v.InferInput<typeof ScriptBrainSchema>) | (v.InferInput<typeof RamGrazerSchema>) | (v.InferInput<typeof ChallengeGrazerSchema>) | (v.InferInput<typeof OrbitDiverSchema>) | (v.InferInput<typeof PatrolDiverSchema>) | (v.InferInput<typeof BurstFlyerSchema>) | (v.InferInput<typeof GrazerSchema>) | (v.InferInput<typeof DiverSchema>) | (v.InferInput<typeof GuardianPatternsSchema>) | (v.InferInput<typeof StalkerSchema>))[]; groups?: (v.InferInput<typeof GroupBrainSchema>)[] | undefined; patrols?: CreaturePatrol[]; population?: Population; camps?: Camp[]; limbPoses?: LimbPoseRowInput[]; schedule?: BodySchedule; spawns: CreatureSpawnRow<ShardCreatureHomeInput>[]; };
+-export interface ShardCreatures { perchBodies?: CreaturePerchBody[]; brains: (({ id: string; kind: 'pursue'; awareRadius: number; leashRadius: number; speed: number; returnSpeed: number; stopDistance: number; turnRate: number; thinkDivisor: number; attackCooldownTicks: number; wanderRadius: number; wanderEveryTicks: number; }) | (v.InferOutput<typeof SkirmisherSchema>) | (v.InferOutput<typeof GuardianSchema>) | (v.InferOutput<typeof PerchHunterSchema>) | (v.InferOutput<typeof ScriptBrainSchema>) | (v.InferOutput<typeof RamGrazerSchema>) | (v.InferOutput<typeof ChallengeGrazerSchema>) | (v.InferOutput<typeof OrbitDiverSchema>) | (v.InferOutput<typeof PatrolDiverSchema>) | (v.InferOutput<typeof BurstFlyerSchema>) | (v.InferOutput<typeof GrazerSchema>) | (v.InferOutput<typeof DiverSchema>) | (v.InferOutput<typeof GuardianPatternsSchema>) | (v.InferOutput<typeof StalkerSchema>))[]; groups: (v.InferOutput<typeof GroupBrainSchema>)[]; patrols?: CreaturePatrol[]; population?: Population; camps?: Camp[]; limbPoses?: LimbPoseRow[]; schedule?: BodySchedule; spawns: CreatureSpawnRow<ShardCreatureHome>[]; }
++export type ShardCreaturesInput = { perchBodies?: CreaturePerchBodyInput[]; brains: (({ id: string; kind: 'pursue'; awareRadius: number; leashRadius: number; speed: number; returnSpeed: number; stopDistance: number; turnRate: number; thinkDivisor: number; attackCooldownTicks: number; wanderRadius: number; wanderEveryTicks: number; }) | (v.InferInput<typeof SkirmisherSchema>) | (v.InferInput<typeof GuardianSchema>) | (v.InferInput<typeof PerchHunterSchema>) | (v.InferInput<typeof ScriptBrainSchema>) | (v.InferInput<typeof RamGrazerSchema>) | (v.InferInput<typeof ChallengeGrazerSchema>) | (v.InferInput<typeof OrbitDiverSchema>) | (v.InferInput<typeof PatrolDiverSchema>) | (v.InferInput<typeof BurstFlyerSchema>) | (v.InferInput<typeof GrazerSchema>) | (v.InferInput<typeof DiverSchema>) | (v.InferInput<typeof GuardianPatternsSchema>) | (v.InferInput<typeof StalkerSchema>))[]; groups?: (v.InferInput<typeof GroupBrainSchema>)[] | undefined; patrols?: CreaturePatrol[]; population?: Population; camps?: Camp[]; limbPoses?: LimbPoseRowInput[]; schedule?: BodySchedule; herd?: PageHerd; spawns: CreatureSpawnRow<ShardCreatureHomeInput>[]; };
++export interface ShardCreatures { perchBodies?: CreaturePerchBody[]; brains: (({ id: string; kind: 'pursue'; awareRadius: number; leashRadius: number; speed: number; returnSpeed: number; stopDistance: number; turnRate: number; thinkDivisor: number; attackCooldownTicks: number; wanderRadius: number; wanderEveryTicks: number; }) | (v.InferOutput<typeof SkirmisherSchema>) | (v.InferOutput<typeof GuardianSchema>) | (v.InferOutput<typeof PerchHunterSchema>) | (v.InferOutput<typeof ScriptBrainSchema>) | (v.InferOutput<typeof RamGrazerSchema>) | (v.InferOutput<typeof ChallengeGrazerSchema>) | (v.InferOutput<typeof OrbitDiverSchema>) | (v.InferOutput<typeof PatrolDiverSchema>) | (v.InferOutput<typeof BurstFlyerSchema>) | (v.InferOutput<typeof GrazerSchema>) | (v.InferOutput<typeof DiverSchema>) | (v.InferOutput<typeof GuardianPatternsSchema>) | (v.InferOutput<typeof StalkerSchema>))[]; groups: (v.InferOutput<typeof GroupBrainSchema>)[]; patrols?: CreaturePatrol[]; population?: Population; camps?: Camp[]; limbPoses?: LimbPoseRow[]; schedule?: BodySchedule; herd?: PageHerd; spawns: CreatureSpawnRow<ShardCreatureHome>[]; }
+ export type CreatureStrikeRowsInput = CreatureStrikeRows;
+ export interface CreatureStrikeRows extends StrikeParts { debris?: StrikeDebrisPolicy; id: string; shape: ({ kind: 'arc'; radius: number; halfAngle: number; yawOffset?: number; }) | ({ kind: 'lane'; length: number; width: number; }) | ({ kind: 'ring'; inner: number; outer: number; }) | ({ kind: 'wedge'; length: number; halfAngle: number; }) | ({ kind: 'point'; radius: number; exclusive?: boolean; }) | ({ kind: 'sphere'; radius: number; }); windup: number; active: number; recover: number; cooldown: number; range: (number) | null; damage: number; tags: (`${string}.${string}`)[]; weight: ({ kind: 'constant'; value: number; }) | ({ kind: 'horizontal-distance'; above: number; far: number; near: number; }); units?: 'world' | 'actor'; alternatives?: (({ kind: 'arc'; radius: number; halfAngle: number; yawOffset?: number; }) | ({ kind: 'lane'; length: number; width: number; }) | ({ kind: 'ring'; inner: number; outer: number; }) | ({ kind: 'wedge'; length: number; halfAngle: number; }) | ({ kind: 'point'; radius: number; exclusive?: boolean; }) | ({ kind: 'sphere'; radius: number; }))[]; motion?: { speed?: number; delay?: number; track?: 'none' | 'lead' | 'follow'; overshoot?: number; skid?: number; }; eligibility?: { maxDy?: number; jumpDodges?: boolean; }; }
+ export type CreatureStrikesInput = unknown;
 diff --git a/src/format/encounter-brain.ts b/src/format/encounter-brain.ts
 index 98d1392d1919c46e4770599ec2ebf6e212fa8585..7fb9279d335795d9474160efec6d718b6e07a570 100644
 --- a/src/format/encounter-brain.ts
@@ -861,10 +897,25 @@ index 46879559e545945bad9d83adb624ee49d7d4da41..796f0f254ffa36cbd795dadbe89afc78
    features: v.pipe(v.array(feature), v.maxLength(64)),
  }));
 diff --git a/src/format/platformFileFamilies.ts b/src/format/platformFileFamilies.ts
-index 41633a9b249d9d933f4cb4c654cd1db611b77a17..23dd195efabfb2af66eb22af05310fc64d344ca6 100644
+index 41633a9b249d9d933f4cb4c654cd1db611b77a17..fc7db155155104e38d11a170b0814905f627dc92 100644
 --- a/src/format/platformFileFamilies.ts
 +++ b/src/format/platformFileFamilies.ts
-@@ -202,7 +202,7 @@
+@@ -1,4 +1,4 @@
+-import { SpeciesActorsFileSchema } from './speciesActorsFile.ts';
++import { CrowdBodySchema, SpeciesActorsFileSchema } from './speciesActorsFile.ts';
+ import { QuestRuntimeDocumentSchema } from './questRuntime.ts';
+ import { QuestStoryBindingsSchema } from './questStoryBindings.ts';
+ import { PerchBodyFileSchema } from './mixedPopulation.ts';
+@@ -122,6 +122,8 @@
+     source: '@wildshard/format/herdShelter#PopulationShelterSchema', reader: 'src/game/population/shelter.ts' },
+   { pattern: /^actors\/sheep\.json$/u, schema: SpeciesActorsFileSchema,
+     source: '@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema', reader: 'src/game/population/wildlife.ts' },
++  { pattern: /^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: CrowdBodySchema,
++    source: '@wildshard/format/speciesActorsFile#CrowdBodySchema', reader: 'src/game/population/wildlife.ts' },
+   { pattern: /^actors\/wildlife\.json$/u, schema: WildlifePopulationSchema,
+     source: '@wildshard/format/wildlifePopulation#WildlifePopulationSchema', reader: 'src/game/population/wildlife.ts' },
+   // G1004: complete encounter/riding roots; original native owners stay authoritative.
+@@ -202,7 +204,7 @@
      source: '@wildshard/format/questPageComposition#QuestPageCompositionSchema', reader: 'src/game/quest/pageComposition.ts' },
    { pattern: /^quests\/stall\.json$/u, schema: QuestTraderSchema,
      source: '@wildshard/format/namedJsonContracts#QuestTraderSchema', reader: 'src/game/quest/trader.ts' },
@@ -874,32 +925,55 @@ index 41633a9b249d9d933f4cb4c654cd1db611b77a17..23dd195efabfb2af66eb22af05310fc6
    { pattern: /^look\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,173}-draw\.json$/u, schema: PosedLibrarySchema,
      source: '@wildshard/format/namedJsonContracts#PosedLibrarySchema', reader: 'src/game/looks/posedInstances.ts' },
 diff --git a/src/format/registeredJson.ts b/src/format/registeredJson.ts
-index 1e84b1b5b5c5b6c80f6566f46690a3c983817bfc..87fe4f29f1bcae080d143dea0353a5a8c08d1e07 100644
+index 1e84b1b5b5c5b6c80f6566f46690a3c983817bfc..ab557dafcd6e8f3ea8e5a63510352f63c991ef43 100644
 --- a/src/format/registeredJson.ts
 +++ b/src/format/registeredJson.ts
-@@ -323,7 +323,9 @@
+@@ -1,4 +1,4 @@
+-import { SpeciesActorsFileSchema } from './speciesActorsFile.ts';
++import { CrowdBodySchema, SpeciesActorsFileSchema } from './speciesActorsFile.ts';
+ import { QuestRuntimeDocumentSchema } from './questRuntime.ts';
+ import { QuestStoryBindingsSchema } from './questStoryBindings.ts';
+ import { PerchBodyFileSchema } from './mixedPopulation.ts';
+@@ -323,7 +323,11 @@
  export type RegisteredPlacementPageJsonName=`world/placement-pages/${string}.json`;
  export type RegisteredFieldJsonName=`world/fields/${string}.json`;
  export type RegisteredWorldSceneJsonName=`world/scenes/${string}.json`;
 -export type RegisteredSchemaJsonName=RegisteredJsonName|RegisteredScenePageJsonName|RegisteredPlacementJsonName|RegisteredPlacementPageJsonName|RegisteredFieldJsonName|RegisteredWorldSceneJsonName;
 +/** HOST-AUDIT HA15 (0.119): a packed creature look book under any bounded id, named by its species rows' `book`. */
 +export type RegisteredCreatureBookJsonName=`look/creature-books/${string}.json`;
-+export type RegisteredSchemaJsonName=RegisteredJsonName|RegisteredCreatureBookJsonName|RegisteredScenePageJsonName|RegisteredPlacementJsonName|RegisteredPlacementPageJsonName|RegisteredFieldJsonName|RegisteredWorldSceneJsonName;
++/** HOST-AUDIT HA15 (0.119): a page herd's crowd body under any bounded id, named by the camps' `herd`. */
++export type RegisteredCrowdBodyJsonName=`look/crowd-bodies/${string}.json`;
++export type RegisteredSchemaJsonName=RegisteredJsonName|RegisteredCreatureBookJsonName|RegisteredCrowdBodyJsonName|RegisteredScenePageJsonName|RegisteredPlacementJsonName|RegisteredPlacementPageJsonName|RegisteredFieldJsonName|RegisteredWorldSceneJsonName;
  export interface RegisteredPlacementContract {
    readonly schema:typeof WorldScenePlacementSchema;
    readonly source:'@wildshard/format/worldScenePlacement#WorldScenePlacementSchema';
-@@ -351,6 +353,7 @@
+@@ -344,13 +348,16 @@
+   readonly schema:typeof WorldSceneSchema;
+   readonly source:'@wildshard/format/clientChannels#WorldSceneSchema';
+ }
+-export type RegisteredJsonContract=RegisteredJsonContracts[RegisteredJsonName]|RegisteredScenePageContract|RegisteredPlacementContract|RegisteredPlacementPageContract|RegisteredFieldContract|RegisteredWorldSceneContract;
++export type RegisteredJsonContract=RegisteredJsonContracts[RegisteredJsonName]|RegisteredScenePageContract|RegisteredPlacementContract|RegisteredPlacementPageContract|RegisteredFieldContract|RegisteredWorldSceneContract|RegisteredCrowdBodyContract;
+ const scenePageContract:RegisteredScenePageContract={schema:WorldScenePageSchema,source:'@wildshard/format/worldScenePages#WorldScenePageSchema'};
+ const worldSceneContract:RegisteredWorldSceneContract={schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'};
+ const directorContract:RegisteredJsonContracts['directors/main.json']={schema:DirectorDocumentSchema,source:'@wildshard/format/directorDocument#DirectorDocumentSchema'};
  const fieldContract:RegisteredFieldContract={schema:SceneBuffersSchema,source:'@wildshard/format/sceneBuffers#SceneBuffersSchema'};
  const placementContract:RegisteredPlacementContract={schema:WorldScenePlacementSchema,source:'@wildshard/format/worldScenePlacement#WorldScenePlacementSchema'};
  const placementPageContract:RegisteredPlacementPageContract={schema:WorldScenePlacementPageSchema,source:'@wildshard/format/worldScenePlacement#WorldScenePlacementPageSchema'};
 +const creatureBookContract:RegisteredJsonContracts['look/creature-looks.json']={schema:PackedCreatureLooksSchema,source:'@wildshard/format/speciesLooks#PackedCreatureLooksSchema'};
++export interface RegisteredCrowdBodyContract { readonly schema:typeof CrowdBodySchema; readonly source:'@wildshard/format/speciesActorsFile#CrowdBodySchema' }
++const crowdBodyContract:RegisteredCrowdBodyContract={schema:CrowdBodySchema,source:'@wildshard/format/speciesActorsFile#CrowdBodySchema'};
  const placementPrefixes=['world/placements/','scenes/placements/','world/foliage/','world/piers/'];
  /** Shared families use the existing defining parser, not an inferred schema.
   * Binary members keep their original independent admission. */
-@@ -381,6 +384,11 @@
+@@ -381,6 +388,16 @@
        throw new Error('World scene JSON requires one bounded platform id');
      return worldSceneContract;
    }
++  if(name.endsWith('.json')&&name.startsWith('look/crowd-bodies/')){
++    if(!/^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name))
++      throw new Error('Crowd body JSON requires one bounded platform id');
++    return crowdBodyContract;
++  }
 +  if(name.endsWith('.json')&&name.startsWith('look/creature-books/')){
 +    if(!/^look\/creature-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name))
 +      throw new Error('Creature look book JSON requires one bounded platform id');
@@ -908,11 +982,12 @@ index 1e84b1b5b5c5b6c80f6566f46690a3c983817bfc..87fe4f29f1bcae080d143dea0353a5a8
    if(name.endsWith('.json')&&name.startsWith('world/fields/')){
      if(!/^world\/fields\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name))
        throw new Error('Field JSON requires one bounded platform id');
-@@ -533,6 +541,7 @@
+@@ -533,6 +550,8 @@
        if(registeredJsonContract(name)===worldSceneContract){parseWorldScene(value);break;}
        if(registeredJsonContract(name)===directorContract){v.parse(DirectorDocumentSchema,value);break;}
        if(registeredJsonContract(name)===fieldContract){parseSceneBuffers(value);break;}
 +      if(registeredJsonContract(name)===creatureBookContract){v.parse(PackedCreatureLooksSchema,value);break;}
++      if(registeredJsonContract(name)===crowdBodyContract){v.parse(CrowdBodySchema,value);break;}
        if(registeredJsonContract(name)===placementPageContract){parseWorldScenePlacementPage(value);break;}
        if(registeredJsonContract(name)===placementContract){parseWorldScenePlacement(value);break;}
        // J91: a server-class file's own platform family admits it; no client contract names it.
@@ -957,10 +1032,10 @@ index f5a591dbebeb3152356ff6b28eb0969419ae57e5..cb9823b93d7b4abc5674905429c9d0fb
          number
      ])[])[];
 diff --git a/src/format/rows.ts b/src/format/rows.ts
-index 3e88faacfce2e80746eec13eeb0c35eb727c6c66..9c76ba52ee8e45aaed593818123b73f0d2921aa6 100644
+index 3e88faacfce2e80746eec13eeb0c35eb727c6c66..0dbfa7f6e0708fbeef54b44a046c27854192abaf 100644
 --- a/src/format/rows.ts
 +++ b/src/format/rows.ts
-@@ -13,11 +13,14 @@
+@@ -13,11 +13,16 @@
  import { sketchReference } from './sketch.ts';
  import { JournalRowSchema, journalRowRules } from './compendiumRows.ts';
  import { ActorProjectionV2Schema, CreatureAttackableSchema, CreatureMountSchema, creatureMountRules, CreatureTypeSchema, CreatureBodySchema, CreatureTemperamentSchema, CreatureSensesSchema, CreatureAbilitySchema, CreaturePresentationSchema } from './creature-layers.ts';
@@ -971,11 +1046,13 @@ index 3e88faacfce2e80746eec13eeb0c35eb727c6c66..9c76ba52ee8e45aaed593818123b73f0
  import type { SkinClipMap } from './skins.ts';
  import { WeatherClimateSchema } from './weather-climate.ts';
 +import { SpeciesSchema } from './speciesPrograms.ts';
++import { DirectedSpeciesSchema } from './speciesLooks.ts';
++import type { DirectedSpeciesRows } from './speciesLooks.ts';
 +import type { SpeciesData, SpeciesDataInput } from './speciesPrograms.ts';
  import type { WeatherClimate } from './weather-climate.ts';
  
  const id = v.pipe(v.string(), v.regex(/^[a-z][a-zA-Z0-9.:-]*$/u), v.maxLength(128));
-@@ -133,7 +136,12 @@
+@@ -133,7 +138,15 @@
    abilities: v.exactOptional(abilities), presentation: v.exactOptional(CreaturePresentationSchema), mount: v.exactOptional(CreatureMountSchema),
    attackable: v.exactOptional(CreatureAttackableSchema),
    // ONE-FORMAT OF30: a declared species may carry its view projection (Nalati's balbal guest), so no species programme holds it
@@ -985,11 +1062,14 @@ index 3e88faacfce2e80746eec13eeb0c35eb727c6c66..9c76ba52ee8e45aaed593818123b73f0
 +  // never boots (an encounter's riders, an arena guest) from the row, where a shard shipped its own species book
 +  sim: v.exactOptional(SpeciesSchema),
 +  // HOST-AUDIT HA15 (0.119): the look book that holds the kind's packed look row and its skeleton's bones
-+  book: v.exactOptional(v.pipe(v.string(), v.regex(/^look\/creature-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u))) });
++  book: v.exactOptional(v.pipe(v.string(), v.regex(/^look\/creature-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u))),
++  // HOST-AUDIT HA15 (0.119): a directed kind's row (an encounter's riders steered by a signal and clock), where a shard
++  // shipped it on its own species book's look row
++  directed: v.exactOptional(DirectedSpeciesSchema) });
  const parameter = v.union([finite, v.boolean(), text, v.pipe(v.array(finite), v.maxLength(16))]);
  const animationParameters = v.record(id, parameter);
  const lookAnimation = v.strictObject({
-@@ -171,6 +179,8 @@
+@@ -171,6 +184,8 @@
    const speciesIds = new Set(rows.species.map((s) => s.id));
    errors.push(...strikeDebrisCatalogueRules(rows), ...creatureSizeRules(rows.species), ...creatureMountRules(rows.species));
    for (const s of rows.species) if (new Set(s.variants.map((r) => r.id)).size !== s.variants.length || s.variants.some((r) => r.scale[1] > 10)) errors.push('species variants');
@@ -998,7 +1078,7 @@ index 3e88faacfce2e80746eec13eeb0c35eb727c6c66..9c76ba52ee8e45aaed593818123b73f0
    const strikeIds = new Set<string>();
    for (const strikeRow of rows.strikes) { strikeIds.add(strikeRow.id); }
    const lookIds = new Set<string>();
-@@ -216,10 +226,10 @@
+@@ -216,10 +231,10 @@
  // oxlint-disable-next-line typescript/consistent-type-definitions -- Object.values needs the original implicit dictionary contract for row validation.
  type ShardRows = { strikes: (StrikeRows)[]; weather: (({ id: string; states: ({ id: string; next: string; length: [number, number]; first?: [number, number]; numbers: { overcast: number; rain: number; wet: number; wind: number; fog: number; }; })[]; initial: { overcast: number; rain: number; wet: number; wind: number; fog: number; }; soak: number; dry: number; seed?: number; modes: ({ id: string; hold: (string) | null; at: number; dry: boolean; })[]; climate?: WeatherClimate; }) | ({ id: string; program: string; }))[]; days: ({ id: string; units: 'hour' | 'phase'; start: number; dayFraction?: number; pauseOnPin?: boolean; times?: Record<string, number>; mode?: DayMode; rate?: number; ease?: number; night?: DayPhase[]; path?: DayPath; sky?: DaySky; schedule: ({ phase: 'dawn' | 'day' | 'golden' | 'dusk' | 'night'; from: number; to: number; minutes: number; })[]; sun: { maxElevation: number; azimuthOffset: number; }; fixed: { midday: number; golden: number; sunset: number; night: number; }; presets: { dawn: number; noon: number; dusk: number; night: number; }; })[]; species: SpeciesRow[]; looks: ({ id: string; species: string; recipe: string; material: (string) | null; parameters: Record<string, (number) | (boolean) | (string) | ((number)[])>; animation: { recipe: string; parameters: Record<string, (number) | (boolean) | (string) | ((number)[])>; clipMap?: SkinClipMap; }; })[]; compendiums: (({ id: string; className: string; title: string; tabs: ({ id: string; label: string; })[]; stamp: string; stats: ({ label: string; value: string; })[]; entries: ({ id: string; kind: 'species'; tab: string; name: string; notes: string; sketch: string; species: string; })[]; }) | (v.InferOutput<typeof JournalRowSchema>))[]; loot: (({ id: string; gear: 'purse.coins'; finds: null; marks: null; charted: boolean; chime: string; economy?: v.InferOutput<typeof LootEconomySchema>; }) | ({ id: string; economy: v.InferOutput<typeof BarterEconomySchema>; }))[]; };
  
@@ -1007,7 +1087,7 @@ index 3e88faacfce2e80746eec13eeb0c35eb727c6c66..9c76ba52ee8e45aaed593818123b73f0
  
  /** A species keeps its old fields, with optional explicit creature layers. */
 -interface SpeciesRow extends CreatureLayers, SpeciesParts { capExempt?: boolean; projection?: ActorProjectionV2Rows; harvest?: HarvestDrop[]; harvestTime?: HarvestTime; id: string; kind: string; label: string; aggressive: boolean; lockable: boolean; dims: { bodyY: number; bodyHalfLen: number; bodyRadius: number; headRadius: number; legLen: number; feet: ([number, number])[]; halfWidth: number; capsuleAxis?: 'y' | 'z'; }; flight?: { altitude: number; above?: 'ground' | 'world'; climbRate: number; diveRate: number; lockRange?: number; bank?: number; }; variants: ({ id: string; label: string; rarity: 'common' | 'uncommon' | 'rare' | 'legendary'; weight: number; scale: [number, number]; hp: number; mods: { speed: number; chargeDist: number; damageTaken: number; chargeDamage: number; relentless: boolean; }; })[]; }
-+interface SpeciesRow extends CreatureLayers, SpeciesParts { capExempt?: boolean; projection?: ActorProjectionV2Rows; sim?: SpeciesData; book?: string; harvest?: HarvestDrop[]; harvestTime?: HarvestTime; id: string; kind: string; label: string; aggressive: boolean; lockable: boolean; dims: { bodyY: number; bodyHalfLen: number; bodyRadius: number; headRadius: number; legLen: number; feet: ([number, number])[]; halfWidth: number; capsuleAxis?: 'y' | 'z'; }; flight?: { altitude: number; above?: 'ground' | 'world'; climbRate: number; diveRate: number; lockRange?: number; bank?: number; }; variants: ({ id: string; label: string; rarity: 'common' | 'uncommon' | 'rare' | 'legendary'; weight: number; scale: [number, number]; hp: number; mods: { speed: number; chargeDist: number; damageTaken: number; chargeDamage: number; relentless: boolean; }; })[]; }
++interface SpeciesRow extends CreatureLayers, SpeciesParts { capExempt?: boolean; projection?: ActorProjectionV2Rows; sim?: SpeciesData; book?: string; directed?: DirectedSpeciesRows; harvest?: HarvestDrop[]; harvestTime?: HarvestTime; id: string; kind: string; label: string; aggressive: boolean; lockable: boolean; dims: { bodyY: number; bodyHalfLen: number; bodyRadius: number; headRadius: number; legLen: number; feet: ([number, number])[]; halfWidth: number; capsuleAxis?: 'y' | 'z'; }; flight?: { altitude: number; above?: 'ground' | 'world'; climbRate: number; diveRate: number; lockRange?: number; bank?: number; }; variants: ({ id: string; label: string; rarity: 'common' | 'uncommon' | 'rare' | 'legendary'; weight: number; scale: [number, number]; hp: number; mods: { speed: number; chargeDist: number; damageTaken: number; chargeDamage: number; relentless: boolean; }; })[]; }
  
  export { rowRules, RowsSchema, parseRows };
  export type { StrikeRowsInput, StrikeRows, ShardRowsInput, ShardRows, SpeciesRow };
@@ -1038,11 +1118,26 @@ index 9a817b92651edbe4641fe283339ebc8b9cdb2a99..e4a50a903fe4618a92bc506f33c906fd
  })
  
  export { type ServerWorld, ServerWorldSchema }
+diff --git a/src/format/speciesActorsFile.ts b/src/format/speciesActorsFile.ts
+index 3bfa02c98d9744662d0584c2368b79f90fdf2eb4..9230ff351d50f033517d665d46b2b6180f1dc511 100644
+--- a/src/format/speciesActorsFile.ts
++++ b/src/format/speciesActorsFile.ts
+@@ -84,3 +84,10 @@
+ });
+ export const SpeciesActorsFileSchema:v.GenericSchema<unknown,SpeciesActorsFileRows>=v.pipe(v.unknown(),v.check(isJsonData),
+  v.check(input=>isJsonData(input)&&retainedBy(fileShape,input),'Complete file field retention'),fileShape);
++/** HOST-AUDIT HA15 (0.119): a page herd's crowd body (the crowd pages, its one fixed draw, the parts' pivots and its bound)
++ *  under `look/crowd-bodies/<id>`, which the camps' `herd` names, where a shard shipped it beside its species book in
++ *  `actors/sheep.json`. */
++export type CrowdBodyRows=Omit<SpeciesActorsFileRows,'species'>;
++const crowdShape=v.strictObject({page:fileShape.entries.page,draws:fileShape.entries.draws,pivots:fileShape.entries.pivots,parts:fileShape.entries.parts,radius:n});
++export const CrowdBodySchema:v.GenericSchema<unknown,CrowdBodyRows>=v.pipe(v.unknown(),v.check(isJsonData),
++ v.check(input=>isJsonData(input)&&retainedBy(crowdShape,input),'Complete file field retention'),crowdShape);
 diff --git a/src/format/speciesLooks.ts b/src/format/speciesLooks.ts
-index c5a18487036a7d64832c3ccc44e1376eebfc68e9..36aeef2120f74f4750ae03316837101d024314e9 100644
+index c5a18487036a7d64832c3ccc44e1376eebfc68e9..dd0df7b71951a79999db584143074315801ce763 100644
 --- a/src/format/speciesLooks.ts
 +++ b/src/format/speciesLooks.ts
-@@ -17,9 +17,14 @@
+@@ -17,9 +17,17 @@
  export const LookFrameSchema: v.GenericSchema<LookFrameRowsInput, LookFrameRows> = v.strictObject({ programs: ClientChannelsSchema, surface: text, observe: text, pose: text,
    look: v.tuple([number, number, number]), smooth: v.pipe(v.array(v.strictObject({ input: text, output: text, initial: v.nullable(number) })), v.maxLength(16)),
    floor: v.strictObject({ lift: text, death: text }), memory: v.record(text, number) });
@@ -1054,14 +1149,18 @@ index c5a18487036a7d64832c3ccc44e1376eebfc68e9..36aeef2120f74f4750ae03316837101d
 +  // HOST-AUDIT HA15 (0.119): each row's `skeleton`'s bones, so a world poses a kind's contact joints from the look book
 +  // alone, where a shard shipped them in its own species book's packed bodies
 +  skeletons: v.exactOptional(v.pipe(v.record(text, LookBonesSchema), v.maxEntries(256))),
++  // HOST-AUDIT HA15 (0.119): the species program its directed kinds decide by, where a shard shipped it on its own
++  // species book's look book
++  program: v.exactOptional(v.unknown()),
    rows: v.pipe(v.array(v.strictObject({ id: text, species: text, kind: text, skeleton: text,
      sockets: v.array(text), clips: v.array(SkinClipNameSchema), pose: v.exactOptional(text),
      rig: v.exactOptional(v.picklist(['quadruped', 'custom'])), family: v.exactOptional(text),
-@@ -194,6 +199,7 @@
+@@ -194,6 +202,8 @@
  interface PackedCreatureLooksRowsFields {
      poses: Record<string, v.InferOutput<typeof NumericPoseSchema>>;
      frames: Record<string, LookFrameRows>;
 +    skeletons?: Record<string, { name: string; parent: string | null; pos: [number, number, number] }[]>;
++    program?: unknown;
      rows: ({
          id: string;
          species: string;
