@@ -11,6 +11,10 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
   | 'names' | 'debug'
   // lane ha7-2, off: `looks` (HA7) moves the painterly light from the `look.painterly` page row to `look/look`'s style
   // `painterly` lighting preset (painterlyStyle.ts); it waits for the engine that installs the preset (engine plan/ha7-2).
+  // Lane ha7-3 widens it: the ground's colour function moves from `look/colour-functions` to `look.materials`' `terrain`
+  // with its lowering (format 0.118, engine plan/ha7-3's reader); on needs an sdk whose graph lowering keeps it inline.
+  // Lane ha7-4 widens it again: look/post.json (the grade, its bloom and the painted world) moves to `look/look`'s rows
+  // (a lowered `look.post` pass, `look.style.chain`, `look.painted`; format 0.118, engine plan/ha7-4's reader).
   | 'looks'
   // lane ha13, off: `scenes` (HA13) names the meadow's grass by the generic `world.grass-field` row and moves its field
   // to `world/population-fields/grasslands.json` (format 0.118); it waits for the engine that installs the row (plan/ha13).

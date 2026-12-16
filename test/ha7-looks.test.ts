@@ -5,7 +5,9 @@ import { afterEach, expect, test } from 'vitest';
 import * as v from 'valibot';
 import { LookStyleSchema } from '@wildshard/format/lookStyle';
 import { haPort } from '../src/generators/haPorts';
-import { NALATI_PAINTERLY, nalatiLookStyle } from '../src/generators/painterlyStyle';
+import { NALATI_PAINTERLY, nalatiGroundColour, nalatiLookStyle, nalatiStyleWithChain } from '../src/generators/painterlyStyle';
+import { nalatiPostLook, nalatiPostRows } from '../src/generators/postRows';
+import oliveColour from '../src/data/oliveColour.json' with { type: 'json' };
 
 const saved = process.env['WS_HA_PORTS'];
 afterEach(() => { if (saved === undefined) delete process.env['WS_HA_PORTS']; else process.env['WS_HA_PORTS'] = saved; });
@@ -20,4 +22,30 @@ test('looks is off until the engine that installs the painterly preset is pinned
 test('the style names the row\'s light as the painterly preset, as the format repair writes it', () => {
   const style = v.parse(LookStyleSchema, nalatiLookStyle());
   expect(style.lighting).toEqual({ preset: 'painterly', params: { shade: NALATI_PAINTERLY.shadeTint, rim: NALATI_PAINTERLY.rimColor } });
+});
+
+// lane ha7-3: `looks` also moves the ground's colour function from `look/colour-functions` to `look/look`'s
+// `look.materials` entry `terrain`, its graph with the function's `locals` and `layout` as the entry's `lowering` (what the
+// format's `ha7-colour-functions` writes). The name is the painted-terrain host's and the input the sole param.
+test('the ground colour material is the colour function with its lowering, as the format step writes it', () => {
+  const entry = nalatiGroundColour();
+  expect(entry).toEqual({ family: 'graph', graph: oliveColour.graph, lowering: { locals: oliveColour.locals, layout: oliveColour.layout } });
+  expect(oliveColour.name).toBe('famTOlive');
+  expect(Object.keys(oliveColour.graph.params)).toEqual([oliveColour.input]);
+});
+
+// lane ha7-4: `looks` also moves look/post.json (the grade's post graph, the desktop bloom and the painted world) to
+// `look/look`: a lowered `look.post` pass, `look.style.chain` bloom and graph rows, and `look.painted` (what the format's
+// `ha7-post` writes from the file). Each row of the file has its one home, and the rows give the file's row back.
+test('the post rows hold look/post.json whole, as the format step writes them', () => {
+  const file = nalatiPostLook({ rows: [] } as never);
+  const rows = nalatiPostRows(file);
+  expect(rows.post).toEqual([{ graph: file.passes.grade.programs.grade.graph, lowering: { pass: 'grade', program: 'grade',
+    name: file.passes.grade.name, links: file.passes.grade.programs.grade.links, targets: file.passes.grade.targets,
+    draws: file.passes.grade.draws, settings: file.passes.grade.settings, outputs: file.passes.grade.outputs, display: 'frame',
+    reads: { tBloom: 'bloom' }, live: 'nalati-grade', scene: {} } }]);
+  expect(rows.chain).toEqual([{ pass: 'bloom', tiers: ['desktop'], params: { threshold: 0.95, smoothing: 0.3, radius: 0.7 } },
+    { pass: 'graph', post: 0, params: { uBloomIntensity: 0.28 } }]);
+  expect(rows.painted).toBe(file.painted);
+  expect(nalatiStyleWithChain(rows.chain)).toEqual({ ...nalatiLookStyle(), chain: rows.chain });
 });

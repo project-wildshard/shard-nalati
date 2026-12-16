@@ -44,11 +44,15 @@ import { spawnGroupCamps } from '@wildshard/sdk/hostRows';
 import { nalatiDaysRow } from './dayClock';
 import { nalatiPageHerd } from './speciesSim';
 import { AUDIO_SCENE_FILE, haPort } from './haPorts';
-import { nalatiLookStyle } from './painterlyStyle';
+import { nalatiGroundColour, nalatiLookStyle, nalatiStyleWithChain } from './painterlyStyle';
+import type { nalatiPostRows } from './postRows';
+
 import { nalatiFindsBook, nalatiFindsPanel } from './finds';
 import { nalatiRiverBody } from './riverBody';
 import { goldenKingSections, goldenKingStrikes } from './goldenKingBrain';
 import bossArenaRoom from '../data/bossArenaRoom.json' with { type: 'json' };
+/** Lane ha7-4 (`looks`): look/post.json's rows for `look/look`. */
+type NalatiPostRows = ReturnType<typeof nalatiPostRows>;
 /** HA18 (`king` on): the King's rows, as the room entry finds them by his encounter's id. */
 /** Where a fresh player stands: the shardfile's spawn and the start post a `king` build writes beside the King's. */
 export const NALATI_SPAWN = { x: 0, y: 0, z: 232, yaw: 0 } as const;
@@ -134,7 +138,7 @@ function pouncerBrainOf(programs: Pick<NalatiRidingPrograms, 'pouncer'>): NonNul
 }
 
 export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: NalatiHeldProgramCosts, render: unknown,
-  queryTerrain: Omit<BakedQueryTerrain, 'assets'>, navigation: Awaited<ReturnType<typeof nalatiNavigationProgram>>, kokpar: Pick<NalatiKokpar, 'program' | 'course' | 'compiled'>, ridingPrograms: Pick<NalatiRidingPrograms, 'approach' | 'breaking' | 'riding' | 'compiled' | 'brain' | 'pouncer' | 'howler' | 'herd'>, titanProgram: NalatiTitanPrograms, weather: Pick<NalatiWeather, 'rows' | 'channels'>, admission: NalatiAdmission, charge: Pick<NalatiCharge, 'script' | 'bytes' | 'compiled'>, programByteLength: (program: NalatiSpeciesProgramCosts['program']) => number, creatureLooks?: CreatureLookRows, guestProjection?: unknown, asset?: (bytes: Uint8Array) => string, grassCover?: NalatiGrassCover): ReturnType<typeof parseShardfile> {
+  queryTerrain: Omit<BakedQueryTerrain, 'assets'>, navigation: Awaited<ReturnType<typeof nalatiNavigationProgram>>, kokpar: Pick<NalatiKokpar, 'program' | 'course' | 'compiled'>, ridingPrograms: Pick<NalatiRidingPrograms, 'approach' | 'breaking' | 'riding' | 'compiled' | 'brain' | 'pouncer' | 'howler' | 'herd'>, titanProgram: NalatiTitanPrograms, weather: Pick<NalatiWeather, 'rows' | 'channels'>, admission: NalatiAdmission, charge: Pick<NalatiCharge, 'script' | 'bytes' | 'compiled'>, programByteLength: (program: NalatiSpeciesProgramCosts['program']) => number, creatureLooks?: CreatureLookRows, guestProjection?: unknown, asset?: (bytes: Uint8Array) => string, grassCover?: NalatiGrassCover, postRows?: NalatiPostRows): ReturnType<typeof parseShardfile> {
   const weatherDecision = weather.rows, weatherChannels = weather.channels.weather, herdChannels = weather.channels.herd;
   const pasture = titanProgram.wind;
   const files = [...navigation.files, ...queryTerrain.files, ...grassCover === undefined ? [] : [grassCover.file]].sort((a, b) => a.hash.localeCompare(b.hash));
@@ -195,7 +199,7 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
     // ONE-FORMAT OF31h3: the awake cost, engine's measured SC8 table (v0.1.19): 2.741 ms per tick with one player
     serverBudget: { ...base.serverBudget, awakeMicros: 2741, memory: base.serverBudget.memory + resident + programMemory },
     budgets: { ...base.budgets, tier: 'large', library: { ...base.budgets.library, resident: base.budgets.library.resident + viewMemory + lookResident, compressed: base.budgets.library.compressed + lookWire }, sim: { resident: files.reduce((sum, file) => sum + file.decoded + file.gpu, 0) + programMemory, compressed: files.reduce((sum, file) => sum + file.compressed, 0) + programBytes + held.compiledBytes + ridingPrograms.compiled.bytes+titanProgram.compiled.pasture.bytes+admission.compiled.bytes } },
-    look: { ...base.look, ...haPort('looks') ? { style: nalatiLookStyle() } : {}, materials: { ...base.look.materials, ...Object.fromEntries(Object.entries({ ...lookGraphs, ...presentationGraphs, 'nalati-sky-dome': skyDome }).map(([id, graph]) => [id, { family: 'graph' as const, graph }])) },
+    look: { ...base.look, ...haPort('looks') ? { style: postRows === undefined ? nalatiLookStyle() : nalatiStyleWithChain(postRows.chain) } : {}, ...postRows === undefined ? {} : { post: postRows.post, painted: postRows.painted }, materials: { ...base.look.materials, ...Object.fromEntries(Object.entries({ ...lookGraphs, ...presentationGraphs, 'nalati-sky-dome': skyDome }).map(([id, graph]) => [id, { family: 'graph' as const, graph }])), ...haPort('looks') ? { terrain: nalatiGroundColour() } : {} },
       // HOST-AUDIT HA20: the baked grass the senses' field cover reads (grassCover.ts)
       ...grassCover === undefined ? {} : { fields: [grassCover.field] } },
     accent: 'ember', runtime: { kind: 'client-plan', cost: NALATI_RUNTIME_COST, binds: ['quests', 'ledger', 'state', 'items', 'spawns', 'modes', 'clientChannels', 'terrain', 'props'], spawns: NALATI_RUNTIME_SPAWNS },
@@ -207,10 +211,44 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
 /** ONE-FORMAT OF30: the declaration with its material graphs lowered to graph files first (the build's own D74 step, which
  *  runs after this parse), so the declared creature skins fit the 100,000 JSON nodes; with no `asset` it parses as it is. */
 function parseLowered(declaration: Parameters<typeof parseShardfile>[0], asset: ((bytes: Uint8Array) => string) | undefined): ReturnType<typeof parseShardfile> {
-  if (asset === undefined) return parseShardfile(declaration);
-  const lowered = lowerMaterialGraphs(declaration);
+  const post = withoutPostRows(declaration), { held, rest } = withoutColourGraphs(post.rest);
+  if (asset === undefined) return withPostRows(withColourGraphs(parseShardfile(rest), held), post.held);
+  const lowered = lowerMaterialGraphs(rest);
   for (const [hash, bytes] of lowered.assets) if (asset(bytes) !== hash) throw new Error('Material graph file identity differs');
-  return parseShardfile(lowered.declaration);
+  return withPostRows(withColourGraphs(parseShardfile(lowered.declaration), held), post.held);
+}
+
+/** Lane ha7-4 (`looks`): look/post.json's rows (format 0.118: a lowered `look.post` pass, `look.painted`, and the style
+ *  chain whose graph pass names that pass) are held out of format 0.114's parse, which has no field for `lowering` or
+ *  `painted` and would refuse a chain naming a held pass, and put back as written; the build's own admission checks
+ *  them. Off, there are none and nothing changes. */
+type PostHeld = { readonly post: unknown; readonly painted: unknown; readonly chain: unknown } | undefined;
+function withoutPostRows(declaration: Parameters<typeof parseShardfile>[0]): { held: PostHeld; rest: Parameters<typeof parseShardfile>[0] } {
+  const look: unknown = Reflect.get(declaration as object, 'look');
+  if (typeof look !== 'object' || look === null || !('painted' in look)) return { held: undefined, rest: declaration };
+  const { post, painted, style, ...kept } = look as { post?: unknown; painted?: unknown; style?: { chain?: unknown } };
+  const { chain, ...light } = style ?? {};
+  return { held: { post, painted, chain }, rest: { ...declaration as object, look: { ...kept, ...style === undefined ? {} : { style: light } } } as Parameters<typeof parseShardfile>[0] };
+}
+function withPostRows(shard: ReturnType<typeof parseShardfile>, held: PostHeld): ReturnType<typeof parseShardfile> {
+  if (held === undefined) return shard;
+  const look = { ...shard.look, post: held.post, painted: held.painted, ...shard.look.style === undefined ? {} : { style: { ...shard.look.style, chain: held.chain } } };
+  return { ...shard, look: look as typeof shard.look };
+}
+
+/** Lane ha7-3 (`looks`): a lowered colour graph (`look.materials` `terrain`, format 0.118) stays inline: the pinned sdk's
+ *  graph lowering would file it without its `lowering`, and format 0.114's parse has no field for it. It is held out of
+ *  both and put back as written; the build's own admission checks it. Off, there is none and nothing changes. */
+function withoutColourGraphs(declaration: Parameters<typeof parseShardfile>[0]): { held: Record<string, unknown>; rest: Parameters<typeof parseShardfile>[0] } {
+  const look: unknown = Reflect.get(declaration as object, 'look'), materials: unknown = typeof look === 'object' && look !== null ? Reflect.get(look, 'materials') : undefined;
+  if (typeof materials !== 'object' || materials === null) return { held: {}, rest: declaration };
+  const entries = Object.entries(materials), lowered = (entry: unknown): boolean => typeof entry === 'object' && entry !== null && 'lowering' in entry;
+  const held = Object.fromEntries(entries.filter(([, entry]) => lowered(entry)));
+  if (Object.keys(held).length === 0) return { held, rest: declaration };
+  return { held, rest: { ...declaration as object, look: { ...look as object, materials: Object.fromEntries(entries.filter(([, entry]) => !lowered(entry))) } } as Parameters<typeof parseShardfile>[0] };
+}
+function withColourGraphs(shard: ReturnType<typeof parseShardfile>, held: Record<string, unknown>): ReturnType<typeof parseShardfile> {
+  return Object.keys(held).length === 0 ? shard : { ...shard, look: { ...shard.look, materials: { ...shard.look.materials, ...held } as typeof shard.look.materials } };
 }
 
 /** OF30: a fresh balbal row with the guest projection; every other row as it is. */
