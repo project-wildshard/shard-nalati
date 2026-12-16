@@ -1,7 +1,8 @@
 // HOST-AUDIT Z step (lane w2-nalati): ports land behind generators/haPorts.ts switches, on from the pin that reads them.
 import { afterEach, expect, test } from 'vitest';
 import { haPort } from '../src/generators/haPorts';
-import { nalatiFamilyHosts, nalatiGroupsRunner } from '../src/generators/nativeServer';
+import { nalatiFamilyHosts, nalatiGroupsRunner, nalatiHuntPlan } from '../src/generators/nativeServer';
+import { huntTrampleSource, HUNT_TRAMPLE_SLOTS } from '../src/generators/huntTrample';
 import { grassEnvironmentSource, NALATI_ENVIRONMENT } from '../src/generators/grassEnvironment';
 import { nalatiTamingPoseFiles } from '../src/generators/tamingPoseRows';
 import { nalatiMountSession } from '../src/generators/clientRiding';
@@ -306,7 +307,7 @@ test('HA17 (lane ha17): mounts on drops the riding.trample row, whose numbers ar
   expect(trample).toEqual({ host: 'riding.trample', id: 'nalati.trample', radius: grassView.playerRadius, strength: grassView.trail.strength, speedLimit: grassView.trail.speedLimit });
   process.env['WS_HA_PORTS'] = 'mounts';
   const on = nalatiFamilyHosts(rows);
-  expect(on.map(row => row.host)).toEqual(off.map(row => row.host).filter(host => host !== 'riding.trample' && host !== 'riding.environment' && host !== 'riding.groups'));
+  expect(on.map(row => row.host)).toEqual(off.map(row => row.host).filter(host => host !== 'riding.trample' && host !== 'riding.environment' && host !== 'riding.groups' && host !== 'riding.hunt'));
 });
 
 test('HA17 (lane ha17-6): mounts on drops the riding.groups row; server/world names the same rows as the plan\'s groups', () => {
@@ -357,4 +358,25 @@ test('HA17 (lane ha17-3): the mount session holds the session file\'s sources, i
     taming: { binding: assembly.constants.nativeTaming.binding, rail: assembly.constants.nativeTaming.rail, publish: 'riding', object: 'ride' },
     naming: { panel: namePanel, action: 'save', maximum: 16, notice: 'Your horse is ', bondedFeat: 'tame' }, figure,
     thrown: { damage: nativeRide.thrownDamage, label: nativeRide.thrownLabel } });
+});
+
+test('HA17 (lane ha17-8): mounts on drops the riding.hunt row; server/world names its config and the pasture brain', () => {
+  const rows = { herds: 'herds', groups: 'groups', external: [] }, pasture = { id: 'nalati.pasture-wind' };
+  delete process.env['WS_HA_PORTS'];
+  expect(nalatiFamilyHosts(rows).find(row => row.host === 'riding.hunt')).toEqual({ host: 'riding.hunt', config: { file: 'server/population.json' } });
+  expect(nalatiHuntPlan(pasture)).toEqual({});
+  process.env['WS_HA_PORTS'] = 'mounts';
+  expect(nalatiFamilyHosts(rows).some(row => row.host === 'riding.hunt')).toBe(false);
+  expect(nalatiHuntPlan(pasture)).toEqual({ hunt: { config: { file: 'server/population.json' }, trample: { value: pasture } } });
+  delete process.env['WS_HA_PORTS'];
+});
+
+test('HA17 (lane ha17-8): the trample law answers 8 slots, 4 channels each, and reads the engine\'s field names', () => {
+  const source = huntTrampleSource(), channels = new Set([...source.matchAll(/Channel\.([A-Za-z0-9_]+)/g)].map(match => match[1]));
+  expect(HUNT_TRAMPLE_SLOTS).toBe(8);
+  expect(channels.size).toBe(32);
+  for (let slot = 0; slot < 8; slot++) for (const word of ['Radius', 'Strength', 'X', 'Z']) expect(channels.has(`huntTrample${String(slot)}${word}`)).toBe(true);
+  expect(new Set([...source.matchAll(/Field\.([A-Za-z0-9_]+)/g)].map(match => match[1]))).toEqual(new Set(['huntRadius', 'huntAlive', 'huntSpeed', 'huntScale', 'huntX', 'huntZ', 'huntYaw',
+    'huntPlayerX', 'huntPlayerZ', 'huntMinSpeed', 'huntRange', 'huntFullSpeed']));
+  expect(source).toContain('Signal.huntTrample');
 });

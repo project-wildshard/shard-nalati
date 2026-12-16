@@ -89,19 +89,28 @@ export function nalatiFamilyHosts(rows: { readonly herds: string; readonly group
   // named by the plan's `environment`, and its host row goes
   // HOST-AUDIT HA17 (lane ha17-6): `mounts` on, the plan's `groups` names the group rows (their laws are pasture's group
   // step guests), and the host row goes
-  const hosts = familyHosts(rows), moved = new Set(['riding.trample', 'riding.environment', 'riding.groups']);
+  // HOST-AUDIT HA17 (lane ha17-8): `mounts` on, the plan's `hunt` names the population config and the pasture module, whose
+  // AS twin answers the bodies' trample (huntTrample.ts), and the host row goes
+  const hosts = familyHosts(rows), moved = new Set(['riding.trample', 'riding.environment', 'riding.groups', 'riding.hunt']);
   return haPort('mounts') ? hosts.filter(row => !moved.has(row.host)) : hosts;
 }
 /** HOST-AUDIT HA17 (lane ha17-6): with `mounts` on, server/world's `groups`, the read the `riding.groups` row held. */
 export function nalatiGroupsRunner(): { readonly groups?: { readonly file: string } } {
   return haPort('mounts') ? { groups: { file: GROUP_ROWS_FILE } } : {};
 }
+/** The population config's file: the `riding.hunt` row's read, or (`mounts` on) the plan's `hunt`. */
+const POPULATION_FILE = 'server/population.json';
+/** HOST-AUDIT HA17 (lane ha17-8): with `mounts` on, server/world's `hunt`: the read the `riding.hunt` row held and the
+ *  pasture program row (the boot's), whose module answers the trample. */
+export function nalatiHuntPlan(pasture: unknown): { readonly hunt?: { readonly config: { readonly file: string }; readonly trample: { readonly value: unknown } } } {
+  return haPort('mounts') ? { hunt: { config: { file: POPULATION_FILE }, trample: { value: pasture } } } : {};
+}
 function familyHosts(rows: { readonly herds: string; readonly groups: string; readonly external: readonly unknown[] }): NativeAssemblyPlan['features'] {
   return [{ host: 'riding.roster' },
       { host: 'riding.trample', id: 'nalati.trample', radius: 0.55, strength: 1, speedLimit: 30 }, { host: 'riding.environment', wind: { ...NALATI_ENVIRONMENT.wind }, flatten: NALATI_ENVIRONMENT.flatten },
       { host: 'riding.groups', rows: { file: GROUP_ROWS_FILE } },
       { host: 'riding.elites', rows: { file: 'server/elites.json' }, strikes: { file: 'server/elite-strikes.json' }, projected: 2, conditions: NALATI_ELITE_CONDITIONS },
-      { host: 'riding.hunt', config: { file: 'server/population.json' } },
+      { host: 'riding.hunt', config: { file: POPULATION_FILE } },
       // HOST-AUDIT HA17: no riding.mounted row (format 0.113 deleted the host); the engine rides the horse's declared mount
       { host: 'boss.arena', id: 'nalati.king', file: 'combat/room-entry.json', body: { kind: 'golden-king', variant: 'king' }, reward: 'goldenBow',
         entrance: [GREAT_KURGAN.x - Math.sin(GREAT_KURGAN_DOOR) * (GREAT_KURGAN.r + 3), 0, GREAT_KURGAN.z - Math.cos(GREAT_KURGAN_DOOR) * (GREAT_KURGAN.r + 3), GREAT_KURGAN_DOOR] },
@@ -122,7 +131,7 @@ export function nalatiHostSections(pasture: NalatiTitanProgram, admission: Nalat
   // HOST-AUDIT HA17 (lane ha17-5, `mounts` on): the environment brain is the admission module's program row (the boot's)
   const { compiled: _compiled, ...admitted } = admission;
   const environment = haPort('mounts') ? { environment: { value: admitted } } : {};
-  return [['server/world', { version: 1, ...world, ...environment, ...nalatiGroupsRunner() }], ['server/riding', family(host => host.startsWith('riding.'))], ['server/boss', family(host => host.startsWith('boss.'))], ['server/patrol', family(host => host === 'encounter.patrol')]];
+  return [['server/world', { version: 1, ...world, ...environment, ...nalatiGroupsRunner(), ...nalatiHuntPlan(pasture) }], ['server/riding', family(host => host.startsWith('riding.'))], ['server/boss', family(host => host.startsWith('boss.'))], ['server/patrol', family(host => host === 'encounter.patrol')]];
 }
 
 /** Nalati's server-class files (J91), built from the same programs the shard file ships: a client never fetches one. */

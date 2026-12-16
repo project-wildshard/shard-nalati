@@ -2,6 +2,7 @@ import { BRAIN_SOURCES, TITAN_SOURCES } from './decisionSourceInventory';
 import type { ProjectGenerationContext } from '@wildshard/sdk/projectGeneration';
 import { NALATI_TITAN_MODULE, nalatiTitanRows, type NalatiTitanModule, type NalatiTitanPrograms } from './stormTitanRows.mjs';
 import { haPort } from './haPorts';
+import { huntTrampleSource } from './huntTrample';
 import { nalatiTitanBrain, titanFightRows } from './titanBrain';
 
 /** The Storm Titan and pasture programs' rows and both selected v2 modules' bytes. */
@@ -10,6 +11,8 @@ export interface NalatiTitan { readonly programs: NalatiTitanPrograms; readonly 
 const PREFIX = '/src/shards/nalati-grasslands/';
 const decode = new TextDecoder('utf-8', { fatal: true }), encode = new TextEncoder();
 const FILES = ['titan.json', 'titan.wasm', 'pasture.wasm'];
+/** The generated law's cache key: FNV-1a over its text, so a changed law builds again. */
+const textHash = (text: string): number => { let hash = 0x811c9dc5; for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ (text.codePointAt(i) ?? 0), 0x01000193) >>> 0; return hash; };
 /** GR6 (G783): the Storm Titan fight and the shared pasture programme compiled in the build from every declared
  *  behaviour source, cached under the author program, in place of the retired `nalati-storm-titan` job. */
 export async function nalatiTitanProgram(ctx: Pick<ProjectGenerationContext, 'cached' | 'inputFiles' | 'compileReturnProjection'>): Promise<NalatiTitan> {
@@ -19,10 +22,12 @@ export async function nalatiTitanProgram(ctx: Pick<ProjectGenerationContext, 'ca
   // (`titan` on) only into his brain, which takes titan's module (titanBrain.ts): the level holds at most 8 modules
   const brain = haPort('titan'), own = brain ? BRAIN_SOURCES.filter(name => !TITAN_SOURCES.includes(name)) : BRAIN_SOURCES;
   const inputs = list([`${PREFIX}behaviour/`]).filter(url => url.endsWith('.as') && !own.some(name => url.endsWith(name)));
-  const files = await ctx.cached({ id: brain ? 'titan-program-v2-brain-door-3' : 'titan-program-v2-only', inputs }, async read => {
+  // HOST-AUDIT HA17 (lane ha17-8, `mounts` on): the pasture module also answers the hunt's trample (huntTrample.ts)
+  const hunt = haPort('mounts') ? huntTrampleSource() : undefined, huntId = hunt === undefined ? '' : `-hunt-${String(textHash(hunt))}`;
+  const files = await ctx.cached({ id: `${brain ? 'titan-program-v2-brain-door-3' : 'titan-program-v2-only'}${huntId}`, inputs }, async read => {
     const authored = new Map([...read].map(([url, bytes]): [string, string] => [url.slice(PREFIX.length), decode.decode(bytes)]));
     // with `titan` on the pasture module also answers the King's door (titan's module is the brain's)
-    const built = await nalatiTitanRows(compile, authored, { door: brain });
+    const built = await nalatiTitanRows(compile, authored, { door: brain, ...(hunt === undefined ? {} : { hunt }) });
     if (!brain) return new Map([['titan.json', encode.encode(JSON.stringify(built.programs))], ['titan.wasm', built.titan.wasm], ['pasture.wasm', built.pasture.wasm]]);
     // the fight's rows as the engine reads them (`readArenaScriptData`: the fight file's canonical JSON, keys sorted: the
     // brain's memory and pose order follow them, as the module's generated rows do)
