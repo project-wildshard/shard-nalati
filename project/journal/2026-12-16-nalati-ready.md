@@ -35,3 +35,8 @@ both in `ON` that no longer reaches off, so `WS_HA_OFF` (comma
 separated) turns a switch in `ON` off. The tests and the off-vs-on proofs
 use it. A `WS_HA_OFF` build needs its own `WILDSHARD_GEN_CACHE`, because
 the sdk's cache key reads only `WS_HA_PORTS`.
+
+The committed default build equals the `WS_HA_PORTS=creatures,mounts`
+build, and a `WS_HA_OFF=creatures,mounts` build equals the off build,
+each but for the source hash. hero.json takes the default build's
+re-stamp.
