@@ -475,14 +475,24 @@ test('HA15 creatures (ha15-6): the population table and habitat at their homes, 
   shipped();
 });
 
-test('HA9, HA10, HA13 (lane gaps-2): names moves the weather, water and dressing files to their folders', () => {
+test('HA4, HA9-11, S52 (lane f114-nalati): names and debug are on at sdk 0.10.16; WS_HA_OFF turns them off', () => {
   delete process.env['WS_HA_PORTS'];
+  delete process.env['WS_HA_OFF'];
+  expect(haPort('names')).toBe(true);
+  expect(haPort('debug')).toBe(true);
+  process.env['WS_HA_OFF'] = 'names,debug';
+  expect(haPort('names')).toBe(false);
+  expect(haPort('debug')).toBe(false);
+});
+
+test('HA9, HA10, HA13 (lane gaps-2): names moves the weather, water and dressing files to their folders', () => {
+  delete process.env['WS_HA_PORTS']; process.env['WS_HA_OFF'] = 'names';
   expect([weatherFxFile(), waterFile(), dressingBook('phone'), dressingBook('desktop'), scatterPage(0), scatterPage(1)]).toEqual([
     'world/weather-fx.json', 'world/water.json', 'world/dressing-phone.json', 'world/dressing-desktop.json',
     'world/dressing-pages/0.json', 'world/dressing-pages/1.json']);
   expect(nalatiDressingPageReference('world/dressing-rose.json')).toEqual({ file: 'world/dressing-pages/1.json', member: 'rose' });
   expect(JSON.stringify(nalatiWeatherPage([])).split('"world/weather-fx.json"')).toHaveLength(3);
-  process.env['WS_HA_PORTS'] = 'names';
+  delete process.env['WS_HA_OFF'];
   expect([weatherFxFile(), waterFile(), dressingBook('phone'), dressingBook('desktop'), scatterPage(0), scatterPage(1)]).toEqual([
     'world/weather-effects/grasslands.json', 'world/waters/grasslands.json', 'world/dressings/grasslands-phone.json',
     'world/dressings/grasslands-desktop.json', 'world/scatter-pages/grasslands-0.json', 'world/scatter-pages/grasslands-1.json']);
@@ -500,12 +510,12 @@ test('HA11 (lane ha11-books): names moves the cover, gear, cloud and shape books
     return JSON.stringify({ explorer: EXPLORER_CATALOGUE, prelude: assembly.construction.prelude,
       names: [ports.coverBook('phone'), ports.coverBook('desktop'), ports.gearBook(), ports.cloudSpecimenFile(), ports.shapeBookFile()] });
   };
-  delete process.env['WS_HA_PORTS'];
+  delete process.env['WS_HA_PORTS']; process.env['WS_HA_OFF'] = 'names';
   const off = await rows();
   for (const name of ['models/cover-phone.json', 'models/cover-desktop.json', 'models/gear-book.json', 'models/cloud-specimen.json', 'models/shape-book.json'])
     expect(off).toContain(`"${name}"`);
   expect(off).not.toMatch(/specimen-books|cloud-specimens|fixed-draws/u);
-  process.env['WS_HA_PORTS'] = 'names';
+  delete process.env['WS_HA_OFF'];
   const on = await rows();
   expect(JSON.parse(on).names).toEqual(['models/specimen-books/grasslands-phone.json', 'models/specimen-books/grasslands-desktop.json',
     'models/specimen-books/gear.json', 'models/cloud-specimens/storm-titan.json', 'models/fixed-draws/grasslands.json']);

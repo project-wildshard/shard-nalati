@@ -56,8 +56,10 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // HA17's riding rows; proven on vs off by ha17-9, ha15-5, ha15-6 and again on the published format). `arms` still waits
 // for its staging walk. `WS_HA_OFF` (comma separated) turns a switch in ON off: the shipped side, for the off-vs-on
 // proofs and the tests; such a build takes its own WILDSHARD_GEN_CACHE.
+// Lane f114-nalati, same sdk: `names` and `debug` join (gaps, gaps-2, ha11-books; engine 0.1.151 reads the folders and
+// owns the harness handles), each proven against the build before it.
 const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king', 'titan', 'timed', 'elites',
-  'creatures', 'mounts']);
+  'creatures', 'mounts', 'names', 'debug']);
 const names = (variable: string): string[] => (process.env[variable] ?? '').split(',').map((name): string => name.trim());
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
