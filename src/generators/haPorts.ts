@@ -33,7 +33,10 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // `mounts` (HA17, lane ha17) is off: the mount primitive's rows in place of the `riding.*` hosts, one at a time. So far
 // the player's trail: no `riding.trample` row, the engine (plan/ha17) tramples by the page's own painted grass trail rows
 // (`grassView.json`, the same numbers). And the taming poses (lane ha17-2): no `sim/taming-poses.json`, the engine
-// (plan/ha17-2) reads the tamed kinds' joints from the look book. Off, the build is byte for byte the shipped one.
+// (plan/ha17-2) reads the tamed kinds' joints from the look book. And the page's riding session (lane ha17-3): the
+// horse's `mount` row carries it (format 0.118's mount `session`), so no `riding/session.json`, no
+// `riding/mounted-figure.json`, and no `riding.session` or `taming.entry` plan rows; the engine (plan/ha17-3) stands both
+// rows in under the session's owner. Off, the build is byte for byte the shipped one.
 const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */

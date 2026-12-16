@@ -3,6 +3,11 @@ import { afterEach, expect, test } from 'vitest';
 import { haPort } from '../src/generators/haPorts';
 import { nalatiFamilyHosts } from '../src/generators/nativeServer';
 import { nalatiTamingPoseFiles } from '../src/generators/tamingPoseRows';
+import { nalatiMountSession } from '../src/generators/clientRiding';
+import reins from '../src/data/reins.json' with { type: 'json' };
+import namePanel from '../src/data/namePanel.json' with { type: 'json' };
+import assembly from '../src/data/headlessAssembly.json' with { type: 'json' };
+import nativeRide from '../src/data/nativeRiding.json' with { type: 'json' };
 import grassView from '../src/data/grassView.json' with { type: 'json' };
 import { AQBARS_SOURCES, ARGYMAQ_SOURCES, KOKBORI_SOURCES, BRAIN_SOURCES, TIMED_SOURCES, TITAN_SOURCES, WIND_SOURCES, withoutKing } from '../src/generators/decisionSourceInventory';
 import { readFileSync } from 'node:fs';
@@ -309,4 +314,15 @@ test('HA17 (lane ha17-2): mounts on writes no taming poses file; off writes the 
   expect(off?.poses.map(row => `${row.kind}/${row.variant}`)).toContain('argymaq/stallion');
   process.env['WS_HA_PORTS'] = 'mounts';
   expect(nalatiTamingPoseFiles()).toEqual([]);
+});
+
+test('HA17 (lane ha17-3): the mount session holds the session file\'s sources, its owner and taming entry, and the page\'s thrown hit', () => {
+  // the build proof compares the built rows with the off build's riding/session.json; this pins the names and sources
+  const programs = { approach: 'approach', breaking: 'breaking', riding: 'riding', initial: { trust: 0 }, client: 'preset', compiled: 'x' } as unknown as Parameters<typeof nalatiMountSession>[0];
+  const figure = { mount: 'body' } as unknown as Parameters<typeof nalatiMountSession>[1];
+  expect(nalatiMountSession(programs, figure)).toEqual({ owner: 'nalati.riding', preset: 'preset',
+    programs: { approach: 'approach', breaking: 'breaking', riding: 'riding', initial: { trust: 0 }, reins }, rest: headlessBoot.rest,
+    taming: { binding: assembly.constants.nativeTaming.binding, rail: assembly.constants.nativeTaming.rail, publish: 'riding', object: 'ride' },
+    naming: { panel: namePanel, action: 'save', maximum: 16, notice: 'Your horse is ', bondedFeat: 'tame' }, figure,
+    thrown: { damage: nativeRide.thrownDamage, label: nativeRide.thrownLabel } });
 });

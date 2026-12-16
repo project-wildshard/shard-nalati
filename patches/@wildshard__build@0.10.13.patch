@@ -1,8 +1,61 @@
 diff --git a/dist/build.mjs b/dist/build.mjs
-index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..9972081bb8aec8e164a76d0b2da688ea552f7f08 100755
+index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..d1707364a0aa4987bc9a77a79602b180036c7e09 100755
 --- a/dist/build.mjs
 +++ b/dist/build.mjs
-@@ -38260,469 +38260,925 @@ var init_body_rules = __esm({
+@@ -26090,7 +26090,7 @@ var init_mountedSpecimenRows = __esm({
+     MountedSpecimenSchema = v138.pipe(v138.unknown(), v138.check(isJsonData), v138.strictObject({
+       model: SpecimenModelMetadataSchema,
+       slug: id66,
+-      json: id66,
++      json: v138.exactOptional(id66),
+       species: id66,
+       variant: id66,
+       tint: v138.pipe(number167, v138.minValue(0), v138.maxValue(1))
+@@ -36757,6 +36757,12 @@ var init_creature_mount = __esm({
+     init_creature_mount_ride();
+     init_creature_skeletons();
+     init_creature_volumes();
++    init_json();
++    init_namedJsonContracts();
++    init_returnProgramDocument();
++    init_panelTemplate();
++    init_riding();
++    init_mountedSpecimenRows();
+     DEFAULT_SEAT = "seat";
+     MAX_GAIT = 40;
+     ZERO11 = 0;
+@@ -36779,7 +36785,29 @@ var init_creature_mount = __esm({
+           check178(rising2, "Mount gaits rise from walk to gallop")
+         ),
+         fly: exactOptional199(boolean137()),
+-        ...MOUNT_RIDE_FIELDS
++        ...MOUNT_RIDE_FIELDS,
++        // HOST-AUDIT HA17 (format c55bbbe4, creature-mount-session.ts): the mount's page session, for the `mounts` build
++        session: exactOptional199(v106.pipe(v106.unknown(), v106.check(isJsonData), v106.strictObject({
++          owner: v106.exactOptional(v106.pipe(v106.string(), v106.minLength(1), v106.maxLength(128), v106.regex(/^[a-zA-Z][a-zA-Z0-9.-]*$/u))),
++          preset: PageRidingPresetSchema,
++          programs: v106.strictObject({
++            approach: v106.pipe(v106.unknown(), v106.check(isJsonData), v106.intersect([ReturnProgramSchema, ReturnProgramDocumentSchema])),
++            breaking: v106.pipe(v106.unknown(), v106.check(isJsonData), v106.intersect([ReturnProgramSchema, ReturnProgramDocumentSchema])),
++            riding: v106.pipe(v106.unknown(), v106.check(isJsonData), v106.intersect([ReturnProgramSchema, ReturnProgramDocumentSchema])),
++            initial: v106.record(v106.string(), v106.number()),
++            reins: ReinPresentationSchema
++          }),
++          rest: v106.strictObject({ x: v106.number(), z: v106.number(), face: v106.strictObject({ x: v106.number(), z: v106.number() }) }),
++          taming: v106.strictObject({
++            binding: PageTamingBindingSchema,
++            rail: v106.strictObject({ x: v106.number(), z: v106.number() }),
++            publish: v106.exactOptional(v106.pipe(v106.string(), v106.minLength(1), v106.maxLength(128), v106.regex(/^[a-zA-Z][a-zA-Z0-9.-]*$/u))),
++            object: v106.exactOptional(v106.pipe(v106.string(), v106.minLength(1), v106.maxLength(128), v106.regex(/^[a-zA-Z][a-zA-Z0-9.-]*$/u)))
++          }),
++          naming: v106.strictObject({ panel: PanelDefinitionSchema, action: v106.string(), maximum: v106.pipe(v106.number(), v106.integer(), v106.minValue(1), v106.maxValue(128)), notice: v106.string(), bondedFeat: v106.string() }),
++          figure: v106.exactOptional(MountedSpecimenSeatSchema),
++          thrown: MOUNT_RIDE_FIELDS.thrown
++        }, "Unknown mount session field")))
+       },
+       "Unknown mount field"
+     );
+@@ -38260,469 +38288,925 @@ var init_body_rules = __esm({
  });
  
  // ../../../../../setup-pnpm/node_modules/.bin/store/v10/links/@wildshard/shard-format/0.114.0/645ba104ae4a3214a1d9f513c6e9ec69729fb2f98dfe5d6b8aa53d75c532b86f/node_modules/@wildshard/shard-format/src/format/encounter-brain.ts
@@ -387,7 +440,8 @@ index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..9972081bb8aec8e164a76d0b2da688ea
 +  return brain.memory.map(
 +    (slot                             )         => slot.field,
 +  )
-+}
+ }
+-function pieceFields(brain2) {
 +
 +/**
 + * HA18 (0.115): a brain with `presence` reads the encounter's state (one `boss` field with a prompt's) and the day
@@ -420,8 +474,7 @@ index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..9972081bb8aec8e164a76d0b2da688ea
 +      ? ['lookX', 'lookZ', 'crouched', 'grass', 'struck']
 +      : []),
 +  ]
- }
--function pieceFields(brain2) {
++}
 +
 +/** HA18 (0.114): the fields a brain's pieces add, after the add slots, so a brain without them keeps its frame. */
 +function pieceFields(brain                 )           {
@@ -452,16 +505,16 @@ index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..9972081bb8aec8e164a76d0b2da688ea
 +    ...presenceFields(brain),
 +    ...clockFields(brain),
 +  ]
++}
++
++/** The add slots a brain's frame carries: its `slots`, else all 16. */
++function addSlots(brain                 )         {
++  return brain.slots ?? MAX_ADDS
  }
 -function brainFields(brain2) {
 -  const adds2 = [];
 -  for (let slot12 = NONE41; slot12 < MAX_ADDS; slot12 += ONE40) {
 -    adds2.push(`add.${String(slot12)}.alive`, `add.${String(slot12)}.hidden`);
-+
-+/** The add slots a brain's frame carries: its `slots`, else all 16. */
-+function addSlots(brain                 )         {
-+  return brain.slots ?? MAX_ADDS
-+}
 +
 +/** A brain's whole field list: its memory, the call's fields, its marks and the add slots. */
 +function brainFields(brain                 )           {
@@ -1356,7 +1409,7 @@ index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..9972081bb8aec8e164a76d0b2da688ea
    }
  });
  
-@@ -39444,7 +39900,7 @@ function scriptedHolds(row5) {
+@@ -39444,7 +39928,7 @@ function scriptedHolds(row5) {
  function encounterRules(rows3, entities, refs2) {
    const errors = [];
    for (const row5 of rows3) {
