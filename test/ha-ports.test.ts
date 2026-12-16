@@ -1,7 +1,7 @@
 // HOST-AUDIT Z step (lane w2-nalati): ports land behind generators/haPorts.ts switches, on from the pin that reads them.
 import { afterEach, expect, test } from 'vitest';
 import { haPort } from '../src/generators/haPorts';
-import { nalatiFamilyHosts } from '../src/generators/nativeServer';
+import { nalatiFamilyHosts, nalatiGroupsRunner } from '../src/generators/nativeServer';
 import { grassEnvironmentSource, NALATI_ENVIRONMENT } from '../src/generators/grassEnvironment';
 import { nalatiTamingPoseFiles } from '../src/generators/tamingPoseRows';
 import { nalatiMountSession } from '../src/generators/clientRiding';
@@ -306,7 +306,19 @@ test('HA17 (lane ha17): mounts on drops the riding.trample row, whose numbers ar
   expect(trample).toEqual({ host: 'riding.trample', id: 'nalati.trample', radius: grassView.playerRadius, strength: grassView.trail.strength, speedLimit: grassView.trail.speedLimit });
   process.env['WS_HA_PORTS'] = 'mounts';
   const on = nalatiFamilyHosts(rows);
-  expect(on.map(row => row.host)).toEqual(off.map(row => row.host).filter(host => host !== 'riding.trample' && host !== 'riding.environment'));
+  expect(on.map(row => row.host)).toEqual(off.map(row => row.host).filter(host => host !== 'riding.trample' && host !== 'riding.environment' && host !== 'riding.groups'));
+});
+
+test('HA17 (lane ha17-6): mounts on drops the riding.groups row; server/world names the same rows as the plan\'s groups', () => {
+  const rows = { herds: 'herds', groups: 'groups', external: [] };
+  delete process.env['WS_HA_PORTS'];
+  const read = nalatiFamilyHosts(rows).find(row => row.host === 'riding.groups');
+  expect(read).toEqual({ host: 'riding.groups', rows: { file: 'server/groups.json' } });
+  expect(nalatiGroupsRunner()).toEqual({});
+  process.env['WS_HA_PORTS'] = 'mounts';
+  expect(nalatiFamilyHosts(rows).some(row => row.host === 'riding.groups')).toBe(false);
+  expect(nalatiGroupsRunner()).toEqual({ groups: { file: 'server/groups.json' } });
+  delete process.env['WS_HA_PORTS'];
 });
 
 test('HA17 (lane ha17-5): mounts on drops the riding.environment row; its numbers are the admission brain\'s law', () => {

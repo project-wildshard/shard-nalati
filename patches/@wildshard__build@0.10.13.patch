@@ -22,25 +22,27 @@ index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..27c758802b9442131d2e81c8208667bd
        species: id66,
        variant: id66,
        tint: v138.pipe(number167, v138.minValue(0), v138.maxValue(1))
-@@ -28674,6 +28674,7 @@ var init_nativeAssembly = __esm({
+@@ -28674,6 +28674,8 @@ var init_nativeAssembly = __esm({
        entries: entriesSchema,
        boot: v167.exactOptional(read3),
        field: v167.exactOptional(v167.strictObject({ rows: read3, pond: key28 })),
 +      environment: v167.exactOptional(read3),
++      groups: v167.exactOptional(read3),
        // FORMAT-PRUNE FP16: a plan may name no host; each family stands from its `server/*` section
        features: v167.pipe(v167.array(feature), v167.maxLength(64))
      }));
-@@ -31543,7 +31544,8 @@ var init_server_world = __esm({
+@@ -31543,7 +31545,9 @@ var init_server_world = __esm({
        collision: exactOptional168(SettingsSchema),
        entries: SettingsSchema,
        boot: exactOptional168(SettingsSchema),
 -      field: exactOptional168(SettingsSchema)
 +      field: exactOptional168(SettingsSchema),
-+      environment: exactOptional168(SettingsSchema)
++      environment: exactOptional168(SettingsSchema),
++      groups: exactOptional168(SettingsSchema)
      });
    }
  });
-@@ -36757,6 +36759,12 @@ var init_creature_mount = __esm({
+@@ -36757,6 +36761,12 @@ var init_creature_mount = __esm({
      init_creature_mount_ride();
      init_creature_skeletons();
      init_creature_volumes();
@@ -53,7 +55,7 @@ index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..27c758802b9442131d2e81c8208667bd
      DEFAULT_SEAT = "seat";
      MAX_GAIT = 40;
      ZERO11 = 0;
-@@ -36779,7 +36787,29 @@ var init_creature_mount = __esm({
+@@ -36779,7 +36789,29 @@ var init_creature_mount = __esm({
            check178(rising2, "Mount gaits rise from walk to gallop")
          ),
          fly: exactOptional199(boolean137()),
@@ -84,7 +86,7 @@ index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..27c758802b9442131d2e81c8208667bd
        },
        "Unknown mount field"
      );
-@@ -38260,469 +38290,925 @@ var init_body_rules = __esm({
+@@ -38260,469 +38292,925 @@ var init_body_rules = __esm({
  });
  
  // ../../../../../setup-pnpm/node_modules/.bin/store/v10/links/@wildshard/shard-format/0.114.0/645ba104ae4a3214a1d9f513c6e9ec69729fb2f98dfe5d6b8aa53d75c532b86f/node_modules/@wildshard/shard-format/src/format/encounter-brain.ts
@@ -1438,7 +1440,7 @@ index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..27c758802b9442131d2e81c8208667bd
    }
  });
  
-@@ -39444,7 +39930,7 @@ function scriptedHolds(row5) {
+@@ -39444,7 +39932,7 @@ function scriptedHolds(row5) {
  function encounterRules(rows3, entities, refs2) {
    const errors = [];
    for (const row5 of rows3) {
