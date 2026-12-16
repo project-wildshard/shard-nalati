@@ -1,7 +1,7 @@
 // HOST-AUDIT Z step (lane w2-nalati): ports land behind generators/haPorts.ts switches, on from the pin that reads them.
 import { afterEach, expect, test } from 'vitest';
 import { haPort } from '../src/generators/haPorts';
-import { nalatiFamilyHosts, nalatiGroupsRunner, nalatiHuntPlan } from '../src/generators/nativeServer';
+import { nalatiElitesPlan, nalatiFamilyHosts, nalatiGroupsRunner, nalatiHuntPlan, NALATI_ELITE_CONDITIONS } from '../src/generators/nativeServer';
 import { huntTrampleSource, HUNT_TRAMPLE_SLOTS } from '../src/generators/huntTrample';
 import { grassEnvironmentSource, NALATI_ENVIRONMENT } from '../src/generators/grassEnvironment';
 import { nalatiTamingPoseFiles } from '../src/generators/tamingPoseRows';
@@ -308,7 +308,8 @@ test('HA17 (lane ha17): mounts on drops the riding.trample row, whose numbers ar
   expect(trample).toEqual({ host: 'riding.trample', id: 'nalati.trample', radius: grassView.playerRadius, strength: grassView.trail.strength, speedLimit: grassView.trail.speedLimit });
   process.env['WS_HA_PORTS'] = 'mounts';
   const on = nalatiFamilyHosts(rows);
-  expect(on.map(row => row.host)).toEqual(off.map(row => row.host).filter(host => host !== 'riding.trample' && host !== 'riding.environment' && host !== 'riding.groups' && host !== 'riding.hunt'));
+  expect(on.map(row => row.host)).toEqual(off.map(row => row.host).filter(host => host !== 'riding.trample' && host !== 'riding.environment' && host !== 'riding.groups' && host !== 'riding.hunt'
+    && host !== 'riding.elites' && host !== 'riding.elites-ready'));
 });
 
 test('HA17 (lane ha17-6): mounts on drops the riding.groups row; server/world names the same rows as the plan\'s groups', () => {
@@ -432,5 +433,20 @@ test('HA15 creatures (ha15-5): the camps\' page herd over the crowd body, rows w
   expect(withLookBones(looks(), presentation)).toMatchObject({ program: { module: 'species' } });
   const { kind: _kind, ...row } = NALATI_WILDLIFE_ROW;
   expect(nalatiPageHerd()).toEqual({ ...row, crowd: crowdNames() });
+  delete process.env['WS_HA_PORTS'];
+});
+
+test('HA17 (lane ha17-9): mounts on drops the riding.elites and riding.elites-ready rows; server/world names the same four fields as elites', () => {
+  const rows = { herds: 'herds', groups: 'groups', external: [] };
+  delete process.env['WS_HA_PORTS'];
+  const off = nalatiFamilyHosts(rows), row = off.find(entry => entry.host === 'riding.elites');
+  expect(row).toEqual({ host: 'riding.elites', rows: { file: 'server/elites.json' }, strikes: { file: 'server/elite-strikes.json' }, projected: 2, conditions: NALATI_ELITE_CONDITIONS });
+  expect(off.some(entry => entry.host === 'riding.elites-ready')).toBe(true);
+  expect(nalatiElitesPlan()).toEqual({});
+  process.env['WS_HA_PORTS'] = 'mounts';
+  const on = nalatiFamilyHosts(rows);
+  expect(on.some(entry => entry.host === 'riding.elites' || entry.host === 'riding.elites-ready')).toBe(false);
+  const { host: _host, ...fields } = row as { readonly host: string };
+  expect(nalatiElitesPlan()).toEqual({ elites: fields });
   delete process.env['WS_HA_PORTS'];
 });

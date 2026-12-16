@@ -92,7 +92,9 @@ export function nalatiFamilyHosts(rows: { readonly herds: string; readonly group
   // step guests), and the host row goes
   // HOST-AUDIT HA17 (lane ha17-8): `mounts` on, the plan's `hunt` names the population config and the pasture module, whose
   // AS twin answers the bodies' trample (huntTrample.ts), and the host row goes
-  const hosts = familyHosts(rows), moved = new Set(['riding.trample', 'riding.environment', 'riding.groups', 'riding.hunt']);
+  // HOST-AUDIT HA17 (lane ha17-9): `mounts` on, the plan's `elites` names the roster's four fields (format 0.119); the
+  // engine stands the roster where its row stood and the readiness where `riding.elites-ready` stood, and both rows go
+  const hosts = familyHosts(rows), moved = new Set(['riding.trample', 'riding.environment', 'riding.groups', 'riding.hunt', 'riding.elites', 'riding.elites-ready']);
   return haPort('mounts') ? hosts.filter(row => !moved.has(row.host)) : hosts;
 }
 /** HOST-AUDIT HA17 (lane ha17-6): with `mounts` on, server/world's `groups`, the read the `riding.groups` row held. */
@@ -106,11 +108,17 @@ const POPULATION_FILE = 'server/population.json';
 export function nalatiHuntPlan(pasture: unknown): { readonly hunt?: { readonly config: { readonly file: string }; readonly trample: { readonly value: unknown } } } {
   return haPort('mounts') ? { hunt: { config: { file: POPULATION_FILE }, trample: { value: pasture } } } : {};
 }
+/** The elite roster's reads and settings: the `riding.elites` row's, or (`mounts` on) the plan's `elites`. */
+const ELITE_FIELDS = { rows: { file: 'server/elites.json' }, strikes: { file: 'server/elite-strikes.json' }, projected: 2, conditions: NALATI_ELITE_CONDITIONS } as const;
+/** HOST-AUDIT HA17 (lane ha17-9): with `mounts` on, server/world's `elites`: the four fields the `riding.elites` row held. */
+export function nalatiElitesPlan(): { readonly elites?: typeof ELITE_FIELDS } {
+  return haPort('mounts') ? { elites: ELITE_FIELDS } : {};
+}
 function familyHosts(rows: { readonly herds: string; readonly groups: string; readonly external: readonly unknown[] }): NativeAssemblyPlan['features'] {
   return [{ host: 'riding.roster' },
       { host: 'riding.trample', id: 'nalati.trample', radius: 0.55, strength: 1, speedLimit: 30 }, { host: 'riding.environment', wind: { ...NALATI_ENVIRONMENT.wind }, flatten: NALATI_ENVIRONMENT.flatten },
       { host: 'riding.groups', rows: { file: GROUP_ROWS_FILE } },
-      { host: 'riding.elites', rows: { file: 'server/elites.json' }, strikes: { file: 'server/elite-strikes.json' }, projected: 2, conditions: NALATI_ELITE_CONDITIONS },
+      { host: 'riding.elites', ...ELITE_FIELDS },
       { host: 'riding.hunt', config: { file: POPULATION_FILE } },
       // HOST-AUDIT HA17: no riding.mounted row (format 0.113 deleted the host); the engine rides the horse's declared mount
       { host: 'boss.arena', id: 'nalati.king', file: 'combat/room-entry.json', body: { kind: 'golden-king', variant: 'king' }, reward: 'goldenBow',
@@ -132,7 +140,7 @@ export function nalatiHostSections(pasture: NalatiTitanProgram, admission: Nalat
   // HOST-AUDIT HA17 (lane ha17-5, `mounts` on): the environment brain is the admission module's program row (the boot's)
   const { compiled: _compiled, ...admitted } = admission;
   const environment = haPort('mounts') ? { environment: { value: admitted } } : {};
-  return [['server/world', { version: 1, ...world, ...environment, ...nalatiGroupsRunner(), ...nalatiHuntPlan(pasture) }], ['server/riding', family(host => host.startsWith('riding.'))], ['server/boss', family(host => host.startsWith('boss.'))], ['server/patrol', family(host => host === 'encounter.patrol')]];
+  return [['server/world', { version: 1, ...world, ...environment, ...nalatiGroupsRunner(), ...nalatiHuntPlan(pasture), ...nalatiElitesPlan() }], ['server/riding', family(host => host.startsWith('riding.'))], ['server/boss', family(host => host.startsWith('boss.'))], ['server/patrol', family(host => host === 'encounter.patrol')]];
 }
 
 /** Nalati's server-class files (J91), built from the same programs the shard file ships: a client never fetches one. */
