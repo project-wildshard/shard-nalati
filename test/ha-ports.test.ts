@@ -2,6 +2,7 @@
 import { afterEach, expect, test } from 'vitest';
 import { haPort } from '../src/generators/haPorts';
 import { nalatiFamilyHosts } from '../src/generators/nativeServer';
+import { grassEnvironmentSource, NALATI_ENVIRONMENT } from '../src/generators/grassEnvironment';
 import { nalatiTamingPoseFiles } from '../src/generators/tamingPoseRows';
 import { nalatiMountSession } from '../src/generators/clientRiding';
 import reins from '../src/data/reins.json' with { type: 'json' };
@@ -305,7 +306,20 @@ test('HA17 (lane ha17): mounts on drops the riding.trample row, whose numbers ar
   expect(trample).toEqual({ host: 'riding.trample', id: 'nalati.trample', radius: grassView.playerRadius, strength: grassView.trail.strength, speedLimit: grassView.trail.speedLimit });
   process.env['WS_HA_PORTS'] = 'mounts';
   const on = nalatiFamilyHosts(rows);
-  expect(on.map(row => row.host)).toEqual(off.map(row => row.host).filter(host => host !== 'riding.trample'));
+  expect(on.map(row => row.host)).toEqual(off.map(row => row.host).filter(host => host !== 'riding.trample' && host !== 'riding.environment'));
+});
+
+test('HA17 (lane ha17-5): mounts on drops the riding.environment row; its numbers are the pasture brain\'s law', () => {
+  const rows = { herds: 'herds', groups: 'groups', external: [] };
+  delete process.env['WS_HA_PORTS'];
+  expect(nalatiFamilyHosts(rows).find(row => row.host === 'riding.environment')).toEqual({ host: 'riding.environment', wind: { x: -0.8, z: 0.6, strength: 0.5 }, flatten: 0.85 });
+  process.env['WS_HA_PORTS'] = 'mounts';
+  expect(nalatiFamilyHosts(rows).some(row => row.host === 'riding.environment')).toBe(false);
+  // the AS law answers the row's own numbers, the host's expression in the host's order
+  const law = grassEnvironmentSource();
+  expect(law).toContain('Do.channel(Channel.grassWindX,-0.8);Do.channel(Channel.grassWindZ,0.6);Do.channel(Channel.grassWindStrength,0.5);');
+  expect(law).toContain('Read.field(0,Field.grassBase)*(1-0.85*Read.field(0,Field.grassAmount))');
+  expect(grassEnvironmentSource({ ...NALATI_ENVIRONMENT, flatten: 1 })).toContain('(1-1.0*Read');
 });
 
 test('HA17 (lane ha17-2): mounts on writes no taming poses file; off writes the horse variants and argymaq\'s stallion', () => {

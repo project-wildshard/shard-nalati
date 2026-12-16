@@ -1,3 +1,309 @@
+diff --git a/src/format/creature-mount-session.ts b/src/format/creature-mount-session.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..1731089ea7262cedcb443a66370face301e8665c
+--- /dev/null
++++ b/src/format/creature-mount-session.ts
+@@ -0,0 +1,195 @@
++// oxlint-disable unicorn/max-nested-calls, eslint/id-length -- valibot schemas nest their pieces; x and z are the ground's axes
++/**
++ * HOST-AUDIT HA17 (G9): a mount's page session, on its species `mount` row. Any zone with a mount writes it in place of
++ * a `riding.session` plan row with its `riding/session.json`, a `riding/mounted-figure.json` and a `taming.entry` row:
++ * the programs the page runs (the approach, the breaking, the ride, their initial values) and the reins' look, the
++ * preset (mode, labels, taming and action rows), where a bonded mount rests and the taming rail, the naming panel, the
++ * owner other plan rows name it by, the taming it publishes, and the figure seated on it. Its speeds, thrown hit and
++ * roads are the mount's own `gaits`, `thrown` and `roads`; a mount whose server never throws its rider (no `thrown`)
++ * names the page's thrown hit on its session instead.
++ */
++import {
++  check,
++  exactOptional,
++  integer,
++  intersect,
++  maxLength,
++  maxValue,
++  minLength,
++  minValue,
++  number,
++  pipe,
++  record,
++  regex,
++  strictObject,
++  string,
++  unknown,
++} from 'valibot'
++
++import { MOUNT_RIDE_FIELDS } from './creature-mount-ride.ts'
++import { isJsonData } from './json.ts'
++import { MountedSpecimenSeatSchema } from './mountedSpecimenRows.ts'
++import { ReturnProgramSchema } from './namedJsonContracts.ts'
++import { PanelDefinitionSchema } from './panelTemplate.ts'
++import { ReturnProgramDocumentSchema } from './returnProgramDocument.ts'
++import {
++  PageRidingPresetSchema,
++  PageTamingBindingSchema,
++  ReinPresentationSchema,
++} from './riding.ts'
++
++import type { MountedSpecimenSeatRows } from './mountedSpecimenRows.ts'
++import type { PanelDefinition } from './panelTemplate.ts'
++import type { ReturnProgramDocument } from './returnProgramDocument.ts'
++import type {
++  ClientRidingSessionRows,
++  PageRidingPresetRows,
++  PageTamingBindingRows,
++  ReinPresentationRows,
++} from './riding.ts'
++import type { GenericSchema } from 'valibot'
++
++/** A point on the ground (metres), and a resting one facing a point. */
++type MountPoint = ClientRidingSessionRows['taming']['rail']
++type MountRest = ClientRidingSessionRows['rest']
++/** HA17: a mount's page session (above). */
++interface MountSession {
++  /** The entry owner other plan rows name the ride by (a stealth or elite entry's `riding`) */
++  owner?: string
++  preset: PageRidingPresetRows
++  programs: {
++    approach: ReturnProgramDocument
++    breaking: ReturnProgramDocument
++    riding: ReturnProgramDocument
++    initial: Record<string, number>
++    reins: ReinPresentationRows
++  }
++  rest: MountRest
++  /** The taming binding and rail; `publish` names the taming owner (under the session's owner), `object` its debug name */
++  taming: {
++    binding: PageTamingBindingRows
++    rail: MountPoint
++    publish?: string
++    object?: string
++  }
++  naming: {
++    panel: PanelDefinition
++    action: string
++    maximum: number
++    notice: string
++    bondedFeat: string
++  }
++  /** The figure seated on the mount (the page's rider and the Explorer's specimen) */
++  figure?: MountedSpecimenSeatRows
++  /** The page's thrown hit, for a mount with no `thrown` of its own */
++  thrown?: { damage: number; label: string }
++}
++
++const ONE = 1
++const point = strictObject({ x: number(), z: number() })
++const MAX_NAME = 128
++const MAX_ID = 128
++/** An entry owner id (`clientPlan.ts`'s). */
++const id = pipe(
++  string(),
++  minLength(ONE),
++  maxLength(MAX_ID),
++  regex(/^[a-zA-Z][a-zA-Z0-9.-]*$/u),
++)
++const returnProgram: GenericSchema<unknown, ReturnProgramDocument> = pipe(
++  unknown(),
++  check(isJsonData),
++  intersect([ReturnProgramSchema, ReturnProgramDocumentSchema]),
++)
++/** HA17: a mount's page session (above). */
++const MountSessionSchema: GenericSchema<unknown, MountSession> = pipe(
++  unknown(),
++  check(isJsonData),
++  strictObject(
++    {
++      owner: exactOptional(id),
++      preset: PageRidingPresetSchema,
++      programs: strictObject({
++        approach: returnProgram,
++        breaking: returnProgram,
++        riding: returnProgram,
++        initial: record(string(), number()),
++        reins: ReinPresentationSchema,
++      }),
++      rest: strictObject({ ...point.entries, face: point }),
++      taming: strictObject({
++        binding: PageTamingBindingSchema,
++        rail: point,
++        publish: exactOptional(id),
++        object: exactOptional(id),
++      }),
++      naming: strictObject({
++        panel: PanelDefinitionSchema,
++        action: string(),
++        maximum: pipe(number(), integer(), minValue(ONE), maxValue(MAX_NAME)),
++        notice: string(),
++        bondedFeat: string(),
++      }),
++      figure: exactOptional(MountedSpecimenSeatSchema),
++      thrown: MOUNT_RIDE_FIELDS.thrown,
++    },
++    'Unknown mount session field',
++  ),
++)
++
++/** The parts of a species row the session rules read. */
++interface SessionSpecies {
++  readonly id: string
++  readonly mount?: {
++    readonly thrown?: unknown
++    readonly session?: {
++      readonly owner?: string
++      readonly thrown?: unknown
++      readonly taming?: { readonly publish?: string; readonly object?: string }
++    }
++  }
++}
++
++/** One session's refusals. */
++function sessionRules(row: SessionSpecies): string[] {
++  const session = row.mount?.session
++  const thrown = row.mount?.thrown !== undefined
++  const own = session?.thrown !== undefined
++  const checks: readonly (readonly [boolean, string])[] = [
++    [!thrown && !own, 'needs a thrown hit'],
++    [thrown && own, "repeats the mount's thrown hit"],
++    [
++      session?.taming?.publish !== undefined && session.owner === undefined,
++      'publishes its taming with no owner',
++    ],
++    [
++      session?.taming?.object !== undefined &&
++        session.taming.publish === undefined,
++      'names a taming object it does not publish',
++    ],
++  ]
++  return checks
++    .filter(([refused]: readonly [boolean, string]): boolean => refused)
++    .map(
++      ([, why]: readonly [boolean, string]): string =>
++        `Mount session on ${row.id} ${why}`,
++    )
++}
++
++/** HA17: one session a shard, with one thrown hit (the mount's or its own); a published taming under the session's owner. */
++function mountSessionRules(species: readonly SessionSpecies[]): string[] {
++  const sessions = species.filter(
++    (row: SessionSpecies): boolean => row.mount?.session !== undefined,
++  )
++  return [
++    ...(sessions.length > ONE
++      ? [
++          `One mount session a shard: ${sessions.map((row: SessionSpecies): string => row.id).join(', ')}`,
++        ]
++      : []),
++    ...sessions.flatMap((row: SessionSpecies): string[] => sessionRules(row)),
++  ]
++}
++
++export { MountSessionSchema, mountSessionRules }
++export type { MountPoint, MountSession }
+diff --git a/src/format/creature-mount.ts b/src/format/creature-mount.ts
+index ff1f6b84fcaf7001dc254cdc468e0e2ee5b7e699..e99ef197c31d9426b7c44cd82d58e5781ec26104 100644
+--- a/src/format/creature-mount.ts
++++ b/src/format/creature-mount.ts
+@@ -11,11 +11,16 @@ import {
+ } from 'valibot'
+ 
+ import { MOUNT_RIDE_FIELDS } from './creature-mount-ride.ts'
++import {
++  MountSessionSchema,
++  mountSessionRules,
++} from './creature-mount-session.ts'
+ import { creatureContract } from './creature-skeletons.ts'
+ import { CreatureSocketNameSchema } from './creature-volumes.ts'
+ 
+ import type { CreatureSkeleton } from './creature-layers.ts'
+ import type { MountRelease, MountSpook } from './creature-mount-ride.ts'
++import type { MountSession } from './creature-mount-session.ts'
+ import type { CreatureTrail } from './creature-skeletons.ts'
+ import type { GenericSchema } from 'valibot'
+ 
+@@ -63,8 +68,13 @@ interface CreatureMount {
+   dismount?: { side: number; thrown?: number }
+   /** HA17: the creature signals that spook it, and how long it bolts. */
+   spook?: MountSpook
++  /** HA17: the page's session for riding it (`creature-mount-session.ts`): one a shard. */
++  session?: MountSession
+ }
+ 
++/** A mount row as written: its session is admitted JSON. */
++type CreatureMountInput = Omit<CreatureMount, 'session'> & { session?: unknown }
++
+ const gait = pipe(number(), finite(), minValue(ZERO), maxValue(MAX_GAIT))
+ const gaitsObject = strictObject(
+   {
+@@ -84,23 +94,33 @@ function rising(gaits: Readonly<MountGaits>): boolean {
+       at === ZERO || step > (steps[at - PREVIOUS] ?? step),
+   )
+ }
+-const CreatureMountSchema: GenericSchema<CreatureMount> = strictObject(
+-  {
+-    seat: exactOptional(CreatureSocketNameSchema),
+-    gaits: pipe(
+-      gaitsObject,
+-      check(rising, 'Mount gaits rise from walk to gallop'),
+-    ),
+-    fly: exactOptional(boolean()),
+-    ...MOUNT_RIDE_FIELDS,
+-  },
+-  'Unknown mount field',
+-)
++const CreatureMountSchema: GenericSchema<CreatureMountInput, CreatureMount> =
++  strictObject(
++    {
++      seat: exactOptional(CreatureSocketNameSchema),
++      gaits: pipe(
++        gaitsObject,
++        check(rising, 'Mount gaits rise from walk to gallop'),
++      ),
++      fly: exactOptional(boolean()),
++      ...MOUNT_RIDE_FIELDS,
++      session: exactOptional(MountSessionSchema),
++    },
++    'Unknown mount field',
++  )
+ 
+ /** The parts of a species row the mount rules read. */
+ interface MountedSpecies {
+   readonly id: string
+-  readonly mount?: { readonly seat?: string; readonly fly?: boolean }
++  readonly mount?: {
++    readonly seat?: string
++    readonly fly?: boolean
++    readonly thrown?: unknown
++    readonly session?: {
++      readonly owner?: string
++      readonly taming?: { readonly publish?: string; readonly object?: string }
++    }
++  }
+   readonly flight?: unknown
+   readonly body?: {
+     readonly skeleton?: CreatureSkeleton
+@@ -130,7 +150,8 @@ function seatKnown(seat: string, body: MountedSpecies['body']): boolean {
+ }
+ 
+ /** Each mount's references, as named refusals: a body to sit on, a seat it has, and a flight row to fly with. */
+-function creatureMountRules(species: readonly MountedSpecies[]): string[] {
++
++function seatRules(species: readonly MountedSpecies[]): string[] {
+   return species.flatMap((row: MountedSpecies): string[] => {
+     const { mount, body, id } = row
+     if (mount === undefined) {
+@@ -149,6 +170,11 @@ function creatureMountRules(species: readonly MountedSpecies[]): string[] {
+   })
+ }
+ 
+-export type { CreatureMount, MountGaits }
++/** The mount rows' refusals: each seat's, and the session's (one a shard). */
++function creatureMountRules(species: readonly MountedSpecies[]): string[] {
++  return [...seatRules(species), ...mountSessionRules(species)]
++}
++
++export type { CreatureMount, CreatureMountInput, MountGaits }
+ export type { MountRelease } from './creature-mount-ride.ts'
+ export { CreatureMountSchema, DEFAULT_SEAT, creatureMountRules }
 diff --git a/src/format/encounter-brain.ts b/src/format/encounter-brain.ts
 index 98d1392d1919c46e4770599ec2ebf6e212fa8585..7fb9279d335795d9474160efec6d718b6e07a570 100644
 --- a/src/format/encounter-brain.ts
@@ -480,314 +786,8 @@ index c010505063c68046559f914c123af3c4344c9eeb..7e60bfcf6ac3f3775fa518e048f64238
      if (!entities.includes(row.entity) && !brained)
        errors.push('declared encounter actor')
      if (
-diff --git a/src/format/creature-mount-session.ts b/src/format/creature-mount-session.ts
-new file mode 100644
-index 00000000..1731089e
---- /dev/null
-+++ b/src/format/creature-mount-session.ts
-@@ -0,0 +1,195 @@
-+// oxlint-disable unicorn/max-nested-calls, eslint/id-length -- valibot schemas nest their pieces; x and z are the ground's axes
-+/**
-+ * HOST-AUDIT HA17 (G9): a mount's page session, on its species `mount` row. Any zone with a mount writes it in place of
-+ * a `riding.session` plan row with its `riding/session.json`, a `riding/mounted-figure.json` and a `taming.entry` row:
-+ * the programs the page runs (the approach, the breaking, the ride, their initial values) and the reins' look, the
-+ * preset (mode, labels, taming and action rows), where a bonded mount rests and the taming rail, the naming panel, the
-+ * owner other plan rows name it by, the taming it publishes, and the figure seated on it. Its speeds, thrown hit and
-+ * roads are the mount's own `gaits`, `thrown` and `roads`; a mount whose server never throws its rider (no `thrown`)
-+ * names the page's thrown hit on its session instead.
-+ */
-+import {
-+  check,
-+  exactOptional,
-+  integer,
-+  intersect,
-+  maxLength,
-+  maxValue,
-+  minLength,
-+  minValue,
-+  number,
-+  pipe,
-+  record,
-+  regex,
-+  strictObject,
-+  string,
-+  unknown,
-+} from 'valibot'
-+
-+import { MOUNT_RIDE_FIELDS } from './creature-mount-ride.ts'
-+import { isJsonData } from './json.ts'
-+import { MountedSpecimenSeatSchema } from './mountedSpecimenRows.ts'
-+import { ReturnProgramSchema } from './namedJsonContracts.ts'
-+import { PanelDefinitionSchema } from './panelTemplate.ts'
-+import { ReturnProgramDocumentSchema } from './returnProgramDocument.ts'
-+import {
-+  PageRidingPresetSchema,
-+  PageTamingBindingSchema,
-+  ReinPresentationSchema,
-+} from './riding.ts'
-+
-+import type { MountedSpecimenSeatRows } from './mountedSpecimenRows.ts'
-+import type { PanelDefinition } from './panelTemplate.ts'
-+import type { ReturnProgramDocument } from './returnProgramDocument.ts'
-+import type {
-+  ClientRidingSessionRows,
-+  PageRidingPresetRows,
-+  PageTamingBindingRows,
-+  ReinPresentationRows,
-+} from './riding.ts'
-+import type { GenericSchema } from 'valibot'
-+
-+/** A point on the ground (metres), and a resting one facing a point. */
-+type MountPoint = ClientRidingSessionRows['taming']['rail']
-+type MountRest = ClientRidingSessionRows['rest']
-+/** HA17: a mount's page session (above). */
-+interface MountSession {
-+  /** The entry owner other plan rows name the ride by (a stealth or elite entry's `riding`) */
-+  owner?: string
-+  preset: PageRidingPresetRows
-+  programs: {
-+    approach: ReturnProgramDocument
-+    breaking: ReturnProgramDocument
-+    riding: ReturnProgramDocument
-+    initial: Record<string, number>
-+    reins: ReinPresentationRows
-+  }
-+  rest: MountRest
-+  /** The taming binding and rail; `publish` names the taming owner (under the session's owner), `object` its debug name */
-+  taming: {
-+    binding: PageTamingBindingRows
-+    rail: MountPoint
-+    publish?: string
-+    object?: string
-+  }
-+  naming: {
-+    panel: PanelDefinition
-+    action: string
-+    maximum: number
-+    notice: string
-+    bondedFeat: string
-+  }
-+  /** The figure seated on the mount (the page's rider and the Explorer's specimen) */
-+  figure?: MountedSpecimenSeatRows
-+  /** The page's thrown hit, for a mount with no `thrown` of its own */
-+  thrown?: { damage: number; label: string }
-+}
-+
-+const ONE = 1
-+const point = strictObject({ x: number(), z: number() })
-+const MAX_NAME = 128
-+const MAX_ID = 128
-+/** An entry owner id (`clientPlan.ts`'s). */
-+const id = pipe(
-+  string(),
-+  minLength(ONE),
-+  maxLength(MAX_ID),
-+  regex(/^[a-zA-Z][a-zA-Z0-9.-]*$/u),
-+)
-+const returnProgram: GenericSchema<unknown, ReturnProgramDocument> = pipe(
-+  unknown(),
-+  check(isJsonData),
-+  intersect([ReturnProgramSchema, ReturnProgramDocumentSchema]),
-+)
-+/** HA17: a mount's page session (above). */
-+const MountSessionSchema: GenericSchema<unknown, MountSession> = pipe(
-+  unknown(),
-+  check(isJsonData),
-+  strictObject(
-+    {
-+      owner: exactOptional(id),
-+      preset: PageRidingPresetSchema,
-+      programs: strictObject({
-+        approach: returnProgram,
-+        breaking: returnProgram,
-+        riding: returnProgram,
-+        initial: record(string(), number()),
-+        reins: ReinPresentationSchema,
-+      }),
-+      rest: strictObject({ ...point.entries, face: point }),
-+      taming: strictObject({
-+        binding: PageTamingBindingSchema,
-+        rail: point,
-+        publish: exactOptional(id),
-+        object: exactOptional(id),
-+      }),
-+      naming: strictObject({
-+        panel: PanelDefinitionSchema,
-+        action: string(),
-+        maximum: pipe(number(), integer(), minValue(ONE), maxValue(MAX_NAME)),
-+        notice: string(),
-+        bondedFeat: string(),
-+      }),
-+      figure: exactOptional(MountedSpecimenSeatSchema),
-+      thrown: MOUNT_RIDE_FIELDS.thrown,
-+    },
-+    'Unknown mount session field',
-+  ),
-+)
-+
-+/** The parts of a species row the session rules read. */
-+interface SessionSpecies {
-+  readonly id: string
-+  readonly mount?: {
-+    readonly thrown?: unknown
-+    readonly session?: {
-+      readonly owner?: string
-+      readonly thrown?: unknown
-+      readonly taming?: { readonly publish?: string; readonly object?: string }
-+    }
-+  }
-+}
-+
-+/** One session's refusals. */
-+function sessionRules(row: SessionSpecies): string[] {
-+  const session = row.mount?.session
-+  const thrown = row.mount?.thrown !== undefined
-+  const own = session?.thrown !== undefined
-+  const checks: readonly (readonly [boolean, string])[] = [
-+    [!thrown && !own, 'needs a thrown hit'],
-+    [thrown && own, "repeats the mount's thrown hit"],
-+    [
-+      session?.taming?.publish !== undefined && session.owner === undefined,
-+      'publishes its taming with no owner',
-+    ],
-+    [
-+      session?.taming?.object !== undefined &&
-+        session.taming.publish === undefined,
-+      'names a taming object it does not publish',
-+    ],
-+  ]
-+  return checks
-+    .filter(([refused]: readonly [boolean, string]): boolean => refused)
-+    .map(
-+      ([, why]: readonly [boolean, string]): string =>
-+        `Mount session on ${row.id} ${why}`,
-+    )
-+}
-+
-+/** HA17: one session a shard, with one thrown hit (the mount's or its own); a published taming under the session's owner. */
-+function mountSessionRules(species: readonly SessionSpecies[]): string[] {
-+  const sessions = species.filter(
-+    (row: SessionSpecies): boolean => row.mount?.session !== undefined,
-+  )
-+  return [
-+    ...(sessions.length > ONE
-+      ? [
-+          `One mount session a shard: ${sessions.map((row: SessionSpecies): string => row.id).join(', ')}`,
-+        ]
-+      : []),
-+    ...sessions.flatMap((row: SessionSpecies): string[] => sessionRules(row)),
-+  ]
-+}
-+
-+export { MountSessionSchema, mountSessionRules }
-+export type { MountPoint, MountSession }
-diff --git a/src/format/creature-mount.ts b/src/format/creature-mount.ts
-index ff1f6b84..e99ef197 100644
---- a/src/format/creature-mount.ts
-+++ b/src/format/creature-mount.ts
-@@ -11,11 +11,16 @@ import {
- } from 'valibot'
- 
- import { MOUNT_RIDE_FIELDS } from './creature-mount-ride.ts'
-+import {
-+  MountSessionSchema,
-+  mountSessionRules,
-+} from './creature-mount-session.ts'
- import { creatureContract } from './creature-skeletons.ts'
- import { CreatureSocketNameSchema } from './creature-volumes.ts'
- 
- import type { CreatureSkeleton } from './creature-layers.ts'
- import type { MountRelease, MountSpook } from './creature-mount-ride.ts'
-+import type { MountSession } from './creature-mount-session.ts'
- import type { CreatureTrail } from './creature-skeletons.ts'
- import type { GenericSchema } from 'valibot'
- 
-@@ -63,8 +68,13 @@ interface CreatureMount {
-   dismount?: { side: number; thrown?: number }
-   /** HA17: the creature signals that spook it, and how long it bolts. */
-   spook?: MountSpook
-+  /** HA17: the page's session for riding it (`creature-mount-session.ts`): one a shard. */
-+  session?: MountSession
- }
- 
-+/** A mount row as written: its session is admitted JSON. */
-+type CreatureMountInput = Omit<CreatureMount, 'session'> & { session?: unknown }
-+
- const gait = pipe(number(), finite(), minValue(ZERO), maxValue(MAX_GAIT))
- const gaitsObject = strictObject(
-   {
-@@ -84,23 +94,33 @@ function rising(gaits: Readonly<MountGaits>): boolean {
-       at === ZERO || step > (steps[at - PREVIOUS] ?? step),
-   )
- }
--const CreatureMountSchema: GenericSchema<CreatureMount> = strictObject(
--  {
--    seat: exactOptional(CreatureSocketNameSchema),
--    gaits: pipe(
--      gaitsObject,
--      check(rising, 'Mount gaits rise from walk to gallop'),
--    ),
--    fly: exactOptional(boolean()),
--    ...MOUNT_RIDE_FIELDS,
--  },
--  'Unknown mount field',
--)
-+const CreatureMountSchema: GenericSchema<CreatureMountInput, CreatureMount> =
-+  strictObject(
-+    {
-+      seat: exactOptional(CreatureSocketNameSchema),
-+      gaits: pipe(
-+        gaitsObject,
-+        check(rising, 'Mount gaits rise from walk to gallop'),
-+      ),
-+      fly: exactOptional(boolean()),
-+      ...MOUNT_RIDE_FIELDS,
-+      session: exactOptional(MountSessionSchema),
-+    },
-+    'Unknown mount field',
-+  )
- 
- /** The parts of a species row the mount rules read. */
- interface MountedSpecies {
-   readonly id: string
--  readonly mount?: { readonly seat?: string; readonly fly?: boolean }
-+  readonly mount?: {
-+    readonly seat?: string
-+    readonly fly?: boolean
-+    readonly thrown?: unknown
-+    readonly session?: {
-+      readonly owner?: string
-+      readonly taming?: { readonly publish?: string; readonly object?: string }
-+    }
-+  }
-   readonly flight?: unknown
-   readonly body?: {
-     readonly skeleton?: CreatureSkeleton
-@@ -130,7 +150,8 @@ function seatKnown(seat: string, body: MountedSpecies['body']): boolean {
- }
- 
- /** Each mount's references, as named refusals: a body to sit on, a seat it has, and a flight row to fly with. */
--function creatureMountRules(species: readonly MountedSpecies[]): string[] {
-+
-+function seatRules(species: readonly MountedSpecies[]): string[] {
-   return species.flatMap((row: MountedSpecies): string[] => {
-     const { mount, body, id } = row
-     if (mount === undefined) {
-@@ -149,6 +170,11 @@ function creatureMountRules(species: readonly MountedSpecies[]): string[] {
-   })
- }
- 
--export type { CreatureMount, MountGaits }
-+/** The mount rows' refusals: each seat's, and the session's (one a shard). */
-+function creatureMountRules(species: readonly MountedSpecies[]): string[] {
-+  return [...seatRules(species), ...mountSessionRules(species)]
-+}
-+
-+export type { CreatureMount, CreatureMountInput, MountGaits }
- export type { MountRelease } from './creature-mount-ride.ts'
- export { CreatureMountSchema, DEFAULT_SEAT, creatureMountRules }
 diff --git a/src/format/mountedSpecimenRows.ts b/src/format/mountedSpecimenRows.ts
-index 3d34b205..027dd907 100644
+index 3d34b20541550ae48c303ac47b4ea14d50eba31e..027dd9078464a4d13a15ee94f420374eedc93358 100644
 --- a/src/format/mountedSpecimenRows.ts
 +++ b/src/format/mountedSpecimenRows.ts
 @@ -18,7 +18,7 @@ export const MountedSpecimenSeatSchema: v.GenericSchema<MountedSpecimenSeatRowsI
@@ -809,8 +809,35 @@ index 3d34b205..027dd907 100644
      species: string;
      variant: string;
      tint: number;
+diff --git a/src/format/nativeAssembly.ts b/src/format/nativeAssembly.ts
+index 46879559e545945bad9d83adb624ee49d7d4da41..6f24271a9eb7e35af8ef243018e935226d56b311 100644
+--- a/src/format/nativeAssembly.ts
++++ b/src/format/nativeAssembly.ts
+@@ -73,6 +73,14 @@ export interface NativeAssemblyPlan {
+   boot?: NativeAssemblyRead;
+   /** A native riding world's field and its named masks. */
+   field?: { rows: NativeAssemblyRead; pond: string };
++  /**
++   * HOST-AUDIT HA17 (0.118): the environment brain over the world's field (the plan's, or the meadow a roster stands), an
++   * `actors/return-scripts` program row that answers `grassWind` (channels `grassWindX`, `grassWindZ`,
++   * `grassWindStrength`: the wind the world starts in) and `grassHeight` (fields `grassBase`, `grassAmount`: the standing
++   * grass and its trampled share; channel `grassHeight`: the height the senses see). It stands in the
++   * `riding.environment` host's place.
++   */
++  environment?: NativeAssemblyRead;
+   features: NativeAssemblyFeature[];
+ }
+ 
+@@ -142,6 +150,7 @@ export const NativeAssemblySchema: v.GenericSchema<unknown, NativeAssemblyPlan>
+   collision: v.exactOptional(collisionSchema),
+   entries: entriesSchema,
+   boot: v.exactOptional(read), field: v.exactOptional(v.strictObject({ rows: read, pond: key })),
++  environment: v.exactOptional(read),
+   // FORMAT-PRUNE FP16: a plan may name no host; each family stands from its `server/*` section
+   features: v.pipe(v.array(feature), v.maxLength(64)),
+ }));
 diff --git a/src/format/riding.ts b/src/format/riding.ts
-index f5a591db..cb9823b9 100644
+index f5a591dbebeb3152356ff6b28eb0969419ae57e5..cb9823b93d7b4abc5674905429c9d0fbe210f22f 100644
 --- a/src/format/riding.ts
 +++ b/src/format/riding.ts
 @@ -99,11 +99,15 @@ export const PageRidingPresetSchema: v.GenericSchema<PageRidingPresetRowsInput,
@@ -850,7 +877,7 @@ index f5a591db..cb9823b9 100644
          number
      ])[])[];
 diff --git a/src/format/rows.ts b/src/format/rows.ts
-index 3e88faac..1e041b03 100644
+index 3e88faacfce2e80746eec13eeb0c35eb727c6c66..1e041b03dc604c42c09931b563e704bad0c56753 100644
 --- a/src/format/rows.ts
 +++ b/src/format/rows.ts
 @@ -13,6 +13,7 @@ import type { SpeciesParts, StrikePartEntries, StrikeParts } from './item-templa
@@ -870,3 +897,24 @@ index 3e88faac..1e041b03 100644
  
  /** A species keeps its old fields, with optional explicit creature layers. */
  interface SpeciesRow extends CreatureLayers, SpeciesParts { capExempt?: boolean; projection?: ActorProjectionV2Rows; harvest?: HarvestDrop[]; harvestTime?: HarvestTime; id: string; kind: string; label: string; aggressive: boolean; lockable: boolean; dims: { bodyY: number; bodyHalfLen: number; bodyRadius: number; headRadius: number; legLen: number; feet: ([number, number])[]; halfWidth: number; capsuleAxis?: 'y' | 'z'; }; flight?: { altitude: number; above?: 'ground' | 'world'; climbRate: number; diveRate: number; lockRange?: number; bank?: number; }; variants: ({ id: string; label: string; rarity: 'common' | 'uncommon' | 'rare' | 'legendary'; weight: number; scale: [number, number]; hp: number; mods: { speed: number; chargeDist: number; damageTaken: number; chargeDamage: number; relentless: boolean; }; })[]; }
+diff --git a/src/format/server-world.ts b/src/format/server-world.ts
+index 9a817b92651edbe4641fe283339ebc8b9cdb2a99..95c6ee12158cccc2691b20d35b3b9478bd6273be 100644
+--- a/src/format/server-world.ts
++++ b/src/format/server-world.ts
+@@ -32,6 +32,8 @@ interface ServerWorld {
+   readonly entries: Settings
+   readonly boot?: Settings
+   readonly field?: Settings
++  /** HOST-AUDIT HA17 (0.118): the environment brain's program row (nativeAssembly.ts `environment`). */
++  readonly environment?: Settings
+ }
+ 
+ const SettingsSchema = looseObject({})
+@@ -51,6 +53,7 @@ const ServerWorldSchema: GenericSchema<unknown, ServerWorld> = strictObject({
+   entries: SettingsSchema,
+   boot: exactOptional(SettingsSchema),
+   field: exactOptional(SettingsSchema),
++  environment: exactOptional(SettingsSchema),
+ })
+ 
+ export { type ServerWorld, ServerWorldSchema }

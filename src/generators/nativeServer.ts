@@ -13,6 +13,7 @@ import { nalatiHeadlessAssembly } from './nativeGroups';
 import { nalatiDeclaredBootSpawns, nalatiPhysics } from './physics';
 import { nalatiRidingPopulation, type NalatiRidingPrograms } from './ridingRows.mjs';
 import type { NalatiTitanProgram } from './stormTitanRows.mjs';
+import { NALATI_ENVIRONMENT } from './grassEnvironment';
 import { haPort } from './haPorts';
 import { EAGLE_ROCK } from './layout';
 
@@ -82,12 +83,14 @@ function nalatiNativeAssemblyPlan(nativeBake: NonNullable<NativeAssemblyPlan['ba
 /** FORMAT-PRUNE FP16d: Nalati's riding, boss and patrol hosts, each family's rows in install order, as its section holds them. */
 export function nalatiFamilyHosts(rows: { readonly herds: string; readonly groups: string; readonly external: readonly unknown[] }): NativeAssemblyPlan['features'] {
   // HOST-AUDIT HA17 (lane ha17): `mounts` on, the engine tramples by the page's trail rows, and the host's row goes
+  // HOST-AUDIT HA17 (lane ha17-5): `mounts` on, the environment is a brain in the pasture module (grassEnvironment.ts),
+  // named by the plan's `environment`, and its host row goes
   const hosts = familyHosts(rows);
-  return haPort('mounts') ? hosts.filter(row => row.host !== 'riding.trample') : hosts;
+  return haPort('mounts') ? hosts.filter(row => row.host !== 'riding.trample' && row.host !== 'riding.environment') : hosts;
 }
 function familyHosts(rows: { readonly herds: string; readonly groups: string; readonly external: readonly unknown[] }): NativeAssemblyPlan['features'] {
   return [{ host: 'riding.roster' },
-      { host: 'riding.trample', id: 'nalati.trample', radius: 0.55, strength: 1, speedLimit: 30 }, { host: 'riding.environment', wind: { x: -0.8, z: 0.6, strength: 0.5 }, flatten: 0.85 },
+      { host: 'riding.trample', id: 'nalati.trample', radius: 0.55, strength: 1, speedLimit: 30 }, { host: 'riding.environment', wind: { ...NALATI_ENVIRONMENT.wind }, flatten: NALATI_ENVIRONMENT.flatten },
       { host: 'riding.groups', rows: { file: 'server/groups.json' } },
       { host: 'riding.elites', rows: { file: 'server/elites.json' }, strikes: { file: 'server/elite-strikes.json' }, projected: 2, conditions: NALATI_ELITE_CONDITIONS },
       { host: 'riding.hunt', config: { file: 'server/population.json' } },
@@ -108,7 +111,9 @@ export function nalatiHostSections(pasture: NalatiTitanProgram, admission: Nalat
   const hosts = nalatiFamilyHosts({ herds: constants.nativeTaming.herds, groups: constants.nativePopulation.groups, external: constants.pageElites.borrowed });
   const family = (owns: (host: string) => boolean) => ({ version: 1, hosts: hosts.filter(row => owns(row.host)) });
   const { kind: _kind, features: _features, ...world } = nalatiNativeAssemblyPlan(constants.nativeBake);
-  return [['server/world', { version: 1, ...world }], ['server/riding', family(host => host.startsWith('riding.'))], ['server/boss', family(host => host.startsWith('boss.'))], ['server/patrol', family(host => host === 'encounter.patrol')]];
+  // HOST-AUDIT HA17 (lane ha17-5, `mounts` on): the environment brain is the pasture module's program row
+  const environment = haPort('mounts') ? { environment: { value: pasture } } : {};
+  return [['server/world', { version: 1, ...world, ...environment }], ['server/riding', family(host => host.startsWith('riding.'))], ['server/boss', family(host => host.startsWith('boss.'))], ['server/patrol', family(host => host === 'encounter.patrol')]];
 }
 
 /** Nalati's server-class files (J91), built from the same programs the shard file ships: a client never fetches one. */
