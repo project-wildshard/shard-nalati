@@ -7,17 +7,17 @@ settings:
 overrides:
   binaryen: npm:@pre-bundled/binaryen@132.0.0-patch-1
   assemblyscript>binaryen: npm:@pre-bundled/binaryen@131.0.0-nightly.20260721-patch-1
-  '@wildshard/sdk>@wildshard/format': npm:@wildshard/shard-format@0.116.0
-  '@wildshard/build>@wildshard/format': npm:@wildshard/shard-format@0.116.0
-  '@wildshard/dev>@wildshard/format': npm:@wildshard/shard-format@0.116.0
-  '@wildshard/upload>@wildshard/format': npm:@wildshard/shard-format@0.116.0
-  '@wildshard/kit>@wildshard/shard-format': 0.116.0
+  '@wildshard/sdk>@wildshard/format': npm:@wildshard/shard-format@0.119.1
+  '@wildshard/build>@wildshard/format': npm:@wildshard/shard-format@0.119.1
+  '@wildshard/dev>@wildshard/format': npm:@wildshard/shard-format@0.119.1
+  '@wildshard/upload>@wildshard/format': npm:@wildshard/shard-format@0.119.1
+  '@wildshard/kit>@wildshard/shard-format': 0.119.1
   '@wildshard/build': 0.10.15
   '@wildshard/upload': 0.10.15
   '@wildshard/sdk': 0.10.15
   '@wildshard/kit': 0.10.15
   '@wildshard/dev': 0.10.15
-  '@wildshard/format': npm:@wildshard/shard-format@0.116.0
+  '@wildshard/format': npm:@wildshard/shard-format@0.119.1
   '@wildshard/cli': 0.10.15
   '@wildshard/engine': 0.1.150
 
@@ -37,8 +37,8 @@ importers:
         specifier: 0.10.15
         version: 0.10.15(@types/node@24.3.1)(three@0.186.0)(typescript@6.0.3)
       '@wildshard/format':
-        specifier: npm:@wildshard/shard-format@0.116.0
-        version: '@wildshard/shard-format@0.116.0(typescript@6.0.3)'
+        specifier: npm:@wildshard/shard-format@0.119.1
+        version: '@wildshard/shard-format@0.119.1(typescript@6.0.3)'
       '@wildshard/kit':
         specifier: 0.10.15
         version: 0.10.15(@wildshard/sdk@0.10.15(@types/node@24.3.1)(@wildshard/engine@0.1.150(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2)))(three@0.186.0)(typescript@6.0.3))(typescript@6.0.3)
@@ -662,8 +662,8 @@ packages:
       '@wildshard/engine':
         optional: true
 
-  '@wildshard/shard-format@0.116.0':
-    resolution: {integrity: sha512-0kLWxNBWQn4FrkCnkgNUPGtCfxXfu76ZzN2cz7U+K1Gden0YcoMnk+sTOfAJzawLAfNV6E3Hv6f7u9eBKDlltQ==}
+  '@wildshard/shard-format@0.119.1':
+    resolution: {integrity: sha512-JqZ1l1i3RIeNq+8uw2AKoUBSyT8xxKVgPw+9G+7SArcDOyeCBbibRuWiPhfMNgCtMh7ToRI7lKrAnoWxd7zelQ==}
     engines: {node: '>=24.18.0 <27'}
     hasBin: true
 
@@ -1732,7 +1732,7 @@ snapshots:
       '@types/three': 0.186.0
       '@typescript/typescript6': 6.0.2
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@6.0.3))
-      '@wildshard/format': '@wildshard/shard-format@0.116.0(typescript@6.0.3)'
+      '@wildshard/format': '@wildshard/shard-format@0.119.1(typescript@6.0.3)'
       '@wildshard/kit': 0.10.15(@wildshard/sdk@0.10.15(@types/node@24.3.1)(@wildshard/engine@0.1.150(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2)))(three@0.186.0)(typescript@6.0.3))(typescript@6.0.3)
       '@wildshard/sdk': 0.10.15(@types/node@24.3.1)(@wildshard/engine@0.1.150(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2)))(three@0.186.0)(typescript@6.0.3)
       '@wildshard/upload': 0.10.15(typescript@6.0.3)
@@ -1801,7 +1801,7 @@ snapshots:
       '@typescript/typescript6': 6.0.2
       '@wildshard/build': 0.10.15(@types/node@24.3.1)(@wildshard/engine@0.1.150(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2)))(three@0.186.0)(typescript@6.0.3)
       '@wildshard/engine': 0.1.150(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2))
-      '@wildshard/format': '@wildshard/shard-format@0.116.0(typescript@6.0.3)'
+      '@wildshard/format': '@wildshard/shard-format@0.119.1(typescript@6.0.3)'
       '@wildshard/kit': 0.10.15(@wildshard/sdk@0.10.15(@types/node@24.3.1)(@wildshard/engine@0.1.150(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2)))(three@0.186.0)(typescript@6.0.3))(typescript@6.0.3)
       '@wildshard/sdk': 0.10.15(@types/node@24.3.1)(@wildshard/engine@0.1.150(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2)))(three@0.186.0)(typescript@6.0.3)
       '@wildshard/upload': 0.10.15(typescript@6.0.3)
@@ -1877,7 +1877,7 @@ snapshots:
     dependencies:
       '@types/three': 0.186.0
       '@wildshard/sdk': 0.10.15(@types/node@24.3.1)(@wildshard/engine@0.1.150(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2)))(three@0.186.0)(typescript@6.0.3)
-      '@wildshard/shard-format': 0.116.0(typescript@6.0.3)
+      '@wildshard/shard-format': 0.119.1(typescript@6.0.3)
       three: 0.186.0
       valibot: 1.5.0(typescript@6.0.3)
     transitivePeerDependencies:
@@ -1891,7 +1891,7 @@ snapshots:
       '@types/three': 0.186.0
       '@typescript/typescript6': 6.0.2
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@6.0.3))
-      '@wildshard/format': '@wildshard/shard-format@0.116.0(typescript@6.0.3)'
+      '@wildshard/format': '@wildshard/shard-format@0.119.1(typescript@6.0.3)'
       '@wildshard/kit': 0.10.15(@wildshard/sdk@0.10.15(@types/node@24.3.1)(@wildshard/engine@0.1.150(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2)))(three@0.186.0)(typescript@6.0.3))(typescript@6.0.3)
       '@wildshard/upload': 0.10.15(typescript@6.0.3)
       ajv: 6.15.0
@@ -1913,7 +1913,7 @@ snapshots:
       - typescript
       - vite-plus
 
-  '@wildshard/shard-format@0.116.0(typescript@6.0.3)':
+  '@wildshard/shard-format@0.119.1(typescript@6.0.3)':
     dependencies:
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@6.0.3))
       meshoptimizer: 1.2.0
@@ -1923,7 +1923,7 @@ snapshots:
 
   '@wildshard/upload@0.10.15(typescript@6.0.3)':
     dependencies:
-      '@wildshard/format': '@wildshard/shard-format@0.116.0(typescript@6.0.3)'
+      '@wildshard/format': '@wildshard/shard-format@0.119.1(typescript@6.0.3)'
       valibot: 1.5.0(typescript@6.0.3)
     transitivePeerDependencies:
       - typescript

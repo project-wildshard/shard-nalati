@@ -30,14 +30,14 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // `wind`), his AS law `behaviour/windBrain.as` folded into the mounts module (windBrain.ts). Off, the mounts program is
 // byte for byte the shipped one. EliteCore still keeps his lair, record and leash from the old rows. Lane elites-2 folds
 // Aqbars' law (`behaviour/aqbarsBrain.as`, format 0.116 `elite`) in beside it (elitesFold.ts).
-// `mounts` (HA17, lane ha17) is off: the mount primitive's rows in place of the `riding.*` hosts, one at a time. So far
+// `mounts` (HA17, lane ha17) was off: the mount primitive's rows in place of the `riding.*` hosts, one at a time. So far
 // the player's trail: no `riding.trample` row, the engine (plan/ha17) tramples by the page's own painted grass trail rows
 // (`grassView.json`, the same numbers). And the taming poses (lane ha17-2): no `sim/taming-poses.json`, the engine
 // (plan/ha17-2) reads the tamed kinds' joints from the look book. And the page's riding session (lane ha17-3): the
 // horse's `mount` row carries it (format 0.118's mount `session`), so no `riding/session.json`, no
 // `riding/mounted-figure.json`, and no `riding.session` or `taming.entry` plan rows; the engine (plan/ha17-3) stands both
 // rows in under the session's owner. Off, the build is byte for byte the shipped one.
-// `creatures` (HA15, lane ha15-3) is off: the page herd's files into generic homes, one at a time. So far the species
+// `creatures` (HA15, lane ha15-3) was off: the page herd's files into generic homes, one at a time. So far the species
 // book's records: each declared species row carries its kind's `sim` record (format 0.119), the look book row's own
 // metadata, and the engine (plan/ha15-3) raises an encounter's body from the row, not from `actors/sheep.json`.
 // Then (lane ha15-4) the look book: `actors/species-looks.json` becomes `look/creature-books/grasslands.json` with each
@@ -46,11 +46,18 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // sdk 0.10.15 (format 0.116.0, engine v0.1.149, lane f114): `titan`, `timed` and `elites` join, in one build (the CI21
 // candidates green with all three on). `panels` stays on: off, the build writes quests/finds.json, which format 0.117
 // refuses (lane ha22).
-const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king', 'titan', 'timed', 'elites']);
+// sdk 0.10.16 (format 0.119.1, engine v0.1.151, lane nalati-ready): `creatures` and `mounts` join (HA15 homes (1) to (4),
+// HA17's riding rows; proven on vs off by ha17-9, ha15-5, ha15-6 and again on the published format). `arms` still waits
+// for its staging walk. `WS_HA_OFF` (comma separated) turns a switch in ON off: the shipped side, for the off-vs-on
+// proofs and the tests; such a build takes its own WILDSHARD_GEN_CACHE.
+const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king', 'titan', 'timed', 'elites',
+  'creatures', 'mounts']);
+const names = (variable: string): string[] => (process.env[variable] ?? '').split(',').map((name): string => name.trim());
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
 export function haPort(port: HaPort): boolean {
   if (port === 'titan' && !haPort('king')) return false;
+  if (names('WS_HA_OFF').includes(port)) return false;
   if (ON.has(port)) return true;
-  return (process.env['WS_HA_PORTS'] ?? '').split(',').map((name): string => name.trim()).includes(port);
+  return names('WS_HA_PORTS').includes(port);
 }

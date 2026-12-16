@@ -1,6 +1,6 @@
 {
-  "content": "f9e9a8314cf9c5dda7dcd7dfe55d0abda89a566ec866f81749cf7d4d9fa27dee",
-  "captured": "2026-12-16T03:30:21.124Z",
+  "content": "c1b11b5e4f90873bc61c5bb6ec83ee15f7722d448ac770c84e6412b92536ac32",
+  "captured": "2026-12-16T20:53:59.141Z",
   "base": "auto re-stamp: curated art unchanged, content moved (wildshard build)",
   "card": {
     "thumbs/nalati-grasslands.jpg": "37c5aebda197767bfa4a60f998d213c3d535d2f8b51b948e6f95a77fa161e854",
@@ -8,5 +8,5 @@
     "thumbs/nalati-grasslands-landscape.jpg": "4633b23433ff7f15373b73c3eb255769ca5ab435f3cc885b0cb19452885825a8"
   },
   "curated": true,
-  "look": "6e61edce1ebb9534f31396009668093683b5d817aedf848e4886a0f45ecf71a1"
+  "look": "f35db330a8d1b0ae8d783f429ec751d1fc4d0303678b6e4b91816608832f0d61"
 }
