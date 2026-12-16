@@ -822,6 +822,36 @@ index c010505..7e60bfc 100644
      if (!entities.includes(row.entity) && !brained)
        errors.push('declared encounter actor')
      if (
+diff --git a/src/format/json-schema.ts b/src/format/json-schema.ts
+index 6d518b0..7ed5d99 100644
+--- a/src/format/json-schema.ts
++++ b/src/format/json-schema.ts
+@@ -337,7 +337,7 @@ import {
+   ShardSkinFileSchema,
+ } from './skins.ts'
+ import { SocketLiftSchema } from './socketLift.ts'
+-import { SpeciesActorsFileSchema as SpeciesActorsDocumentSchema } from './speciesActorsFile.ts'
++import { CrowdBodySchema, SpeciesActorsFileSchema as SpeciesActorsDocumentSchema } from './speciesActorsFile.ts'
+ import { SpeciesActorsFileSchema } from './speciesBookRows.ts'
+ import {
+   CreatureInstallSchema,
+@@ -845,6 +845,7 @@ const wireRoots: Readonly<Record<string, GenericSchema>> = {
+   'riding.ClientRidingSession': ClientRidingSessionSchema,
+   'rangedPage.RangedPage': RangedPageSchema,
+   'speciesActorsFile.SpeciesActorsFile': SpeciesActorsDocumentSchema,
++  'speciesActorsFile.CrowdBody': CrowdBodySchema,
+ 
+   'forestNativeInputs.ForestNativeInputs': ForestNativeInputsSchema,
+   'waterWorld.WaterWorld': WaterWorldSchema,
+@@ -1037,7 +1038,7 @@ export function formatJsonSchema(
+     ...(heldDefinitions === undefined ? {} : { definitions: heldDefinitions }),
+     // The complete sheep document keeps both original return envelopes and
+     // exact-input script/projection constraints, shared without repetition.
+-    ...(schema === SpeciesActorsDocumentSchema
++    ...(schema === SpeciesActorsDocumentSchema || schema === CrowdBodySchema
+       ? {
+           definitions: {
+             legacyReturn: ReturnProgramSchema,
 diff --git a/src/format/mountedSpecimenRows.ts b/src/format/mountedSpecimenRows.ts
 index 3d34b20..027dd90 100644
 --- a/src/format/mountedSpecimenRows.ts

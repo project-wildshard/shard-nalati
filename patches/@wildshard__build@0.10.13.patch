@@ -1,5 +1,5 @@
 diff --git a/dist/build.mjs b/dist/build.mjs
-index d6f62e8..e6d33f6 100755
+index d6f62e8..ec61418 100755
 --- a/dist/build.mjs
 +++ b/dist/build.mjs
 @@ -7271,7 +7271,7 @@ var init_creatures = __esm({
@@ -1630,3 +1630,20 @@ index d6f62e8..e6d33f6 100755
      if (!entities.includes(row5.entity) && !brained)
        errors.push("declared encounter actor");
      if (row5.panel !== null && !refs2.panels.some((p) => p.id === row5.panel && p.encounter === row5.id))
+@@ -53484,6 +54039,7 @@ var wireRoots = {
+   "riding.ClientRidingSession": ClientRidingSessionSchema,
+   "rangedPage.RangedPage": RangedPageSchema,
+   "speciesActorsFile.SpeciesActorsFile": SpeciesActorsFileSchema2,
++  "speciesActorsFile.CrowdBody": CrowdBodySchema,
+   "forestNativeInputs.ForestNativeInputs": ForestNativeInputsSchema,
+   "waterWorld.WaterWorld": WaterWorldSchema,
+   "weaponProfiles.HeldBowFile": HeldBowFileSchema,
+@@ -53631,7 +54187,7 @@ function formatJsonSchema(schema5, target5 = "draft-2020-12") {
+     ...heldDefinitions === void 0 ? {} : { definitions: heldDefinitions },
+     // The complete sheep document keeps both original return envelopes and
+     // exact-input script/projection constraints, shared without repetition.
+-    ...schema5 === SpeciesActorsFileSchema2 ? {
++    ...schema5 === SpeciesActorsFileSchema2 || schema5 === CrowdBodySchema ? {
+       definitions: {
+         legacyReturn: ReturnProgramSchema,
+         wireReturn: ReturnProgramWireDocumentSchema,

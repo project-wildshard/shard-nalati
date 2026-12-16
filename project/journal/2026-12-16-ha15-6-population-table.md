@@ -11,3 +11,14 @@ With `mounts` on, the `riding.roster` row goes. It read nothing beyond the
 boot rows, whose `roster` the engine now stands in the row's place. No
 riding row is left, so the `server/riding` section goes with it. Both
 patches carry the format homes and the optional patrol book.
+
+## The crowd body's wire root
+
+The first `creatures,mounts` build refused: "Named JSON provenance
+requires a defining shared format root", from
+`registeredJsonSchema('look/crowd-bodies/sheep.json')`. ha15-5 made
+`CrowdBodySchema` a wire root in shard-format, but Nalati's 0.114
+patch never carried json-schema.ts, so the build's own bundle and the
+SDK's bundle of the format source both lacked it. Both patches now
+add it (the wire root and the sheep document's shared definitions),
+as format plan/ha15-5 has it. Off is rebuilt on the same toolchain.
