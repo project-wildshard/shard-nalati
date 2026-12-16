@@ -5,6 +5,7 @@ import { nalatiFamilyHosts, nalatiGroupsRunner, nalatiHuntPlan } from '../src/ge
 import { huntTrampleSource, HUNT_TRAMPLE_SLOTS } from '../src/generators/huntTrample';
 import { grassEnvironmentSource, NALATI_ENVIRONMENT } from '../src/generators/grassEnvironment';
 import { nalatiTamingPoseFiles } from '../src/generators/tamingPoseRows';
+import { withSpeciesSims } from '../src/generators/speciesSim';
 import { nalatiMountSession } from '../src/generators/clientRiding';
 import reins from '../src/data/reins.json' with { type: 'json' };
 import namePanel from '../src/data/namePanel.json' with { type: 'json' };
@@ -379,4 +380,15 @@ test('HA17 (lane ha17-8): the trample law answers 8 slots, 4 channels each, and 
   expect(new Set([...source.matchAll(/Field\.([A-Za-z0-9_]+)/g)].map(match => match[1]))).toEqual(new Set(['huntRadius', 'huntAlive', 'huntSpeed', 'huntScale', 'huntX', 'huntZ', 'huntYaw',
     'huntPlayerX', 'huntPlayerZ', 'huntMinSpeed', 'huntRange', 'huntFullSpeed']));
   expect(source).toContain('Signal.huntTrample');
+});
+
+test('HA15 creatures: each species row carries its look book record as `sim`; off, the rows as they were', () => {
+  const book = { lookBook: { rows: [{ metadata: { kind: 'wolf', walkSpeed: 6 } }, { metadata: { kind: 'ghost-rider', walkSpeed: 8.5 } }] } };
+  const rows = () => ({ species: [{ kind: 'ghost-rider' }, { kind: 'wolf' }] as { kind: string; sim?: unknown }[] });
+  delete process.env['WS_HA_PORTS'];
+  expect(haPort('creatures')).toBe(false);
+  expect(withSpeciesSims(rows(), book)).toEqual(rows());
+  process.env['WS_HA_PORTS'] = 'creatures';
+  expect(withSpeciesSims(rows(), book).species).toEqual([{ kind: 'ghost-rider', sim: { kind: 'ghost-rider', walkSpeed: 8.5 } }, { kind: 'wolf', sim: { kind: 'wolf', walkSpeed: 6 } }]);
+  expect(() => withSpeciesSims({ species: [{ kind: 'unicorn' }] }, book)).toThrow('Species unicorn has no look book record');
 });

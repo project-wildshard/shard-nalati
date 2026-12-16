@@ -16,6 +16,7 @@ import { nalatiMountSession } from './clientRiding';
 import { nalatiMountedFigure } from './mountedFigure';
 import { nalatiPoiPaintProgram } from './poiPaintProgram';
 import { nalatiGrassCover } from './grassCover';
+import { withSpeciesSims } from './speciesSim';
 
 /** Owned source programs supply admitted binary charges; no inline executable decoding is needed. */
 export async function build(ctx: ProjectGenerationContext): Promise<ReturnType<typeof nalatiShardfileRows>> {
@@ -32,7 +33,7 @@ export async function build(ctx: ProjectGenerationContext): Promise<ReturnType<t
   }, JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(metadata)) as unknown, await nalatiQueryTerrainProgram(ctx), await nalatiNavigationProgram(ctx), (await nalatiKokparProgram(ctx)).rows, (await nalatiRidingProgram(ctx)).programs, (await nalatiTitanProgram(ctx)).programs, await nalatiWeatherProgram(ctx), (await nalatiAdmissionProgram(ctx, haPort('king'))).program, (await nalatiChargeProgram(ctx)).rows, program => {
     if(program.bytes!=='')throw new Error('Nalati shard file requires file-owned program bytes');
     return 0;
-  }, await mountedLooks(ctx), guestProjectionOf(species.rows.presentation), bytes => ctx.asset(bytes), await nalatiGrassCover(ctx));
+  }, withSpeciesSims(await mountedLooks(ctx), species.rows.presentation), guestProjectionOf(species.rows.presentation), bytes => ctx.asset(bytes), await nalatiGrassCover(ctx));
 }
 
 /** ONE-FORMAT OF30: the balbal look-book row's projection, the night riders' guest view programme, for its declared row. */
