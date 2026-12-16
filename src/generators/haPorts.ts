@@ -8,7 +8,10 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
   // Lane gaps-2 widens `names` to the weather, water and dressing files (HA9, HA10, HA13): each moves to its format 0.117
   // folder family, and the row that already names it (weather page `file`, recipe and practice `file`, `world/scenes`
   // `dressing`, scatter `file`) names the new home. A moved file keeps its old exact name's JSON Schema (one contract).
-  | 'names' | 'debug';
+  | 'names' | 'debug'
+  // lane ha7-2, off: `looks` (HA7) moves the painterly light from the `look.painterly` page row to `look/look`'s style
+  // `painterly` lighting preset (painterlyStyle.ts); it waits for the engine that installs the preset (engine plan/ha7-2).
+  | 'looks';
 
 // sdk 0.10.11 (format 0.112.0, engine v0.1.144): `camps` joins Wave 2. `thrown` stays off in the ride fields. `camps`
 // waited for c627501be, which v0.1.144 carries: before it, a camped page stopped at "Wildlife feature is not installed"
