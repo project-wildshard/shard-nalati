@@ -13,6 +13,7 @@ import {nalatiSpecimens} from '../fixtures/nalati-specimens';
 import {nalatiBalbal} from '../fixtures/nalati-balbal';
 import {nalatiRuntime} from '../fixtures/nalati-runtime';
 import {nalatiDecorative} from '../fixtures/nalati-decorative';
+import {dressingBook} from '../../src/generators/haPorts';
 
 test('both cloth tiers borrow one compressed file with every original geometry byte and declaration',async()=>{
   const blobs=dressingSceneBlobs(nalatiDecorative,nalatiRuntime,nalatiBalbal,nalatiSpecimens),used=new Set<string>();
@@ -20,7 +21,7 @@ test('both cloth tiers borrow one compressed file with every original geometry b
   for(const tier of ['phone','desktop']as const){
     const before=dressingScene(tier,nalatiDecorative,nalatiRuntime,nalatiBalbal,nalatiSpecimens).geometry.cloth;
     if(before?.kind!=='inline')throw new Error('Missing original cloth wire');
-    const scene=blobs.find(row=>row.file.name===`world/dressing-${tier}.json`);if(scene===undefined)throw new Error('Missing tier');
+    const scene=blobs.find(row=>row.file.name===dressingBook(tier));if(scene===undefined)throw new Error('Missing tier');
     const rows=v.parse(SceneDressingSchema,JSON.parse(new TextDecoder().decode(scene.bytes))),after=rows.geometry.cloth;
     if(after?.kind!=='baked-file')throw new Error('Cloth requires named compressed bytes');
     const {kind:_oldKind,data,...original}=before,{kind:_kind,file,address,...actual}=after;expect(actual).toEqual(original);

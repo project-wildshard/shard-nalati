@@ -31,6 +31,7 @@ import type {HeadlessTapeObservation,HeadlessTapeReport} from '@wildshard/sdk/he
 import {packChapterReport,unpackChapterReport} from './chapterReportCodec';
 import {PACKED_CHAPTER_TAMING,unpackChapterTaming} from './chapterObservation';
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
+import {nalatiChapterFile} from '../nalati-chapter-files';
 
 const [stage,outputPath,inputPath,inputHash]=process.argv.slice(2);assert.ok(stage==='plains'||stage==='approach'||stage==='bond'||stage==='goat'||stage==='return'||stage==='home'||stage==='carving-road'||stage==='carving-arrival'||stage==='carvings'||stage==='king-entry'||stage==='king-phase-one'||stage==='king-phase-two'||stage==='king-victory'||stage==='king-home');
 const kingStage=stage==='king-entry'||stage==='king-phase-one'||stage==='king-phase-two'||stage==='king-victory'||stage==='king-home';assert.ok(outputPath);
@@ -142,7 +143,7 @@ try{
     return kingPhaseInputs(host,king.observe,rows,parseHeldSlots(await product.json('held/slots.json')),stage==='king-phase-one'?1:stage==='king-phase-two'?2:'victory');
   };
   const inputs=stage==='plains'?chapterCampInputs(host,product.shardfile.spawn):stage==='approach'?chapterApproachInputs(host):stage==='bond'?chapterBondInputs(host,bondTicks)
-    :stage==='goat'?chapterGoatInputs(host,parseCarriedQuest(await product.json('quests/carried.json'))):stage==='return'?chapterReturnInputs(host):stage==='home'?chapterHomeInputs(host,true)
+    :stage==='goat'?chapterGoatInputs(host,parseCarriedQuest(await nalatiChapterFile(product,'carried'))):stage==='return'?chapterReturnInputs(host):stage==='home'?chapterHomeInputs(host,true)
       :stage==='carving-road'?chapterCarvingRoadInputs(host):stage==='carving-arrival'?chapterCarvingArrivalInputs(host,true):stage==='carvings'?await carvingInputs():await kingInputs();
   const recordInput=(commands:readonly HeadlessCommand[]):void=>{
     checked.check();commandsCount+=commands.length;assert.ok(commandsCount<=90_000&&host.state.tick<60_000);

@@ -10,10 +10,11 @@ import {carriedRound,carriedRoundDue,carriedRoundFrame,carriedRoundOutputs,carri
   carriedRoundGoal,carriedRoundCarrying} from '@wildshard/sdk/internal/engine/game/quest/carriedRound';
 import {prepareHeadlessRuntime as prepareNalati} from './nalati-verbs';
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
+import {nalatiChapterFile} from './nalati-chapter-files';
 
 /** Dedicated proof variant: ordinary camp/taming consumers keep their installs. */
 export const prepareHeadlessRuntime:PrepareHeadlessRuntime=async preparation=>{
-  const base=await prepareNalati(preparation),rows=parseCarriedQuest(await preparation.product.json('quests/carried.json'));
+  const base=await prepareNalati(preparation),rows=parseCarriedQuest(await nalatiChapterFile(preparation.product,'carried'));
   return {...base,install:(host,context)=>{base.install(host,context);installNalatiKokpar(host,context,rows);}};
 };
 

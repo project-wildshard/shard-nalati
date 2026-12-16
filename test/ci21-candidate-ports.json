@@ -7,7 +7,7 @@
       "sourcePath": "test/nalati-cloth-publication.test.ts",
       "sourceBlob": "143d8b3e20a10c45a12b6272d84a556e2a94578d",
       "targetPath": "test/ci21-candidate/nalati-cloth-publication.test.ts",
-      "targetBlob": "a00235b8186aaa117e9cb089ae0ae3153223fa0d",
+      "targetBlob": "6e23b205a1405fa590e00f958a339355589de12d",
       "originalTests": [
         "both cloth tiers borrow one compressed file with every original geometry byte and declaration"
       ],
@@ -16,7 +16,7 @@
       "changes": "Whole original assertions and cases retained. Public defining engine byte codec and geometry imports; fixtures relocated only, explicit Node globals and equivalent property spelling for typed lint. No source removal or default-suite qualification before C11 publication.",
       "preparationHelper": {
         "targetPath": "test/fixtures/nalati-dressing-scene.ts",
-        "targetBlob": "b203a2ec739a4394e71f3e0748f5ec5053502bcd"
+        "targetBlob": "b2c82f27f695c98b42c59fc0e449f90503ce0005"
       },
       "observationHelper": {
         "targetPath": "test/fixtures/nalati-contact-transport.ts",
@@ -29,7 +29,7 @@
         },
         {
           "targetPath": "test/fixtures/nalati-dressing-scene.ts",
-          "targetBlob": "b203a2ec739a4394e71f3e0748f5ec5053502bcd"
+          "targetBlob": "b2c82f27f695c98b42c59fc0e449f90503ce0005"
         },
         {
           "targetPath": "test/fixtures/nalati-balbal.ts",
@@ -80,7 +80,7 @@
       "sourcePath": "test/nalati-contact-publication.test.ts",
       "sourceBlob": "e9f2f9b1977d2d11ba2c01c483fe92515b803af5",
       "targetPath": "test/ci21-candidate/nalati-contact-publication.test.ts",
-      "targetBlob": "dd8fc4759fc174fdb43fab4de42ad5f5d2ec4b5b",
+      "targetBlob": "8d2e742884d98785fda07c785dac74d5c926ffd8",
       "originalTests": [
         "both shipping dressing tiers lend every packed hull through exact named compressed bytes"
       ],
@@ -89,7 +89,7 @@
       "changes": "Whole original assertions and cases retained. Public defining engine byte codec and geometry imports; fixtures relocated only, explicit Node globals and equivalent property spelling for typed lint. No source removal or default-suite qualification before C11 publication.",
       "preparationHelper": {
         "targetPath": "test/fixtures/nalati-dressing-scene.ts",
-        "targetBlob": "b203a2ec739a4394e71f3e0748f5ec5053502bcd"
+        "targetBlob": "b2c82f27f695c98b42c59fc0e449f90503ce0005"
       },
       "observationHelper": {
         "targetPath": "test/fixtures/nalati-contact-transport.ts",
@@ -102,7 +102,7 @@
         },
         {
           "targetPath": "test/fixtures/nalati-dressing-scene.ts",
-          "targetBlob": "b203a2ec739a4394e71f3e0748f5ec5053502bcd"
+          "targetBlob": "b2c82f27f695c98b42c59fc0e449f90503ce0005"
         },
         {
           "targetPath": "test/fixtures/nalati-balbal.ts",
@@ -153,7 +153,7 @@
       "sourcePath": "test/nalati-decorative-scene.test.ts",
       "sourceBlob": "303ee6574f2ef969879829ccfde776a9dfa8a2e3",
       "targetPath": "test/ci21-candidate/nalati-decorative-scene.test.ts",
-      "targetBlob": "4f98426274dac56d505ae2c2d0c08266df8f6b93",
+      "targetBlob": "935566287ab10a488a1de66ef19cd86f8b73d9db",
       "originalTests": [
         "the two observed Linux outcrop input values reconstruct both complete scene wires exactly",
         "supplied incomplete decorative profiles refuse without falling back to the retained copy",
@@ -167,7 +167,7 @@
       "changes": "Whole original assertions and cases retained. Public defining engine byte codec and geometry imports; fixtures relocated only, explicit Node globals and equivalent property spelling for typed lint. No source removal or default-suite qualification before C11 publication.",
       "preparationHelper": {
         "targetPath": "test/fixtures/nalati-dressing-scene.ts",
-        "targetBlob": "b203a2ec739a4394e71f3e0748f5ec5053502bcd"
+        "targetBlob": "b2c82f27f695c98b42c59fc0e449f90503ce0005"
       },
       "observationHelper": {
         "targetPath": "test/fixtures/nalati-contact-transport.ts",
@@ -192,7 +192,7 @@
         },
         {
           "targetPath": "test/fixtures/nalati-dressing-scene.ts",
-          "targetBlob": "b203a2ec739a4394e71f3e0748f5ec5053502bcd"
+          "targetBlob": "b2c82f27f695c98b42c59fc0e449f90503ce0005"
         },
         {
           "targetPath": "test/fixtures/nalati-balbal.ts",
@@ -261,7 +261,7 @@
         },
         {
           "targetPath": "test/fixtures/nalati-dressing-scene.ts",
-          "targetBlob": "b203a2ec739a4394e71f3e0748f5ec5053502bcd"
+          "targetBlob": "b2c82f27f695c98b42c59fc0e449f90503ce0005"
         },
         {
           "targetPath": "test/fixtures/nalati-balbal.ts",
@@ -636,7 +636,7 @@
         "test/fixtures/headless/nalati-chapter-one-run.ts"
       ],
       "fixturePath": "test/fixtures/headless/nalati-chapter-one-run.ts",
-      "fixtureBlob": "a033c92747a5614f2b33b5b5866d809fd9afc966",
+      "fixtureBlob": "83fc2066732785f91b14572d9813989cd4fcc31a",
       "changes": "Prototype complete original native journey. Preserve every actual route, allowance, earned continuation, physical input and snapshot assertion. Public defining engine imports and owner-root paths only. No admission/completion credit until full compiler, typed lint and actual runtime pass."
     },
     {
@@ -721,7 +721,7 @@
         "test/fixtures/headless/nalati-kokpar-run.ts"
       ],
       "fixturePath": "test/fixtures/headless/nalati-kokpar-run.ts",
-      "fixtureBlob": "7705ce1dcbc5176afcfd9fac4dd96960902ba85e",
+      "fixtureBlob": "3bc61c6de8cbad4887386b4e7bfe2e9a2068bb64",
       "changes": "Prototype complete original native journey. Preserve every actual route, allowance, earned continuation, physical input and snapshot assertion. Public defining engine imports and owner-root paths only. No admission/completion credit until full compiler, typed lint and actual runtime pass."
     },
     {
@@ -850,7 +850,7 @@
         "test/fixtures/headless/nalati-titan-run.ts"
       ],
       "fixturePath": "test/fixtures/headless/nalati-titan-run.ts",
-      "fixtureBlob": "31aad7bd0d8f0889b76bef223cd46d7b1c553886",
+      "fixtureBlob": "e6eb0a94cdd4865d4a6846e18117b9547d721573",
       "changes": "Whole original cases, routes, loops, seeds, real native owners, earned continuations and replay assertions retained. Public source imports and equivalent explicit presence checks; native Rapier resolves from the installed engine. Product bytes come from a normal pinned build with complete sealed source/file hashes. Local source qualification passes on exact8b2ee5a5; C10/C11 retain default admission and paired removal. Capture admission now applies the same save field order as the replay decoder.",
       "caseAdaptations": [
         {
@@ -1022,6 +1022,10 @@
       "targetBlob": "a2baa419ff70e0ae0891cba8ea60031219bb268b"
     },
     {
+      "targetPath": "test/fixtures/nalati-chapter-files.ts",
+      "targetBlob": "6db52d9fde5f848d350c096ddf99967aa7301860"
+    },
+    {
       "targetPath": "test/fixtures/nalati-charge-compile.mjs",
       "targetBlob": "81f5c53aadbafbf27215772ba08957084fa37541"
     },
@@ -1062,6 +1066,10 @@
       "targetBlob": "27d8df91beb0d91298c58b751b1c3e852f56aa95"
     },
     {
+      "targetPath": "test/fixtures/nalati-creature-files.ts",
+      "targetBlob": "fac1ed8f875cc21304048033bb538f974fa8f494"
+    },
+    {
       "targetPath": "test/fixtures/nalati-creature-view-native.ts",
       "targetBlob": "465f44e905bd04dbbbe1c4de3318496f701b86c7"
     },
@@ -1087,7 +1095,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-dressing-scene.ts",
-      "targetBlob": "b203a2ec739a4394e71f3e0748f5ec5053502bcd"
+      "targetBlob": "b2c82f27f695c98b42c59fc0e449f90503ce0005"
     },
     {
       "targetPath": "test/fixtures/nalati-dressing-schema-original.json",
@@ -1367,7 +1375,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-predators-native.ts",
-      "targetBlob": "a43d39271fbe35e780223f28d457ec6e4df9726c"
+      "targetBlob": "90ac128afddc5beb5ea3010c5499d714c2641efc"
     },
     {
       "targetPath": "test/fixtures/nalati-project.ts",
@@ -1711,7 +1719,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-chapter-native.ts",
-      "targetBlob": "eddf5b5da6c7262f84556f420132a654fbbdf2d6"
+      "targetBlob": "f3914c6e584d60f980665896486bafdbffc1682b"
     },
     {
       "targetPath": "test/fixtures/nalati-chapter-observation.ts",
@@ -1723,7 +1731,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-companions-native.ts",
-      "targetBlob": "9164a6140c95d060c463c7591f7dedfb1cb42cf4"
+      "targetBlob": "7e84e8ae7a6ae5d4ee6be67cb3d7db55bbcb113d"
     },
     {
       "targetPath": "test/fixtures/nalati-king-host.ts",
@@ -1731,7 +1739,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-kokpar-native.ts",
-      "targetBlob": "cb96b4532b715ae4eef4ebad8b4f365680a4f72c"
+      "targetBlob": "709678ee2fa0a352088d7c4f13fa40fbc12ef2da"
     },
     {
       "targetPath": "test/fixtures/nalati-mount-inputs.ts",
@@ -1743,11 +1751,11 @@
     },
     {
       "targetPath": "test/fixtures/nalati-titan-native.ts",
-      "targetBlob": "6d194b48cc28294be3bff5425b620a2e4a7643ce"
+      "targetBlob": "1084cfca3ba9f429b29fb821e8f6b6e5aedb1ca9"
     },
     {
       "targetPath": "test/fixtures/nalati-verbs.ts",
-      "targetBlob": "edb248ebb5dcdd980d81d93edb51d49bd145979b"
+      "targetBlob": "6e63a5c4abaf24b66952a9e9b5da65e56b0a7034"
     },
     {
       "targetPath": "test/fixtures/nalati-world.ts",
@@ -1771,7 +1779,7 @@
     },
     {
       "targetPath": "test/fixtures/headless/nalati-kokpar-run.ts",
-      "targetBlob": "7705ce1dcbc5176afcfd9fac4dd96960902ba85e"
+      "targetBlob": "3bc61c6de8cbad4887386b4e7bfe2e9a2068bb64"
     },
     {
       "targetPath": "test/fixtures/headless/nalati-mounted-chain-run.ts",
@@ -1795,7 +1803,7 @@
     },
     {
       "targetPath": "test/fixtures/headless/nalati-chapter-one-run.ts",
-      "targetBlob": "a033c92747a5614f2b33b5b5866d809fd9afc966"
+      "targetBlob": "83fc2066732785f91b14572d9813989cd4fcc31a"
     },
     {
       "targetPath": "test/fixtures/headless/nalati-qara-run.ts",
@@ -1815,7 +1823,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-qara-native.ts",
-      "targetBlob": "af37a07f4d0b10c335a3a79ec9fa7bb69ec16289"
+      "targetBlob": "33eec5d16bb50bf289c7e8989dcc3e420a1e3262"
     },
     {
       "targetPath": "test/proof/nalati-grasslands/chapterOne.ts",
@@ -1851,7 +1859,7 @@
     },
     {
       "targetPath": "test/fixtures/headless/nalati-titan-run.ts",
-      "targetBlob": "31aad7bd0d8f0889b76bef223cd46d7b1c553886"
+      "targetBlob": "e6eb0a94cdd4865d4a6846e18117b9547d721573"
     },
     {
       "targetPath": "test/proof/nalati-grasslands/titanTravel.ts",
@@ -1932,6 +1940,7 @@
     "test/fixtures/nalati-balbal-native.ts",
     "test/fixtures/nalati-balbal.ts",
     "test/fixtures/nalati-carried-quest.ts",
+    "test/fixtures/nalati-chapter-files.ts",
     "test/fixtures/nalati-chapter-native.ts",
     "test/fixtures/nalati-chapter-observation.ts",
     "test/fixtures/nalati-chapter-presentation.ts",
@@ -1940,6 +1949,7 @@
     "test/fixtures/nalati-contact-transport.ts",
     "test/fixtures/nalati-cover.ts",
     "test/fixtures/nalati-crags.ts",
+    "test/fixtures/nalati-creature-files.ts",
     "test/fixtures/nalati-decorative.ts",
     "test/fixtures/nalati-dressing-scene.ts",
     "test/fixtures/nalati-fabric-world.ts",

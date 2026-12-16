@@ -27,6 +27,7 @@ import {TitanHandoffSchema,checkTitanLedger,titanWireHash,titanInputDigest,titan
 import type {HeadlessCommand,HeadlessEffect} from '@wildshard/sdk/headless/host/tickProtocol';
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
 import { mountedPlayerOf } from '@wildshard/sdk/internal/engine/game/riding/native';
+import {nalatiChapterFile} from '../nalati-chapter-files';
 
 const [stage,handoffPath,handoffHash,outputPath]=process.argv.slice(2);
 assert.ok(stage==='entry'||stage==='opening'||stage==='retry'||stage==='victory','name the bounded Titan case');assert.ok(handoffPath);
@@ -163,7 +164,7 @@ try{
       assert.equal(saved.defeated,true);assert.equal(saved.kills,initialKills+1);assert.equal(saved.rewardTaken,false);
       const reward=titan.rewardPrompt();assert.ok(reward);assert.equal(reward.label,rows.reward.prompt);
       assert.ok(reward.position.toArray().every(Number.isFinite));assert.equal(titan.reward(),true);
-      const presentation=parseChapterStoryPresentation(await product.json('quests/chapters.json'));
+      const presentation=parseChapterStoryPresentation(await nalatiChapterFile(product,'chapters'));
       const sources=Object.values(presentation.decision?.observations??{}).map(row=>row.source)
         .filter(ref=>'saved'in ref&&ref.saved.record==='bosses'&&ref.saved.id===rows.definition.id);
       assert.ok(sources.length>0);

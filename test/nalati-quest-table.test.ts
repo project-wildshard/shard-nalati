@@ -5,18 +5,18 @@ import { afterEach, expect, test } from 'vitest';
 import { haPort } from '../src/generators/haPorts';
 import { NALATI_CHAPTER_FILES, nalatiChapterTable, nalatiChapterViewRow } from '../src/generators/chapterTable';
 
-const saved = process.env['WS_HA_PORTS'];
-afterEach(() => { if (saved === undefined) delete process.env['WS_HA_PORTS']; else process.env['WS_HA_PORTS'] = saved; });
+const saved = process.env['WS_HA_PORTS'], savedOff = process.env['WS_HA_OFF'];
+afterEach(() => { if (saved === undefined) delete process.env['WS_HA_PORTS']; else process.env['WS_HA_PORTS'] = saved; if (savedOff === undefined) delete process.env['WS_HA_OFF']; else process.env['WS_HA_OFF'] = savedOff; });
 
 const content = { figures: { group: 'people' }, npcs: { elder: { name: 'Elder' } }, places: [{ id: 'camp', label: 'camp', x: 1, z: 2, r: 3 }],
   program: { module: 'kokpar' }, view: { story: 'quests/chapters.json', carried: 'quests/carried.json', signal: 'quest' } };
 const story = { chapters: ['tulpar'], talks: [{ id: 'elder', label: 'Elder', radius: 3 }] };
 const carried = { quest: 'tulpar', objectName: 'goat', home: { x: 1, z: 2 } };
 
-test('quests is off; WS_HA_PORTS switches it on', () => {
-  delete process.env['WS_HA_PORTS'];
+test('quests is on (lane f114-nalati); WS_HA_OFF turns it off', () => {
+  delete process.env['WS_HA_PORTS']; process.env['WS_HA_OFF'] = 'quests';
   expect(haPort('quests')).toBe(false);
-  process.env['WS_HA_PORTS'] = 'quests';
+  delete process.env['WS_HA_OFF'];
   expect(haPort('quests')).toBe(true);
 });
 

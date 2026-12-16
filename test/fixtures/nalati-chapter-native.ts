@@ -23,6 +23,7 @@ import type {ChapterRecords as NalatiChapterRecords} from '@wildshard/sdk/intern
 import {installPackedChapterTaming} from './headless/chapterObservation';
 import {createNalatiChapterPresentation} from './nalati-chapter-presentation';
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
+import {nalatiChapterFile} from './nalati-chapter-files';
 
 interface ChapterLoans {
   /** These methods must read their original entered encounters, or an explicit
@@ -80,9 +81,9 @@ export async function prepareNalatiChapter(preparation:Parameters<PrepareHeadles
     bindings:(host,bindings)=>{kingBindings.set(host,bindings);},closedInputOwner:host=>{
       const check=kingInputs.get(host);if(check===undefined)throw new Error('King input loan lost its entered owner');check();
     }});
-  const content=v.parse(ChapterViewSchema,await product.json('quests/content.json'));
-  const story=parseChapterStoryPresentation(await product.json('quests/chapters.json'));
-  const carried=parseCarriedQuest(await product.json('quests/carried.json'));
+  const content=v.parse(ChapterViewSchema,await nalatiChapterFile(product,'content'));
+  const story=parseChapterStoryPresentation(await nalatiChapterFile(product,'chapters'));
+  const carried=parseCarriedQuest(await nalatiChapterFile(product,'carried'));
   const finite=v.pipe(v.number(),v.finite()),point=v.object({x:finite,y:finite,z:finite});
   const {room}=v.parse(v.object({room:v.object({origin:point,halfWidth:v.pipe(finite,v.minValue(Number.MIN_VALUE)),corridorEnd:finite})}),await product.json('combat/room-entry.json'));
   const king=product.shardfile.quests.quests.find(row=>row.id==='golden-king'),door=king?.steps.find(row=>row.id==='door')?.markers?.[0]?.at;

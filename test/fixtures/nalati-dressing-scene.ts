@@ -7,6 +7,7 @@ import { SceneDressingSchema, type SceneDressingRows } from '@wildshard/format/s
 import { parse } from 'valibot';
 import { nameBlob } from '@wildshard/sdk/blobs';
 import { encodeCanonicalJson } from '@wildshard/format/immutable';
+import { dressingBook } from '../../src/generators/haPorts';
 
 // Independent historical wire transport; production always publishes named byte loans.
 const encoded = (raw: Uint8Array): string => {
@@ -37,7 +38,7 @@ export function dressingScene(...args: Parameters<typeof currentDressingScene>):
 export function originalDressingCragProvenance(input: readonly ReturnType<typeof nameBlob>[]): ReturnType<typeof blobs> {
   return input.map(blob => {
     const name = blob.file.name;
-    if (name !== 'world/dressing-phone.json' && name !== 'world/dressing-desktop.json') return blob;
+    if (name !== dressingBook('phone') && name !== dressingBook('desktop')) return blob;
     const rows = predecessorCragSource(parse(SceneDressingSchema, JSON.parse(new TextDecoder().decode(blob.bytes))));
     return nameBlob(name, 'json', new TextEncoder().encode(encodeCanonicalJson(rows)), blob.file.jsonSchema === undefined ? {} : { jsonSchema: blob.file.jsonSchema });
   });

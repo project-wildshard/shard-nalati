@@ -73,10 +73,10 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // proofs and the tests; such a build takes its own WILDSHARD_GEN_CACHE.
 // Lane f114-nalati, same sdk: `names` and `debug` join (gaps, gaps-2, ha11-books; engine 0.1.151 reads the folders and
 // owns the harness handles), then `scenes` (ha13; engine 0.1.151 installs world.grass-field), then `looks` (ha7-2, ha7-3, ha7-4 with
-// ha11-pine's bark mount; sdk 0.10.16 keeps the lowering inline, engine 0.1.151 reads the rows), each proven against the
-// build before it.
+// ha11-pine's bark mount; sdk 0.10.16 keeps the lowering inline, engine 0.1.151 reads the rows), then `quests`
+// (nal-quests; engine 0.1.151 reads the chapter view from the table), each proven against the build before it.
 const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king', 'titan', 'timed', 'elites',
-  'creatures', 'mounts', 'names', 'debug', 'scenes', 'looks']);
+  'creatures', 'mounts', 'names', 'debug', 'scenes', 'looks', 'quests']);
 const names = (variable: string): string[] => (process.env[variable] ?? '').split(',').map((name): string => name.trim());
 
 /** Whether a HOST-AUDIT port is switched on for this build. */

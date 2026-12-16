@@ -17,16 +17,18 @@ type PostLook = typeof lookRows.postGraph & { readonly painted: {
   readonly ground: unknown; readonly tiles: typeof campMaterials; readonly capture: typeof captureRows; readonly grass: { readonly rows: NalatiGrass['rows'] };
   readonly world: { readonly rows: unknown; readonly panorama: unknown; readonly key: unknown; readonly ridge: typeof PANO_RIDGE_V } & typeof lookRows.world } };
 /** look/post.json: the grade's post graph and the painted world over the grass rows. */
+// The candidate leg's exactOptionalPropertyTypes reads the readonly tuples of the two row sets as unequal: the same
+// values, joined as the file always joined them.
 export const nalatiPostLook = (grassRows: NalatiGrass['rows']): PostLook => ({ ...lookRows.postGraph, painted: { fog: { ...painted.fog, ...lookRows.paintedFog, lut: lookRows.fogLut }, air: painted.air,
   ground: 'ground' in painted ? painted.ground : null, tiles: campMaterials, capture: captureRows, grass: { rows: grassRows },
   world: { rows: 'world' in painted ? painted.world : null, panorama: 'panorama' in painted ? painted.panorama : null, key: 'key' in painted ? painted.key : null,
-    ridge: PANO_RIDGE_V, ...lookRows.world } } });
+    ridge: PANO_RIDGE_V, ...lookRows.world } } }) as unknown as PostLook;
 
 /** The rows the file becomes: its one graph pass with its lowering, the bloom and graph chain rows, its painted world. */
 export function nalatiPostRows(file: PostLook): { post: { graph: unknown; lowering: Record<string, unknown> }[]; chain: Record<string, unknown>[]; painted: PostLook['painted'] } {
   const pass = file.passes.grade, program = pass.programs.grade, [bloom] = file.sides;
   if (bloom === undefined || file.composite.pass !== 'grade') throw new Error('Nalati post look: the grade composite and its bloom side');
-  const { bloom: _side, tiers, ...params } = bloom;
+  const { bloom: _side, tiers, ...params } = bloom as typeof bloom & { readonly bloom?: unknown };
   return {
     post: [{ graph: program.graph, lowering: { pass: 'grade', program: 'grade', name: pass.name, links: program.links, targets: pass.targets, draws: pass.draws,
       settings: pass.settings, outputs: pass.outputs, display: file.composite.output, reads: Object.fromEntries(Object.keys(file.inputs).map(key => [key, 'bloom'])),

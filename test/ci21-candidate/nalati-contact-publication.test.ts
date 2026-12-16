@@ -10,13 +10,14 @@ import {nalatiRuntime} from '../fixtures/nalati-runtime';
 import {nalatiDecorative} from '../fixtures/nalati-decorative';
 import {SceneDressingSchema} from '@wildshard/format/sceneDressing';
 import * as v from 'valibot';
+import {dressingBook} from '../../src/generators/haPorts';
 
 test('both shipping dressing tiers lend every packed hull through exact named compressed bytes',()=>{
   const blobs=dressingSceneBlobs(nalatiDecorative,nalatiRuntime,nalatiBalbal,nalatiSpecimens),used=new Set<string>();
   let cases=0,rawBytes=0,encodedCharacters=0;
   for(const tier of ['phone','desktop']as const){
     const before=dressingScene(tier,nalatiDecorative,nalatiRuntime,nalatiBalbal,nalatiSpecimens);
-    const blob=blobs.find(row=>row.file.name===`world/dressing-${tier}.json`);if(blob===undefined)throw new Error('Missing tier');
+    const blob=blobs.find(row=>row.file.name===dressingBook(tier));if(blob===undefined)throw new Error('Missing tier');
     const after=v.parse(SceneDressingSchema,JSON.parse(new TextDecoder().decode(blob.bytes)));
     const contacts=(rows:typeof before)=>[...rows.layers.map(row=>row.contacts),...rows.statics.flatMap(row=>row.members.map(member=>member.contacts))];
     const originals=contacts(before),actual=contacts(after);expect(actual).toHaveLength(originals.length);

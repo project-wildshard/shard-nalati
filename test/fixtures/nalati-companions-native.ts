@@ -17,12 +17,28 @@ const Saved=v.strictObject({version:v.literal(1),names:v.record(id,v.pipe(v.stri
   open:v.nullable(id),draft:v.pipe(v.string(),v.maxLength(512)),clock:finite,
   candidate:v.nullable(id),point:v.tuple([finite,finite,finite]),radius:finite,lastCalled:v.nullable(id),calledDistance:finite});
 
+/** HA17 (`mounts` on): no riding/session.json; the horse's mount row holds the session, its speeds the mount's gaits and
+ *  its thrown hit the mount's or the session's, as the engine's page reads them (mountSession.ts `pageRidingRows`). */
+async function nalatiRidingRows(product:Parameters<PrepareHeadlessRuntime>[0]['product']){
+  if(product.hasFile('riding/session.json')){
+    const file=v.parse(ClientRidingSessionSchema,await product.json('riding/session.json'));
+    if(file.profile===undefined)throw new Error('A riding session file without its profile needs a mount');
+    return {...file,profile:file.profile};
+  }
+  const mount=product.shardfile.rows.species.find(row=>row.mount?.session!==undefined)?.mount,session=mount?.session;
+  if(mount===undefined||session===undefined)throw new Error('Companions need a riding session file or a mount session');
+  const {walk,gallop}=mount.gaits,trot=mount.gaits.trot??walk,canter=mount.gaits.canter??trot,thrown=mount.thrown??session.thrown;
+  if(thrown===undefined)throw new Error('A ride session needs a thrown hit');
+  return {preset:session.preset,programs:session.programs,rest:session.rest,taming:{binding:session.taming.binding,rail:session.taming.rail},
+    naming:session.naming,profile:{speeds:{walk,trot,canter,gallop},thrownDamage:thrown.damage,thrownLabel:thrown.label}};
+}
+
 /** Bind the page's actual companion, naming-rail and typed-name laws over
  * the existing native mounts. Inputs carry key code points, never a name or
  * whistle-state assignment. Newly bonded horses must come from real taming. */
 export function withNalatiCompanions(prepare:PrepareHeadlessRuntime):PrepareHeadlessRuntime {return async preparation=>{
   const base=await prepare(preparation);
-  const rows=v.parse(ClientRidingSessionSchema,await preparation.product.json('riding/session.json'));
+  const rows=await nalatiRidingRows(preparation.product);
   return {...base,install:(host,context)=>{
     base.install(host,context);
     const mounted=mountedPlayerOf(host),taming=nativeTamingOf(host);

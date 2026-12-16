@@ -23,6 +23,7 @@ import type {HeadlessCommand} from '@wildshard/sdk/headless/host/tickProtocol';
 import {nalatiCampTalkTape} from '../../proof/nalati-grasslands/verbTape';
 import {SKY_ROAD} from '../../../src/generators/layout';
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
+import {nalatiChapterFile} from '../nalati-chapter-files';
 
 const directory=builtProduct('nalati-grasslands'),product=await loadHeadlessFolder(directory);
 const descriptor=outputDescriptor(product.shardfile);assert.ok(descriptor);
@@ -38,7 +39,7 @@ try{
   resident=await createNativeProofResident({shard:product.shardfile,assets,rapier,product},prepareHeadlessRuntime);
   console.error('Kokpar native resident ready');
   const active=resident,{host}=active,mount=mountedPlayerOf(host);assert.ok(mount);
-  const rows=parseCarriedQuest(await product.json('quests/carried.json'));
+  const rows=parseCarriedQuest(await nalatiChapterFile(product,'carried'));
   const state=()=>{const owner=host.adapters.get('nalati.kokpar');assert.ok(owner);return JSON.stringify(owner.snapshot());};
   const round=()=>v.parse(v.object({carrying:v.boolean(),events:v.array(v.number())}),JSON.parse(state()));
   const mark=(id:string):void=>{

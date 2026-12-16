@@ -15,6 +15,7 @@ import {prepareFolderPlan as prepareNalati} from '@wildshard/sdk/internal/engine
 import {installNalatiMountInputs} from './nalati-mount-inputs';
 import {installNalatiChapterObservation} from './nalati-chapter-observation';
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
+import {nalatiChapterFile} from './nalati-chapter-files';
 
 const finite=v.pipe(v.number(),v.finite());
 const FigureSave=v.array(v.strictObject({id:v.string(),x:finite,y:finite,z:finite,phase:finite,ring:finite,idleYaw:finite}));
@@ -22,8 +23,8 @@ const FigureSave=v.array(v.strictObject({id:v.string(),x:finite,y:finite,z:finit
 /** Bind camp readings and the page's same numeric moving-speaker kernel. */
 export const prepareHeadlessRuntime:PrepareHeadlessRuntime=async preparation=>{
   const base=await prepareNalati(preparation);
-  const content=v.parse(ChapterViewSchema,await preparation.product.json('quests/content.json'));
-  const story=parseChapterStoryPresentation(await preparation.product.json('quests/chapters.json'));
+  const content=v.parse(ChapterViewSchema,await nalatiChapterFile(preparation.product,'content'));
+  const story=parseChapterStoryPresentation(await nalatiChapterFile(preparation.product,'chapters'));
   const figures=content.figures;
   if(figures===undefined)throw new Error('Nalati verb readings require admitted figures');
   return {...base,install:(host,context)=>{base.install(host,context);installNalatiMountInputs(host,context);installNalatiReadings(host,context,preparation.shard.quests,content,story);installNalatiChapterObservation(host,story);}};

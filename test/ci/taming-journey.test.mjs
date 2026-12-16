@@ -160,7 +160,8 @@ export async function earnTameKokparTitan(t, finish) {
       assert.equal(taming.phase, 'bonded', 'The mounted leg rides the bonded tulpar');
       // HS1: the room's world runs Nalati's story and kokpar on the server; nothing is installed by hand.
       const begun = performance.now();
-      const book = questBooks(host).lead, carried = await product.json((await product.json('quests/content.json')).view.carried);
+      // HA19 (`quests` on): the carried goat is the quest table's carriedProps row, where quests/carried.json stood
+      const book = questBooks(host).lead, carried = product.section('quests/quests').quests.carriedProps[0].carried;
       const [home, goals] = [carried.home, carried.goals];
       // The reins: stick forward to go, stick sideways to turn, sprint to gallop; the yaw is the camera behind the horse.
       const reins = (forward, turn, sprint) => ({ kind: 'player', moveX: 0, moveZ: 0, yaw: mounted.body.heading - Math.PI, commandVersion: 1, sprint,

@@ -24,5 +24,5 @@ export function nalatiMountSession(ridingPrograms: NalatiRidingPrograms, figure:
   return { owner: 'nalati.riding', preset: ridingPrograms.client, programs: { approach, breaking, riding, initial, reins }, rest: headlessBoot.rest,
     taming: { binding: assembly.constants.nativeTaming.binding, rail: assembly.constants.nativeTaming.rail, publish: 'riding', object: 'ride' },
     naming: { panel: namePanel, action: 'save', maximum: 16, notice: 'Your horse is ', bondedFeat: 'tame' }, figure,
-    thrown: { damage: nativeRide.thrownDamage, label: nativeRide.thrownLabel } } as MountSession;
+    thrown: { damage: nativeRide.thrownDamage, label: nativeRide.thrownLabel } } as unknown as MountSession;
 }

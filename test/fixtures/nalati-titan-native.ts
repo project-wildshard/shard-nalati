@@ -3,20 +3,19 @@ import * as v from 'valibot';
 import type {SimHost} from '@wildshard/sdk/internal/engine/sim';
 import type {PrepareHeadlessRuntime} from '@wildshard/sdk/headless/host/headlessRuntime';
 import {ledgerPorts} from '@wildshard/sdk/internal/engine/game/plugin/simulation';
-import {openArenaArrows,openArenaOf,prepareOpenArena,type NativeOpenArena} from '@wildshard/sdk/internal/engine/game/boss/openArenaNative';
+import {openArenaArrows,prepareOpenArena} from '@wildshard/sdk/internal/engine/game/boss/openArenaNative';
 import {openArenaBrainOf,type NativeOpenArenaBrain} from '@wildshard/sdk/internal/engine/game/boss/openArenaBrain';
 import type {ChapterRecords} from '@wildshard/sdk/internal/engine/game/quest/chapterRecords';
 import {Vector3} from 'three';
 import {actRoutes} from '@wildshard/sdk/internal/engine/sim/actRoutes';
 import {TITAN_HOST,TITAN_REWARD} from '../../src/generators/stormTitanFight';
 import {HEADLESS_ARENA} from '@wildshard/sdk/internal/engine/game/boss/headlessArenaViews';
-import {installSimReads,simReadRows,simReadsSection} from '@wildshard/engine/game/shardfile/simReads';
 import {prepareNalatiPatrol,nalatiPatrolOf,type NalatiPatrolExtras} from './nalati-patrol-native';
 import {withNalatiCompanions} from './nalati-companions-native';
 import {withNalatiWeapons} from './nalati-weapons-native';
 
 /** HA18: the Titan as Nalati's pilots and fixtures read him, on either build. A `titan` build runs him as an encounter
- *  brain (`openArenaBrainOf`), the old one as the open arena's fight (`openArenaOf`); the brain's side reads its memory
+ *  brain (`openArenaBrainOf`); the old open-arena fight left the engine at 0.1.151. The brain's side reads its memory
  *  columns by the old fight's names (the brain's memory is the fight's rows: `life.*`, `clocks.*`, `pose.*`,
  *  `rider.<i>.*`). `owner` is the arena's own owner, the same object while the arena stands. */
 export interface NativeNalatiTitan {
@@ -41,15 +40,6 @@ export interface NativeNalatiTitan {
     readonly riders:()=>readonly {readonly mode:number;readonly t:number}[];
   };
 }
-function oldTitan(arena:NativeOpenArena,host:SimHost):NativeNalatiTitan{
-  const {fight}=arena;
-  return {owner:arena,boss:arena.boss,records:arena.records,storm:arena.storm,weather:arena.weather,locked:arena.locked,reward:arena.reward,rewardPrompt:arena.rewardPrompt,
-    support:()=>{const readout=host.adapters.get('nalati.titan');if(readout===undefined)throw new Error('The Titan lost its readout');
-      return v.parse(v.object({support:v.array(v.tuple([v.number(),v.string()]))}),((raw:unknown):unknown=>typeof raw==='string'?JSON.parse(raw) as unknown:raw)(readout.snapshot())).support.map(([,id])=>id);},
-    fight:{get phase(){return fight.phase;},get hp(){return fight.hp;},get tied(){return fight.tied;},get shielded(){return fight.shielded;},
-      get heartOpen(){return fight.heartOpen;},get dead(){return fight.dead;},get pose(){return fight.pose;},clocks:fight.clocks,body:fight.body,
-      cairnSpot:()=>fight.cairnSpot(),riders:()=>fight.snapshot().riders.map(({law})=>({mode:law.state.mode??Number.NaN,t:law.state.t??Number.NaN}))}};
-}
 const brainTitans=new WeakMap<NativeOpenArenaBrain,NativeNalatiTitan>();
 function brainTitan(owner:NativeOpenArenaBrain,host:SimHost):NativeNalatiTitan{
   const known=brainTitans.get(owner);if(known!==undefined)return known;
@@ -70,10 +60,8 @@ function brainTitan(owner:NativeOpenArenaBrain,host:SimHost):NativeNalatiTitan{
       riders:()=>TITAN_HOST.supportSites.map((_site,i)=>({mode:c(`rider.${String(i)}.mode`),t:c(`rider.${String(i)}.t`)}))}};
   brainTitans.set(owner,titan);return titan;
 }
-const oldTitans=new WeakMap<NativeOpenArena,NativeNalatiTitan>();
 export function nalatiTitanOf(host:SimHost):NativeNalatiTitan|undefined{
-  const arena=openArenaOf(host);
-  if(arena!==undefined){const known=oldTitans.get(arena)??oldTitan(arena,host);oldTitans.set(arena,known);return known;}
+  // engine 0.1.151 (470dccdbb): the old open-arena fight is gone; the Titan is the encounter brain alone
   const brain=openArenaBrainOf(host);return brain===undefined?undefined:brainTitan(brain,host);
 }
 
@@ -92,11 +80,8 @@ export async function prepareNalatiTitan(preparation:Parameters<PrepareHeadlessR
   const composed=withNalatiWeapons(withNalatiCompanions(async input=>{
     const base=await patrol(input);
     return {...base,install:(host,context)=>{
-      // WASM-HOST H18: the product's sim reads go first, as the tick worker's resident installs them; the arena refuses a
-      // frame slot no sim read covers (the server runs no view module). From engine v0.1.138 the resident installs them
-      // itself before the plan (headlessRuntime's `first`), so only an older resident's are installed here.
-      const reads=simReadsSection(undefined,input.product);
-      if(!simReadRows(reads).some(row=>host.hasStep(`sim-read.${row.id}`)))installSimReads(host,reads);
+      // WASM-HOST H18: the product's sim reads go first; from engine v0.1.138 the resident installs them itself before
+      // the plan (headlessRuntime's `first`), and 0.1.151 exports no reader for an older one.
       // Bind before base.install registers that same native weather clock.
       arena.cover(host);base.install(host,context);
       arena.install(host,{presentation:HEADLESS_ARENA,commands:context.commands,ledger:ledgerPorts(context.emit),restoring:context.restoring,closedInputOwner:extras?.closedInputOwner});

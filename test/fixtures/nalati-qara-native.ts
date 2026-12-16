@@ -18,10 +18,10 @@ import {strikeFromData} from '@wildshard/sdk/internal/engine/ai/strikeRows';
 import {canReach} from '@wildshard/sdk/internal/engine/ai/reach';
 import {nativeGroupCollection} from '@wildshard/sdk/internal/engine/game/shardfile/groupRuntime';
 import {parseEliteEntryPageRows} from '@wildshard/format/eliteEntryRows';
-import {SpeciesActorsFileSchema} from '@wildshard/format/speciesBookRows';
 import type {EliteCoreScript} from '@wildshard/sdk/internal/engine/game/eliteSystem';
 import {nativePopulationOf} from '@wildshard/sdk/internal/engine/game/riding/nativePopulation';
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
+import {nalatiSpeciesProgram} from './nalati-creature-files';
 
 const finite=v.pipe(v.number(),v.finite()),count=v.pipe(finite,v.integer(),v.minValue(0));
 const Saved=v.strictObject({version:v.literal(1),captain:v.nullable(v.string()),fight:v.nullable(v.string()),
@@ -39,9 +39,9 @@ export function nalatiQaraOf(host:SimHost):NativeNalatiQara|undefined{return own
 
 const prepareQara:PrepareHeadlessRuntime=async preparation=>{
   const product=preparation.product,modules=new Map<string,Uint8Array>();
-  const [assembly,actors,rows]=await Promise.all([
+  const [assembly,program,rows]=await Promise.all([
     nalatiNativeAssembly().then(input=>v.parse(v.object({constants:v.object({pageElites:v.unknown(),groupRows:v.object({id:v.string()})})}),input)),
-    product.json<unknown>('actors/sheep.json').then(input=>v.parse(SpeciesActorsFileSchema,input)),
+    nalatiSpeciesProgram(product),
     readSpawnScript(product,'nalati.qara-charge',modules),
   ]);
   const page=parseEliteEntryPageRows(assembly.constants.pageElites);
@@ -49,7 +49,7 @@ const prepareQara:PrepareHeadlessRuntime=async preparation=>{
   const knock=page.actions.find(row=>row.kind==='knockdown');
   if(knock?.kind!=='knockdown')throw new Error('Missing captain knockdown owner');
   if(external===undefined||external.spawn.source!=='rider'||external.def.rule!=='night'||rows.slots.length!==1||rows.slots[0]?.id!=='main')throw new Error('Missing original captain owners');
-  const program=actors.species.lookBook.program,module=modules.get(rows.script.module.split('/').at(-1)?.replace('.wasm','')??'');
+  const module=modules.get(rows.script.module.split('/').at(-1)?.replace('.wasm','')??'');
   if(program===undefined||module===undefined)throw new Error('Missing admitted captain module or condition program');
   const base=await prepareNalatiPatrol(preparation,
     (host,actor,request)=>owners.get(host)?.scale(actor,request.point)??1,

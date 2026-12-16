@@ -9,10 +9,11 @@ import { dressingScene, dressingSceneBlobs as namedDressingSceneBlobs } from '..
 import {originalDressingContactTransport} from '../fixtures/nalati-contact-transport';
 import * as v from 'valibot';
 import { sceneWithNativeOutcrops } from '../fixtures/nalati-scene-provenance';
+import {dressingBook} from '../../src/generators/haPorts';
 
 function dressingSceneBlobs(...args:Parameters<typeof namedDressingSceneBlobs>):ReturnType<typeof namedDressingSceneBlobs>{
   return originalDressingContactTransport(namedDressingSceneBlobs(...args),new Map((['phone','desktop']as const)
-    .map(tier=>[`world/dressing-${tier}.json`,dressingScene(tier,args[0],args[1],args[2],args[3])])));
+    .map(tier=>[dressingBook(tier),dressingScene(tier,args[0],args[1],args[2],args[3])])));
 }
 
 test('the two observed Linux outcrop input values reconstruct both complete scene wires exactly', () => {
@@ -32,8 +33,8 @@ test('the two observed Linux outcrop input values reconstruct both complete scen
   else member.descs[166 - member.solid.length] = contact;
   row.members[0] = [pair[0], member];
   const compiled = dressingSceneBlobs(nalatiDecorative, source,nalatiBalbal,nalatiSpecimens);
-  for (const tier of ['phone', 'desktop']) {
-    const name = `world/dressing-${tier}.json`;
+  for (const tier of ['phone', 'desktop'] as const) {
+    const name = dressingBook(tier);
     const frozen = dressingSceneBlobs(nalatiDecorative, nalatiRuntime,nalatiBalbal,nalatiSpecimens).find(blob => blob.file.name === name);
     const actual = compiled.find(blob => blob.file.name === name);
     if (frozen === undefined || actual === undefined) throw new Error('Missing complete dressing wire');

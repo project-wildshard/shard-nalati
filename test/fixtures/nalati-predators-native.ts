@@ -9,6 +9,7 @@ import {withNalatiCompanions} from './nalati-companions-native';
 import {withNalatiWeapons} from './nalati-weapons-native';
 import type {PrepareHeadlessRuntime} from '@wildshard/sdk/headless/host/headlessRuntime';
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
+import {nalatiPopulationFile} from './nalati-creature-files';
 
 const Signal=v.strictObject({name:v.string(),x:v.pipe(v.number(),v.finite()),z:v.pipe(v.number(),v.finite()),tick:v.pipe(v.number(),v.integer(),v.minValue(0))});
 const Cue=v.strictObject({kind:v.string(),text:v.string(),sound:v.nullable(v.string()),actor:v.nullable(v.string())});
@@ -19,7 +20,7 @@ const Saved=v.object({signals:v.pipe(v.array(Signal),v.maxLength(64)),cues:v.pip
  * timer, prey, damage, steering or outcome is supplied by this adapter. */
 export const prepareHeadlessRuntime:PrepareHeadlessRuntime=async preparation=>{
   const wildlife=v.parse(v.object({pastureActor:PastureActorSchema,groups:v.object({effects:PopulationEffectsSchema})}),
-    await preparation.product.json('actors/wildlife.json'));
+    await preparation.product.json(nalatiPopulationFile(preparation.product)));
   const pasture=new PastureCues(wildlife.pastureActor.cues);
   const prepare=withNalatiWeapons(withNalatiCompanions(input=>prepareNalatiWorld(input,undefined,{pastureCues:pasture})));
   const base=await prepare(preparation);
