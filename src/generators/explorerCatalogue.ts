@@ -5,6 +5,7 @@ import PEOPLE from '../data/peopleVariants.json' with {type:'json'};
 import { peopleRows } from './peopleRows.mjs';
 import mountedSpecimen from '../data/mountedSpecimen.json' with {type:'json'};
 import gear from '../data/gear.json' with {type:'json'};
+import { cloudSpecimenFile, coverBooks, gearBook } from './haPorts';
 
 /** the camp's five, each its own merged atlas (the live camp draws them as one) */
 const campAtlases = Object.fromEntries(PEOPLE.map(person => {
@@ -49,9 +50,9 @@ export const EXPLORER_CATALOGUE: ReturnType<typeof parseExplorerCatalogue> = par
       ]
     },
     // the camp's flock (ecology.wildlife: one instanced draw), its painted sheep in the cover book
-    {kind:'specimen',books:{phone:'models/cover-phone.json',desktop:'models/cover-desktop.json'},model:'sheep',copies:ecology.wildlife.flocks.reduce((n,f)=>n+f.count,0),drawnAs:'instanced'},
+    {kind:'specimen',books:coverBooks(),model:'sheep',copies:ecology.wildlife.flocks.reduce((n,f)=>n+f.count,0),drawnAs:'instanced'},
     {
-      "kind":"specimen","books":{"phone":"models/cover-phone.json","desktop":"models/cover-desktop.json"},"model":"marmot","copies":(ecology.wildlife.marmots?.sites??0)*4,"drawnAs":"instanced"
+      "kind":"specimen","books":coverBooks(),"model":"marmot","copies":(ecology.wildlife.marmots?.sites??0)*4,"drawnAs":"instanced"
     },
     {
       "kind": "species",
@@ -128,9 +129,9 @@ export const EXPLORER_CATALOGUE: ReturnType<typeof parseExplorerCatalogue> = par
         "code"
       ]
     },
-    {kind:'cloud',id:'nalati-grasslands/storm-titan',name:'Jel Ata, the Storm Titan',json:'models/cloud-specimen.json',file:'src/shards/nalati-grasslands/generators/explorerCatalogue.ts',category:'creatures',pipeline:'code',copies:1,drawnAs:'instanced'},
-    ...(['butterfly','raptor']as const).map(model=>({kind:'specimen',books:{phone:'models/cover-phone.json',desktop:'models/cover-desktop.json'},model,drawnAs:'instanced',tierCopies:model==='raptor'?{phone:COVER_FLOCKS.raptors,desktop:COVER_FLOCKS.raptors}:COVER_FLOCKS.butterflies})),
-    {kind:'specimen',books:{phone:'models/cover-phone.json',desktop:'models/cover-desktop.json'},model:'reins',copies:1},
+    {kind:'cloud',id:'nalati-grasslands/storm-titan',name:'Jel Ata, the Storm Titan',json:cloudSpecimenFile(),file:'src/shards/nalati-grasslands/generators/explorerCatalogue.ts',category:'creatures',pipeline:'code',copies:1,drawnAs:'instanced'},
+    ...(['butterfly','raptor']as const).map(model=>({kind:'specimen',books:coverBooks(),model,drawnAs:'instanced',tierCopies:model==='raptor'?{phone:COVER_FLOCKS.raptors,desktop:COVER_FLOCKS.raptors}:COVER_FLOCKS.butterflies})),
+    {kind:'specimen',books:coverBooks(),model:'reins',copies:1},
     {kind:'kit-figure',id:'nalati-grasslands/camp-people',name:'Camp people',file:'src/shards/nalati-grasslands/generators/explorerCatalogue.ts',category:'people',
       pipeline:['hunyuan','code'],surface:'flesh',copies:PEOPLE.length,drawnAs:'skinned',atlases:campAtlases},
     // the mounted shepherd: his seated figure on the saddled camp horse's body bone, as the raid seats him (the horse is the
@@ -140,7 +141,7 @@ export const EXPLORER_CATALOGUE: ReturnType<typeof parseExplorerCatalogue> = par
     {kind:'engine',model:'swim-hands',copies:1},
     // the gear its player holds (bow and its arrows · sabre · spear and its javelins, the Golden Bow and the Naizagai once
     // won, the AR-15): the shard file's gear book
-    ...gear.catalogue.map(row=>{const card={kind:'specimen',books:{phone:'models/gear-book.json',desktop:'models/gear-book.json'},model:row.key,copies:row.copies};
+    ...gear.catalogue.map(row=>{const card={kind:'specimen',books:{phone:gearBook(),desktop:gearBook()},model:row.key,copies:row.copies};
       return row.drawnAs==='instanced'?Object.assign(card,{drawnAs:'instanced'}):card;}),
   ]
 });

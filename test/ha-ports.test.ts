@@ -1,5 +1,6 @@
 // HOST-AUDIT Z step (lane w2-nalati): ports land behind generators/haPorts.ts switches, on from the pin that reads them.
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
+import worldAssemblyRows from '../src/data/worldAssembly.json' with { type: 'json' };
 import { dressingBook, haPort, scatterPage, waterFile, weatherFxFile } from '../src/generators/haPorts';
 import { nalatiDressingPageReference } from '../src/generators/dressingPages';
 import { BRAIN_SOURCES, TITAN_SOURCES, withoutKing } from '../src/generators/decisionSourceInventory';
@@ -193,4 +194,26 @@ test('HA9, HA10, HA13 (lane gaps-2): names moves the weather, water and dressing
   const page = JSON.stringify(nalatiWeatherPage([]));
   expect(page.split('"world/weather-effects/grasslands.json"')).toHaveLength(3);
   expect(page).not.toContain('weather-fx.json');
+});
+
+test('HA11 (lane ha11-books): names moves the cover, gear, cloud and shape books to their folders', async () => {
+  const rows = async (): Promise<string> => {
+    vi.resetModules();
+    const [{ EXPLORER_CATALOGUE }, ports] = await Promise.all([import('../src/generators/explorerCatalogue'), import('../src/generators/haPorts')]);
+    const assembly = ports.withShapeBook(worldAssemblyRows);
+    return JSON.stringify({ explorer: EXPLORER_CATALOGUE, prelude: assembly.construction.prelude,
+      names: [ports.coverBook('phone'), ports.coverBook('desktop'), ports.gearBook(), ports.cloudSpecimenFile(), ports.shapeBookFile()] });
+  };
+  delete process.env['WS_HA_PORTS'];
+  const off = await rows();
+  for (const name of ['models/cover-phone.json', 'models/cover-desktop.json', 'models/gear-book.json', 'models/cloud-specimen.json', 'models/shape-book.json'])
+    expect(off).toContain(`"${name}"`);
+  expect(off).not.toMatch(/specimen-books|cloud-specimens|fixed-draws/u);
+  process.env['WS_HA_PORTS'] = 'names';
+  const on = await rows();
+  expect(JSON.parse(on).names).toEqual(['models/specimen-books/grasslands-phone.json', 'models/specimen-books/grasslands-desktop.json',
+    'models/specimen-books/gear.json', 'models/cloud-specimens/storm-titan.json', 'models/fixed-draws/grasslands.json']);
+  expect(JSON.parse(on).prelude).toEqual({ draws: 'models/fixed-draws/grasslands.json' });
+  expect(on).not.toMatch(/models\/(cover-phone|cover-desktop|gear-book|cloud-specimen|shape-book)\.json/u);
+  expect(on.split('"models/specimen-books/grasslands-phone.json"').length).toBe(off.split('"models/cover-phone.json"').length);
 });

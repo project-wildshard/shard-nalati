@@ -61,3 +61,33 @@ export function dressingBook(tier: 'phone' | 'desktop'): string {
 export function scatterPage(page: number): string {
   return haPort('names') ? `world/scatter-pages/grasslands-${page}.json` : `world/dressing-pages/${page}.json`;
 }
+
+// Lane ha11-books widens `names` to the model books (HA11, S16): the cover books, the gear book, the cloud specimen and
+// the shape book move to format 0.117's `models/specimen-books`, `models/cloud-specimens` and `models/fixed-draws`. The
+// rows that already name them (the explorer's specimen `books` and cloud `json`, the foragers' `books`, the arsenal's
+// claims `library`, world assembly's `prelude.draws`) name the new homes; each keeps its exact name's JSON Schema.
+
+/** HOST-AUDIT HA11 (switch `names`, lane ha11-books): a cover tier's specimen book. */
+export function coverBook(tier: 'phone' | 'desktop'): string {
+  return haPort('names') ? `models/specimen-books/grasslands-${tier}.json` : `models/cover-${tier}.json`;
+}
+/** HOST-AUDIT HA11 (switch `names`, lane ha11-books): both cover tiers, as a specimen row's `books`. */
+export function coverBooks(): { phone: string; desktop: string } {
+  return { phone: coverBook('phone'), desktop: coverBook('desktop') };
+}
+/** HOST-AUDIT HA11 (switch `names`, lane ha11-books): the held gear's specimen book, one for both tiers. */
+export function gearBook(): string {
+  return haPort('names') ? 'models/specimen-books/gear.json' : 'models/gear-book.json';
+}
+/** HOST-AUDIT HA11 (switch `names`, lane ha11-books): the Storm Titan's cloud specimen, the explorer's cloud `json`. */
+export function cloudSpecimenFile(): string {
+  return haPort('names') ? 'models/cloud-specimens/storm-titan.json' : 'models/cloud-specimen.json';
+}
+/** HOST-AUDIT HA11 (switch `names`, lane ha11-books): the place shapes' fixed draws, world assembly's `prelude.draws`. */
+export function shapeBookFile(): string {
+  return haPort('names') ? 'models/fixed-draws/grasslands.json' : 'models/shape-book.json';
+}
+/** HOST-AUDIT HA11 (switch `names`, lane ha11-books): world assembly's rows, the prelude naming the shape book's home. */
+export function withShapeBook<T extends { construction: { prelude: { draws: string } } }>(rows: T): T {
+  return haPort('names') ? { ...rows, construction: { ...rows.construction, prelude: { ...rows.construction.prelude, draws: shapeBookFile() } } } : rows;
+}
