@@ -40,6 +40,8 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // `creatures` (HA15, lane ha15-3) is off: the page herd's files into generic homes, one at a time. So far the species
 // book's records: each declared species row carries its kind's `sim` record (format 0.119), the look book row's own
 // metadata, and the engine (plan/ha15-3) raises an encounter's body from the row, not from `actors/sheep.json`.
+// Then (lane ha15-4) the look book: `actors/species-looks.json` becomes `look/creature-books/grasslands.json` with each
+// look row's skeleton bones, the rows name it (`book`), and the engine (plan/ha15-4) poses from it alone.
 // Off, the build is byte for byte the shipped one.
 const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king']);
 

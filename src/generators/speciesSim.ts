@@ -3,7 +3,11 @@
 // riders, the arena guest, the slots, the wind elite) from the row and not from the book file `actors/sheep.json`.
 import { haPort } from './haPorts';
 
-interface SpeciesRows { readonly species: { readonly kind: string; sim?: unknown }[] }
+/** HOST-AUDIT HA15 (`creatures`, lane ha15-4): the look book's generic home (format 0.119 `look/creature-books/<id>`), which
+ *  the species rows name; off, the shipped `actors/species-looks.json`. */
+export const CREATURE_BOOK = 'look/creature-books/grasslands.json';
+
+interface SpeciesRows { readonly species: { readonly kind: string; sim?: unknown; book?: string }[] }
 
 /** The look book's metadata by kind, from the species presentation (`lookBook.rows[].metadata`). */
 function bookRecords(presentation: unknown): ReadonlyMap<string, unknown> {
@@ -25,6 +29,33 @@ export function withSpeciesSims<T extends SpeciesRows>(looks: T, presentation: u
     const record = records.get(row.kind);
     if (record === undefined) throw new Error(`Species ${row.kind} has no look book record`);
     row.sim = structuredClone(record);
+    row.book = CREATURE_BOOK;
   }
   return looks;
+}
+
+export function creatureBookName(): string { return haPort('creatures') ? CREATURE_BOOK : 'actors/species-looks.json'; }
+
+/** The packed looks, with each look row's skeleton's bones (the packed body of its first variant, from the species
+ *  presentation's compact bodies) when `creatures` is on, so no reader opens `actors/sheep.json` for a pose; off, as they are. */
+export function withLookBones<T extends { readonly rows: readonly unknown[] }>(looks: T, presentation: unknown): T | (T & { skeletons: Record<string, unknown> }) {
+  if (!haPort('creatures')) return looks;
+  const field = (value: unknown, key: string): unknown => typeof value === 'object' && value !== null ? Reflect.get(value, key) : undefined;
+  const bodies = field(presentation, 'packedBodies'), book = field(field(presentation, 'lookBook'), 'rows');
+  const packed = field(bodies, 'rows'), skeletonRows = field(bodies, 'skeletons');
+  if (!Array.isArray(book) || !Array.isArray(packed) || !Array.isArray(skeletonRows)) throw new Error('Missing species packed bodies');
+  const skeletons: Record<string, unknown> = {};
+  for (const look of looks.rows) {
+    const kind = field(look, 'kind'), skeleton = field(look, 'skeleton');
+    const row: unknown = book.find((entry: unknown) => field(field(entry, 'metadata'), 'kind') === kind);
+    const first = field(field(field(row, 'metadata'), 'variants'), '0');
+    const body = field(field(field(row, 'variants'), String(field(first, 'id'))), 'body');
+    const at: unknown = packed.find((entry: unknown) => field(entry, 'kind') === field(row, 'family') && field(entry, 'variant') === body);
+    const bones = field(skeletonRows[Number(field(at, 'skeleton'))], 'bones');
+    if (typeof skeleton !== 'string' || bones === undefined) throw new Error(`Look ${String(kind)} has no packed skeleton`);
+    const known = skeletons[skeleton];
+    if (known !== undefined && JSON.stringify(known) !== JSON.stringify(bones)) throw new Error(`Skeleton ${skeleton} differs between looks`);
+    skeletons[skeleton] = structuredClone(bones);
+  }
+  return { ...looks, skeletons };
 }

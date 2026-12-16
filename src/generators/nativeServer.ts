@@ -15,6 +15,7 @@ import { nalatiRidingPopulation, type NalatiRidingPrograms } from './ridingRows.
 import type { NalatiTitanProgram } from './stormTitanRows.mjs';
 import { NALATI_ENVIRONMENT } from './grassEnvironment';
 import { haPort } from './haPorts';
+import { creatureBookName } from './speciesSim';
 import { EAGLE_ROCK } from './layout';
 
 function declared<T>(value: T | undefined, message: string): T { if (value === undefined) throw new Error(message); return value; }
@@ -117,7 +118,7 @@ function familyHosts(rows: { readonly herds: string; readonly groups: string; re
       { host: 'riding.elites-ready' },
       // OF38d4b: no held.arms row; the engine stands the arsenal from held/slots.json (nalati.arsenal: step nalati.weapons,
       // inputs nalati.weapon.*), the sprint speed and the storm's wind rows, as this row once wrote them
-      { host: 'encounter.patrol', step: 'nalati.patrol', rows: 'combat/timed-encounters.json', actors: 'actors/sheep.json', looks: 'actors/species-looks.json', herds: rows.herds, external: { value: rows.external } },
+      { host: 'encounter.patrol', step: 'nalati.patrol', rows: 'combat/timed-encounters.json', actors: 'actors/sheep.json', looks: creatureBookName(), herds: rows.herds, external: { value: rows.external } },
       { host: 'boss.open-arena', id: 'nalati.titan', fight: 'combat/titan-fight.json', geometry: 'combat/titan-geometry.json', view: 'titan-view', groups: rows.groups,
         input: { use: 'nalati.titan.use', skip: 'nalati.titan.skip' }, target: 'encounter:storm-titan:heart', grants: [{ item: 'naizagai', count: 1 }, { item: 'sky-marked-saddle', count: 1 }] }];
 }

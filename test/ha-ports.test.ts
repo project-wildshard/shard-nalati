@@ -5,7 +5,7 @@ import { nalatiFamilyHosts, nalatiGroupsRunner, nalatiHuntPlan } from '../src/ge
 import { huntTrampleSource, HUNT_TRAMPLE_SLOTS } from '../src/generators/huntTrample';
 import { grassEnvironmentSource, NALATI_ENVIRONMENT } from '../src/generators/grassEnvironment';
 import { nalatiTamingPoseFiles } from '../src/generators/tamingPoseRows';
-import { withSpeciesSims } from '../src/generators/speciesSim';
+import { CREATURE_BOOK, creatureBookName, withLookBones, withSpeciesSims } from '../src/generators/speciesSim';
 import { nalatiMountSession } from '../src/generators/clientRiding';
 import reins from '../src/data/reins.json' with { type: 'json' };
 import namePanel from '../src/data/namePanel.json' with { type: 'json' };
@@ -389,6 +389,27 @@ test('HA15 creatures: each species row carries its look book record as `sim`; of
   expect(haPort('creatures')).toBe(false);
   expect(withSpeciesSims(rows(), book)).toEqual(rows());
   process.env['WS_HA_PORTS'] = 'creatures';
-  expect(withSpeciesSims(rows(), book).species).toEqual([{ kind: 'ghost-rider', sim: { kind: 'ghost-rider', walkSpeed: 8.5 } }, { kind: 'wolf', sim: { kind: 'wolf', walkSpeed: 6 } }]);
+  expect(withSpeciesSims(rows(), book).species).toEqual([{ kind: 'ghost-rider', sim: { kind: 'ghost-rider', walkSpeed: 8.5 }, book: CREATURE_BOOK }, { kind: 'wolf', sim: { kind: 'wolf', walkSpeed: 6 }, book: CREATURE_BOOK }]);
   expect(() => withSpeciesSims({ species: [{ kind: 'unicorn' }] }, book)).toThrow('Species unicorn has no look book record');
+});
+
+test('HA15 creatures: the look book is look/creature-books/grasslands, holding each look row\'s skeleton bones; off, as shipped', () => {
+  const bones = (y: number) => [{ name: 'body', parent: null, pos: [0, y, 0] }];
+  const presentation = { packedBodies: { skeletons: [{ bones: bones(1) }, { bones: bones(2) }], rows: [{ kind: 'horse', variant: 'horse:bay', skeleton: 0 },
+    { kind: 'canid', variant: 'canid:grey', skeleton: 1 }] }, lookBook: { rows: [
+    { family: 'horse', metadata: { kind: 'horse', variants: [{ id: 'bay' }] }, variants: { bay: { body: 'horse:bay' } } },
+    { family: 'horse', metadata: { kind: 'argymaq', variants: [{ id: 'stallion' }] }, variants: { stallion: { body: 'horse:bay' } } },
+    { family: 'canid', metadata: { kind: 'wolf', variants: [{ id: 'grey' }] }, variants: { grey: { body: 'canid:grey' } } }] } };
+  const looks = () => ({ poses: {}, rows: [{ kind: 'horse', skeleton: 'horse.v1' }, { kind: 'argymaq', skeleton: 'horse.v1' }, { kind: 'wolf', skeleton: 'wolf.v1' }] });
+  delete process.env['WS_HA_PORTS'];
+  expect(creatureBookName()).toBe('actors/species-looks.json');
+  expect(withLookBones(looks(), presentation)).toEqual(looks());
+  expect(nalatiFamilyHosts({ herds: 'h', groups: 'g', external: [] }).find(row => row.host === 'encounter.patrol')).toMatchObject({ looks: 'actors/species-looks.json' });
+  process.env['WS_HA_PORTS'] = 'creatures';
+  expect(creatureBookName()).toBe('look/creature-books/grasslands.json');
+  expect(withLookBones(looks(), presentation)).toEqual({ ...looks(), skeletons: { 'horse.v1': bones(1), 'wolf.v1': bones(2) } });
+  expect(nalatiFamilyHosts({ herds: 'h', groups: 'g', external: [] }).find(row => row.host === 'encounter.patrol')).toMatchObject({ looks: CREATURE_BOOK });
+  expect(() => withLookBones({ rows: [{ kind: 'unicorn', skeleton: 'u.v1' }] }, presentation)).toThrow('Look unicorn has no packed skeleton');
+  const clash = { rows: [{ kind: 'horse', skeleton: 'one.v1' }, { kind: 'wolf', skeleton: 'one.v1' }] };
+  expect(() => withLookBones(clash, presentation)).toThrow('Skeleton one.v1 differs between looks');
 });
