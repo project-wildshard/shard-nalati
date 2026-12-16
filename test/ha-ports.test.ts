@@ -1,6 +1,7 @@
 // HOST-AUDIT Z step (lane w2-nalati): ports land behind generators/haPorts.ts switches, on from the pin that reads them.
 import { afterEach, expect, test } from 'vitest';
-import { haPort } from '../src/generators/haPorts';
+import { dressingBook, haPort, scatterPage, waterFile, weatherFxFile } from '../src/generators/haPorts';
+import { nalatiDressingPageReference } from '../src/generators/dressingPages';
 import { BRAIN_SOURCES, TITAN_SOURCES, withoutKing } from '../src/generators/decisionSourceInventory';
 import { nalatiRiverBody } from '../src/generators/riverBody';
 import { nalatiClimateFile, nalatiClimateRow } from '../src/generators/climateProgram';
@@ -175,4 +176,21 @@ test('HA18: the Golden King\'s brain folds onto admission\'s frame, on', () => {
     expect(values.length).toBeLessThanOrEqual(256);
   }
   expect(() => joinedNames({ ...NALATI_ADMISSION_NAMES, channels: [...NALATI_ADMISSION_NAMES.channels, 'glow'] }, goldenKingNames(brain))).toThrow(/overlap/u);
+});
+
+test('HA9, HA10, HA13 (lane gaps-2): names moves the weather, water and dressing files to their folders', () => {
+  delete process.env['WS_HA_PORTS'];
+  expect([weatherFxFile(), waterFile(), dressingBook('phone'), dressingBook('desktop'), scatterPage(0), scatterPage(1)]).toEqual([
+    'world/weather-fx.json', 'world/water.json', 'world/dressing-phone.json', 'world/dressing-desktop.json',
+    'world/dressing-pages/0.json', 'world/dressing-pages/1.json']);
+  expect(nalatiDressingPageReference('world/dressing-rose.json')).toEqual({ file: 'world/dressing-pages/1.json', member: 'rose' });
+  expect(JSON.stringify(nalatiWeatherPage([])).split('"world/weather-fx.json"')).toHaveLength(3);
+  process.env['WS_HA_PORTS'] = 'names';
+  expect([weatherFxFile(), waterFile(), dressingBook('phone'), dressingBook('desktop'), scatterPage(0), scatterPage(1)]).toEqual([
+    'world/weather-effects/grasslands.json', 'world/waters/grasslands.json', 'world/dressings/grasslands-phone.json',
+    'world/dressings/grasslands-desktop.json', 'world/scatter-pages/grasslands-0.json', 'world/scatter-pages/grasslands-1.json']);
+  expect(nalatiDressingPageReference('world/dressing-rose.json')).toEqual({ file: 'world/scatter-pages/grasslands-1.json', member: 'rose' });
+  const page = JSON.stringify(nalatiWeatherPage([]));
+  expect(page.split('"world/weather-effects/grasslands.json"')).toHaveLength(3);
+  expect(page).not.toContain('weather-fx.json');
 });

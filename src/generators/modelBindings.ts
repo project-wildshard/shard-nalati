@@ -1,5 +1,6 @@
 import { MODEL_FILES } from './modelPaint.mjs';
 import { hashImmutableBytes } from '@wildshard/sdk/immutable';
+import { dressingBook } from './haPorts';
 
 const publicPrefix = '/assets/nalati-grasslands/baked/painted-models/';
 const paintedPrefix = 'models/painted/';
@@ -125,7 +126,7 @@ export function nalatiLateSupportNames(files: readonly { readonly name?: string;
  * that book may skip the eager warm; other books and entered programme sources
  * win. Actual desktop demand still reads the same files immediately. */
 export function nalatiLateDressingNames(books: ReadonlyMap<string, unknown>, names: ReadonlySet<string>, immediate: unknown): readonly string[] {
-  const desktop = 'world/dressing-desktop.json', phone = 'world/dressing-phone.json';
+  const desktop = dressingBook('desktop'), phone = dressingBook('phone');
   if (!books.has(desktop) || !books.has(phone)) throw new Error('Missing dressing timing books');
   const collect = (value: unknown, into: Set<string>): void => {
     if (typeof value === 'string') { if (names.has(value)) into.add(value); }

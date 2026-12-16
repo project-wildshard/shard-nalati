@@ -5,6 +5,9 @@
 export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | 'panels' | 'sky' | 'arms' | 'king' | 'titan'
   // lane gaps, both off: `names` (HA4) ships the audio scene as `audio/scenes/grasslands.json`, the folder family format
   // 0.117 adds, named by the audio row's `sceneFile`; `debug` (S52) drops the deprecated `debug.expose` plan rows.
+  // Lane gaps-2 widens `names` to the weather, water and dressing files (HA9, HA10, HA13): each moves to its format 0.117
+  // folder family, and the row that already names it (weather page `file`, recipe and practice `file`, `world/scenes`
+  // `dressing`, scatter `file`) names the new home. A moved file keeps its old exact name's JSON Schema (one contract).
   | 'names' | 'debug';
 
 // sdk 0.10.11 (format 0.112.0, engine v0.1.144): `camps` joins Wave 2. `thrown` stays off in the ride fields. `camps`
@@ -36,3 +39,25 @@ export function haPort(port: HaPort): boolean {
 
 /** HOST-AUDIT HA4 (switch `names`): the audio scene's file, a generic `audio/scenes/<id>` with `names` on. */
 export const AUDIO_SCENE_FILE: string = haPort('names') ? 'audio/scenes/grasslands.json' : 'audio/scene.json';
+
+/** HOST-AUDIT HA9 (switch `names`, lane gaps-2): the weather presentation and sky, `world/weather-effects/<id>` with `names` on. */
+export function weatherFxFile(): string {
+  return haPort('names') ? 'world/weather-effects/grasslands.json' : 'world/weather-fx.json';
+}
+
+/** HOST-AUDIT HA10 (switch `names`, lane gaps-2): the water world (surface, the painted recipe's terrain, place sets, the
+ *  practice course), `world/waters/<id>` with `names` on; the recipe row and the practice card name it. */
+export function waterFile(): string {
+  return haPort('names') ? 'world/waters/grasslands.json' : 'world/water.json';
+}
+
+/** HOST-AUDIT HA13 (switch `names`, lane gaps-2): a tier's dressing book, `world/dressings/<id>` with `names` on; the
+ *  `world/scenes` row's `dressing` names both tiers. */
+export function dressingBook(tier: 'phone' | 'desktop'): string {
+  return haPort('names') ? `world/dressings/grasslands-${tier}.json` : `world/dressing-${tier}.json`;
+}
+/** HOST-AUDIT HA13 (switch `names`, lane gaps-2): a scatter page, `world/scatter-pages/<id>` with `names` on; each
+ *  dressing layer's `file` names its page. */
+export function scatterPage(page: number): string {
+  return haPort('names') ? `world/scatter-pages/grasslands-${page}.json` : `world/dressing-pages/${page}.json`;
+}

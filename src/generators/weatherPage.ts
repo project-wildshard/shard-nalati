@@ -1,4 +1,4 @@
-import { haPort } from './haPorts';
+import { haPort, weatherFxFile } from './haPorts';
 /**
  * The steppe's sky and storm on the page's weather host (sdk/looks/forestWeather). The painted sky (game/looks/keyedSky
  * `paintedSky`): the day clock, the day key and look (skyPresentation.ts, dayChannels.ts) under the weather and tint rows
@@ -18,7 +18,7 @@ export function nalatiWeatherPage(shelters: [number, number, number][]): { files
   files: {}, mode: 'live', debug: 'nalati.weather', heldPhase: 0,
   sky: {
     // HOST-AUDIT HA6 (switch `sky`): the sky runs on the world/days row's clock (dayClock.ts), the one day
-    file: 'world/weather-fx.json', ...haPort('sky') ? {} : { clock: nalatiDayClockRow() }, dome: { shape: 'sky', look: 'nalati-sky-dome', order: -100 }, flash: 0.7,
+    file: weatherFxFile(), ...haPort('sky') ? {} : { clock: nalatiDayClockRow() }, dome: { shape: 'sky', look: 'nalati-sky-dome', order: -100 }, flash: 0.7,
     lanes: { key: 'nalati.day', sample: 'nalati.sky.sample', dome: 'nalati.sky.dome', weather: 'weather', tint: 'tint' }, tint: ['nalati-water'],
     from: { fog: 'fog', shade: 'shade', rim: 'rim', light: 'sunI' },
     moon: { disc: [0.85, 0.9, 1], gain: 1.4, scale: 0.55, halo: 0.5, haloOpacity: 0.35 },
@@ -32,7 +32,7 @@ export function nalatiWeatherPage(shelters: [number, number, number][]): { files
     beds: { group: 'storm', every: 0.25, rain: 'rain', wind: 'stormwind', range: [6, 22] },
   },
   parts: {
-    file: 'world/weather-fx.json', lane: 'nalati.fx', params: Object.values(LOOKS),
+    file: weatherFxFile(), lane: 'nalati.fx', params: Object.values(LOOKS),
     textures: [
       { id: 'noise', bytes: 'noise', size: 128, noise: true, lend: [[LOOKS.deck, 'tNoise'], [LOOKS.curtains, 'tNoise']] },
       { id: 'glow', bytes: 'glow', size: 128, noise: false, lend: [] },

@@ -3,6 +3,7 @@ import { encodeCanonicalJson } from '@wildshard/sdk/immutable';
 import { authorFormatSchema, namedJsonSchema } from '@wildshard/sdk/formatJsonSchema';
 import { parseSectionValue } from '@wildshard/sdk/sections';
 import { DRESSING_SCHEMAS } from './dressingSchemas';
+import { scatterPage } from './haPorts';
 
 // First two pages contain the live layer lists in their existing first-use
 // order. Unread support lists never ride a live page. No array is re-sorted.
@@ -15,7 +16,7 @@ const kinds: Readonly<Record<string, string>> = { boulder: 'poses', slab: 'poses
 /** Exact old logical-list identity now selects one bounded native member. */
 export function nalatiDressingPageReference(name: string): { file: string; member: string } | undefined {
   for (const [page, members] of groups.entries()) for (const member of members)
-    if (name === `world/dressing-${member}.json`) return { file: `world/dressing-pages/${page}.json`, member };
+    if (name === `world/dressing-${member}.json`) return { file: scatterPage(page), member };
   return undefined;
 }
 
@@ -38,7 +39,7 @@ export function nalatiDressingPages(files: ReadonlyMap<string, Uint8Array>, bina
     const value = parseSectionValue(pageSchema,{ version: 1, members: rows });
     const bytes = new TextEncoder().encode(encodeCanonicalJson(value));
     if (bytes.byteLength > 4 * 1024 * 1024) throw new Error('Scatter page exceeds four MiB');
-    return nameBlob(`world/dressing-pages/${page}.json`, 'json', bytes, { jsonSchema: namedJsonSchema(pageSchema, { provenance: true }) });
+    return nameBlob(scatterPage(page), 'json', bytes, { jsonSchema: namedJsonSchema(pageSchema, { provenance: true }) });
   });
   return [...pages, ...binaries];
 }
