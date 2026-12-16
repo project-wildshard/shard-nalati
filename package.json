@@ -1,6 +1,6 @@
 {
   "name": "@wildshard/shard-nalati",
-  "version": "0.0.24",
+  "version": "0.0.25",
   "private": true,
   "description": "Nalati Grasslands: a Wildshard shard.",
   "type": "module",
@@ -39,12 +39,12 @@
     "check:candidate": "node --test --test-concurrency=${TEST_CONCURRENCY:-4} test/select-candidate.test.mjs test/installed-engine.test.mjs"
   },
   "dependencies": {
-    "@wildshard/build": "0.10.15",
-    "@wildshard/cli": "0.10.15",
-    "@wildshard/dev": "0.10.15",
+    "@wildshard/build": "0.10.16",
+    "@wildshard/cli": "0.10.16",
+    "@wildshard/dev": "0.10.16",
     "@wildshard/format": "npm:@wildshard/shard-format@0.119.1",
-    "@wildshard/kit": "0.10.15",
-    "@wildshard/sdk": "0.10.15",
+    "@wildshard/kit": "0.10.16",
+    "@wildshard/sdk": "0.10.16",
     "playwright": "1.65.0",
     "three": "0.186.0",
     "valibot": "1.5.0"
@@ -151,14 +151,14 @@
       "@wildshard/dev>@wildshard/format": "npm:@wildshard/shard-format@0.119.1",
       "@wildshard/upload>@wildshard/format": "npm:@wildshard/shard-format@0.119.1",
       "@wildshard/kit>@wildshard/shard-format": "0.119.1",
-      "@wildshard/build": "0.10.15",
-      "@wildshard/upload": "0.10.15",
-      "@wildshard/sdk": "0.10.15",
-      "@wildshard/kit": "0.10.15",
-      "@wildshard/dev": "0.10.15",
+      "@wildshard/build": "0.10.16",
+      "@wildshard/upload": "0.10.16",
+      "@wildshard/sdk": "0.10.16",
+      "@wildshard/kit": "0.10.16",
+      "@wildshard/dev": "0.10.16",
       "@wildshard/format": "npm:@wildshard/shard-format@0.119.1",
-      "@wildshard/cli": "0.10.15",
-      "@wildshard/engine": "0.1.150"
+      "@wildshard/cli": "0.10.16",
+      "@wildshard/engine": "0.1.151"
     }
   },
   "binDependencies": {
@@ -168,7 +168,7 @@
   },
   "binDependenciesInstaller": "pnpm",
   "wildshard": {
-    "migrated": "0.10.13"
+    "migrated": "0.10.16"
   },
   "binDependenciesProjectSettings": false
 }
