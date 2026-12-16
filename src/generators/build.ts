@@ -4,7 +4,7 @@ import { nalatiWeatherProgram } from './weatherProgram';
 import { nalatiNavigationProgram } from './navigation';
 import type { ProjectGenerationContext } from '@wildshard/sdk/projectGeneration';
 import { nalatiShardfileRows } from './shardfile';
-import { nalatiPostLookRows, prepareSpecies } from './output';
+import { nalatiChapterRows, nalatiPostLookRows, prepareSpecies } from './output';
 import { nalatiRenderTileProgram } from './renderTileProgram';
 import { nalatiQueryTerrainProgram } from './terrain';
 import { nalatiKokparProgram } from './kokparProgram';
@@ -27,13 +27,16 @@ export async function build(ctx: ProjectGenerationContext): Promise<ReturnType<t
     if (!/^assets\/[a-f0-9]{64}$/u.test(name)) continue;
     if (ctx.asset(bytes) !== name.slice(7)) throw new Error('Owned render tile identity differs');
   }
+  const kokpar = (await nalatiKokparProgram(ctx)).rows;
+  // HOST-AUDIT HA19 (lane nal-quests, switch `quests`): the chapter view's rows join the quest table
+  const chapters = haPort('quests') ? await nalatiChapterRows(ctx, kokpar) : undefined;
   return nalatiShardfileRows(species.rows, {
     program: species.rows.program, stealthProgram: species.rows.program,
     compiledBytes: species.rows.compiled.bytes, projectionPages: species.rows.program.v2.artifact.pages,
-  }, JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(metadata)) as unknown, await nalatiQueryTerrainProgram(ctx), await nalatiNavigationProgram(ctx), (await nalatiKokparProgram(ctx)).rows, (await nalatiRidingProgram(ctx)).programs, (await nalatiTitanProgram(ctx)).programs, await nalatiWeatherProgram(ctx), (await nalatiAdmissionProgram(ctx, haPort('king'))).program, (await nalatiChargeProgram(ctx)).rows, program => {
+  }, JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(metadata)) as unknown, await nalatiQueryTerrainProgram(ctx), await nalatiNavigationProgram(ctx), kokpar, (await nalatiRidingProgram(ctx)).programs, (await nalatiTitanProgram(ctx)).programs, await nalatiWeatherProgram(ctx), (await nalatiAdmissionProgram(ctx, haPort('king'))).program, (await nalatiChargeProgram(ctx)).rows, program => {
     if(program.bytes!=='')throw new Error('Nalati shard file requires file-owned program bytes');
     return 0;
-  }, withSpeciesSims(await mountedLooks(ctx), species.rows.presentation), guestProjectionOf(species.rows.presentation), bytes => ctx.asset(bytes), await nalatiGrassCover(ctx), haPort('looks') ? await nalatiPostLookRows(ctx) : undefined);
+  }, withSpeciesSims(await mountedLooks(ctx), species.rows.presentation), guestProjectionOf(species.rows.presentation), bytes => ctx.asset(bytes), await nalatiGrassCover(ctx), haPort('looks') ? await nalatiPostLookRows(ctx) : undefined, chapters);
 }
 
 /** ONE-FORMAT OF30: the balbal look-book row's projection, the night riders' guest view programme, for its declared row. */

@@ -19,7 +19,9 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
   // lane ha13, off: `scenes` (HA13) names the meadow's grass by the generic `world.grass-field` row and moves its field
   // to `world/population-fields/grasslands.json` (format 0.118); it waits for the engine that installs the row (plan/ha13).
   // It also drops the fieldless `world.dressing` row: that engine stands the dressing from `world/scenes`' `dressing` tiers.
-  | 'scenes';
+  | 'scenes'
+  // lane nal-quests, off: `quests` (HA19)
+  | 'quests';
 
 // sdk 0.10.11 (format 0.112.0, engine v0.1.144): `camps` joins Wave 2. `thrown` stays off in the ride fields. `camps`
 // waited for c627501be, which v0.1.144 carries: before it, a camped page stopped at "Wildlife feature is not installed"
@@ -39,6 +41,8 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // compile child; titan-journey, balbal-v2's module hashes and the chapter binding still need the brain). It needs `king`. The Storm Titan's fight as an
 // encounter brain, his law the AS module `behaviour/titanBrain.as` over his own projections, his retry place the
 // `storm-titan.respawn` waypoint post; the brain row's pieces (strike, seal, arm, ground) are format 0.114's.
+// `quests` (HA19, lane nal-quests) is off: the chapter view's plan row and its three files (`quests/content`,
+// `chapters`, `carried`) as quest table rows (chapterTable.ts). It waits for an sdk on format 0.118.
 // `timed` (HA18, lane nal-fights) is off: the night patrol's law as an in-step encounter brain (format 0.115: `presence`,
 // `day`, `arrows`, `variants`), its AS law `behaviour/timedBrain.as` over the weather module's own patrol projections.
 // Off, the weather program is byte for byte the shipped one. On, it waits for a frame: the patrol brain's own frame
