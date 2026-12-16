@@ -23,3 +23,8 @@ export function nalatiLookStyle(): { lighting: { preset: 'painterly'; params: { 
 export function nalatiGroundColour(): { family: 'graph'; graph: typeof oliveColour.graph; lowering: { locals: string[]; layout: string } } {
   return { family: 'graph', graph: oliveColour.graph, lowering: { locals: [...oliveColour.locals], layout: oliveColour.layout } };
 }
+
+/** Lane ha7-4: the style with look/post.json's chain rows (its bloom side and the grade's graph pass). */
+export function nalatiStyleWithChain(chain: readonly Record<string, unknown>[]): ReturnType<typeof nalatiLookStyle> & { chain: Record<string, unknown>[] } {
+  return { ...nalatiLookStyle(), chain: [...chain] };
+}

@@ -13,6 +13,8 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
   // `painterly` lighting preset (painterlyStyle.ts); it waits for the engine that installs the preset (engine plan/ha7-2).
   // Lane ha7-3 widens it: the ground's colour function moves from `look/colour-functions` to `look.materials`' `terrain`
   // with its lowering (format 0.118, engine plan/ha7-3's reader); on needs an sdk whose graph lowering keeps it inline.
+  // Lane ha7-4 widens it again: look/post.json (the grade, its bloom and the painted world) moves to `look/look`'s rows
+  // (a lowered `look.post` pass, `look.style.chain`, `look.painted`; format 0.118, engine plan/ha7-4's reader).
   | 'looks';
 
 // sdk 0.10.11 (format 0.112.0, engine v0.1.144): `camps` joins Wave 2. `thrown` stays off in the ride fields. `camps`

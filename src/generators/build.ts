@@ -4,7 +4,7 @@ import { nalatiWeatherProgram } from './weatherProgram';
 import { nalatiNavigationProgram } from './navigation';
 import type { ProjectGenerationContext } from '@wildshard/sdk/projectGeneration';
 import { nalatiShardfileRows } from './shardfile';
-import { prepareSpecies } from './output';
+import { nalatiPostLookRows, prepareSpecies } from './output';
 import { nalatiRenderTileProgram } from './renderTileProgram';
 import { nalatiQueryTerrainProgram } from './terrain';
 import { nalatiKokparProgram } from './kokparProgram';
@@ -29,7 +29,7 @@ export async function build(ctx: ProjectGenerationContext): Promise<ReturnType<t
   }, JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(metadata)) as unknown, await nalatiQueryTerrainProgram(ctx), await nalatiNavigationProgram(ctx), (await nalatiKokparProgram(ctx)).rows, (await nalatiRidingProgram(ctx)).programs, (await nalatiTitanProgram(ctx)).programs, await nalatiWeatherProgram(ctx), (await nalatiAdmissionProgram(ctx, haPort('king'))).program, (await nalatiChargeProgram(ctx)).rows, program => {
     if(program.bytes!=='')throw new Error('Nalati shard file requires file-owned program bytes');
     return 0;
-  }, await declaredCreatureLooks(ctx), guestProjectionOf(species.rows.presentation), bytes => ctx.asset(bytes), await nalatiGrassCover(ctx));
+  }, await declaredCreatureLooks(ctx), guestProjectionOf(species.rows.presentation), bytes => ctx.asset(bytes), await nalatiGrassCover(ctx), haPort('looks') ? await nalatiPostLookRows(ctx) : undefined);
 }
 
 /** ONE-FORMAT OF30: the balbal look-book row's projection, the night riders' guest view programme, for its declared row. */
