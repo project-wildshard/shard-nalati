@@ -95,7 +95,7 @@ import { emitPlatformSections } from '@wildshard/sdk/platformSections';
 import type { PlatformDataSectionName } from '@wildshard/format/platformDataSections';
 import chapterStory from '../data/chapterStory.json' with { type: 'json' };
 import { parseChapterStoryPresentation } from '@wildshard/format/questStory';
-import { nalatiTamingPoseRows } from './tamingPoseRows';
+import { nalatiTamingPoseFiles } from './tamingPoseRows';
 import { nalatiSpearPool, SPEAR_POOL_NAME, type SpearPoolRows } from './spearPool';
 import { nalatiHeadlessAssembly } from './nativeGroups';
 import * as titanFight from './stormTitanFight';
@@ -199,7 +199,7 @@ const NALATI_WILDLIFE_ROW = { kind: 'population.wildlife', file: 'actors/wildlif
 export function nalatiRidingBlobs(riding: { programs: NalatiRidingPrograms; wasm: Uint8Array }): NamedBlob[] {
   return [nameBlob(NALATI_RIDING_MODULE, 'wasm', riding.wasm, ridingModuleOptions(riding.programs, SCRIPT_V2_REVISIONS))];
 }
-const tamingOf = (): ReturnType<typeof emitNamedBlobs> => emitNamedBlobs([nameBlob('sim/taming-poses.json', 'json', new TextEncoder().encode(encodeCanonicalJson(nalatiTamingPoseRows())),{jsonSchema:registeredJsonSchema('sim/taming-poses.json')})]);
+const tamingOf = (): ReturnType<typeof emitNamedBlobs> => emitNamedBlobs(nalatiTamingPoseFiles().map(rows => nameBlob('sim/taming-poses.json', 'json', new TextEncoder().encode(encodeCanonicalJson(rows)),{jsonSchema:registeredJsonSchema('sim/taming-poses.json')})));
 // ABI1 witnesses are raw data dependencies, not additional executable modules (GR6: the build program's blobs).
 export function nalatiTitanBlobs(titan: NalatiTitan): NamedBlob[] {
   return [

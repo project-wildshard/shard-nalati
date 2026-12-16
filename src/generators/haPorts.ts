@@ -32,7 +32,8 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // Aqbars' law (`behaviour/aqbarsBrain.as`, format 0.116 `elite`) in beside it (elitesFold.ts).
 // `mounts` (HA17, lane ha17) is off: the mount primitive's rows in place of the `riding.*` hosts, one at a time. So far
 // the player's trail: no `riding.trample` row, the engine (plan/ha17) tramples by the page's own painted grass trail rows
-// (`grassView.json`, the same numbers). Off, the build is byte for byte the shipped one.
+// (`grassView.json`, the same numbers). And the taming poses (lane ha17-2): no `sim/taming-poses.json`, the engine
+// (plan/ha17-2) reads the tamed kinds' joints from the look book. Off, the build is byte for byte the shipped one.
 const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */

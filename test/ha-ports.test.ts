@@ -2,6 +2,7 @@
 import { afterEach, expect, test } from 'vitest';
 import { haPort } from '../src/generators/haPorts';
 import { nalatiFamilyHosts } from '../src/generators/nativeServer';
+import { nalatiTamingPoseFiles } from '../src/generators/tamingPoseRows';
 import grassView from '../src/data/grassView.json' with { type: 'json' };
 import { AQBARS_SOURCES, ARGYMAQ_SOURCES, KOKBORI_SOURCES, BRAIN_SOURCES, TIMED_SOURCES, TITAN_SOURCES, WIND_SOURCES, withoutKing } from '../src/generators/decisionSourceInventory';
 import { readFileSync } from 'node:fs';
@@ -300,4 +301,12 @@ test('HA17 (lane ha17): mounts on drops the riding.trample row, whose numbers ar
   process.env['WS_HA_PORTS'] = 'mounts';
   const on = nalatiFamilyHosts(rows);
   expect(on.map(row => row.host)).toEqual(off.map(row => row.host).filter(host => host !== 'riding.trample'));
+});
+
+test('HA17 (lane ha17-2): mounts on writes no taming poses file; off writes the horse variants and argymaq\'s stallion', () => {
+  delete process.env['WS_HA_PORTS'];
+  const [off] = nalatiTamingPoseFiles();
+  expect(off?.poses.map(row => `${row.kind}/${row.variant}`)).toContain('argymaq/stallion');
+  process.env['WS_HA_PORTS'] = 'mounts';
+  expect(nalatiTamingPoseFiles()).toEqual([]);
 });
