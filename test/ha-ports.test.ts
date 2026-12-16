@@ -45,6 +45,8 @@ import { nalatiGoldenKingRows } from '../src/generators/kurganRows';
 import { NALATI_ADMISSION_NAMES, nalatiAdmissionNames } from '../src/generators/admissionProgram';
 import bossArenaRoom from '../src/data/bossArenaRoom.json' with { type: 'json' };
 import { nalatiPlayEntry, nalatiStealthSections } from '../src/generators/playEntry';
+import { nalatiSavedRecordsBlobs, nalatiSavedRecordsRow } from '../src/generators/savedRecords';
+import { nalatiPersistenceRows } from '../src/generators/persistence';
 
 const saved = process.env['WS_HA_PORTS'];
 afterEach(() => { if (saved === undefined) delete process.env['WS_HA_PORTS']; else process.env['WS_HA_PORTS'] = saved; });
@@ -369,5 +371,17 @@ test('HA20 (lane ha20): stealth is off; on, the plan writes play.entry with the 
   process.env['WS_HA_PORTS'] = 'stealth';
   expect(nalatiPlayEntry()).toEqual({ kind: 'play.entry', claims: 'nalati.arsenal', ride: 'nalati.riding', animals: ['nalati.night'], landing: { exclusion: 4.5 }, debug: 'nalati.ride' });
   expect(nalatiStealthSections('rows')).toEqual([]);
+  delete process.env['WS_HA_PORTS'];
+});
+
+test('HA21 (lane ha21): saves is off; on, the plan carries the saved-record policy in state.records and no file', () => {
+  delete process.env['WS_HA_PORTS'];
+  expect(haPort('saves')).toBe(false);
+  expect(nalatiSavedRecordsRow()).toEqual({ kind: 'state.adventure', file: 'quests/persistence.json', id: 'progress', progress: true });
+  expect(nalatiSavedRecordsBlobs(() => 'blob')).toEqual(['blob']);
+  process.env['WS_HA_PORTS'] = 'saves';
+  // the same policy, so the same state/state fields: nalati.bosses, .elites, .horse-names, .cosmetics, .bond, .feat-counts
+  expect(nalatiSavedRecordsRow()).toEqual({ kind: 'state.records', id: 'progress', progress: true, records: nalatiPersistenceRows() });
+  expect(nalatiSavedRecordsBlobs(() => 'blob')).toEqual([]);
   delete process.env['WS_HA_PORTS'];
 });
