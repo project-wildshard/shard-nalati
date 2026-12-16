@@ -11,7 +11,10 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
   | 'names' | 'debug'
   // lane ha7-2, off: `looks` (HA7) moves the painterly light from the `look.painterly` page row to `look/look`'s style
   // `painterly` lighting preset (painterlyStyle.ts); it waits for the engine that installs the preset (engine plan/ha7-2).
-  | 'looks';
+  | 'looks'
+  // lane ha13, off: `scenes` (HA13) names the meadow's grass by the generic `world.grass-field` row and moves its field
+  // to `world/population-fields/grasslands.json` (format 0.118); it waits for the engine that installs the row (plan/ha13).
+  | 'scenes';
 
 // sdk 0.10.11 (format 0.112.0, engine v0.1.144): `camps` joins Wave 2. `thrown` stays off in the ride fields. `camps`
 // waited for c627501be, which v0.1.144 carries: before it, a camped page stopped at "Wildlife feature is not installed"
@@ -93,4 +96,14 @@ export function shapeBookFile(): string {
 /** HOST-AUDIT HA11 (switch `names`, lane ha11-books): world assembly's rows, the prelude naming the shape book's home. */
 export function withShapeBook<T extends { construction: { prelude: { draws: string } } }>(rows: T): T {
   return haPort('names') ? { ...rows, construction: { ...rows.construction, prelude: { ...rows.construction.prelude, draws: shapeBookFile() } } } : rows;
+}
+/** HOST-AUDIT HA13 (switch `scenes`, lane ha13): the population field (grass, pond, drift), the grass row's `file`. */
+export function populationFieldFile(): string {
+  return haPort('scenes') ? 'world/population-fields/grasslands.json' : 'world/meadow.json';
+}
+/** HOST-AUDIT HA13 (switch `scenes`, lane ha13): the plan's rows with the meadow row as the generic grass row, in place. */
+export function scenesPlanRows<Row extends { readonly kind: string }>(rows: readonly Row[]): Row[] {
+  if (!haPort('scenes')) return [...rows];
+  // the row's own shape moves to its successor kind; Row stays the plan row type the caller spreads into the plan
+  return rows.map(row => row.kind === 'world.meadow' ? { kind: 'world.grass-field', file: populationFieldFile() } as unknown as Row : row);
 }
