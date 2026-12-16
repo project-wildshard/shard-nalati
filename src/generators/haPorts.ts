@@ -2,7 +2,7 @@
 // switch, so main keeps building on the pinned sdk until the engine that reads the new rows is live. A switch is on when
 // `WS_HA_PORTS` (comma separated) names it, or when it is in ON below. ON grows at the pin that carries its reader.
 // Off, the build is byte for byte the shipped one.
-export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | 'panels' | 'sky' | 'arms' | 'king' | 'titan' | 'timed' | 'elites' | 'mounts';
+export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | 'panels' | 'sky' | 'arms' | 'king' | 'titan' | 'timed' | 'elites' | 'mounts' | 'stealth';
 
 // sdk 0.10.11 (format 0.112.0, engine v0.1.144): `camps` joins Wave 2. `thrown` stays off in the ride fields. `camps`
 // waited for c627501be, which v0.1.144 carries: before it, a camped page stopped at "Wildlife feature is not installed"
@@ -37,6 +37,9 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // horse's `mount` row carries it (format 0.118's mount `session`), so no `riding/session.json`, no
 // `riding/mounted-figure.json`, and no `riding.session` or `taming.entry` plan rows; the engine (plan/ha17-3) stands both
 // rows in under the session's owner. Off, the build is byte for byte the shipped one.
+// `stealth` (HA20, lane ha20) is off: the plan's `stealth.entry` as the generic `play.entry` row (format 0.118), the night
+// taking the play's animals, the ride's entry and a shot's landing, and no `player/stealth` rows (playEntry.ts). The senses
+// already carry the stealth itself. It needs an engine that reads `play.entry` (plan/ha20).
 const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */

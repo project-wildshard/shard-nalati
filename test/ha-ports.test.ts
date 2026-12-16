@@ -44,6 +44,7 @@ import { goldenKingBrain, goldenKingNames, goldenKingSections, goldenKingStrikes
 import { nalatiGoldenKingRows } from '../src/generators/kurganRows';
 import { NALATI_ADMISSION_NAMES, nalatiAdmissionNames } from '../src/generators/admissionProgram';
 import bossArenaRoom from '../src/data/bossArenaRoom.json' with { type: 'json' };
+import { nalatiPlayEntry, nalatiStealthSections } from '../src/generators/playEntry';
 
 const saved = process.env['WS_HA_PORTS'];
 afterEach(() => { if (saved === undefined) delete process.env['WS_HA_PORTS']; else process.env['WS_HA_PORTS'] = saved; });
@@ -357,4 +358,16 @@ test('HA17 (lane ha17-3): the mount session holds the session file\'s sources, i
     taming: { binding: assembly.constants.nativeTaming.binding, rail: assembly.constants.nativeTaming.rail, publish: 'riding', object: 'ride' },
     naming: { panel: namePanel, action: 'save', maximum: 16, notice: 'Your horse is ', bondedFeat: 'tame' }, figure,
     thrown: { damage: nativeRide.thrownDamage, label: nativeRide.thrownLabel } });
+});
+
+test('HA20 (lane ha20): stealth is off; on, the plan writes play.entry with the same owners and no player/stealth rows', () => {
+  delete process.env['WS_HA_PORTS'];
+  expect(haPort('stealth')).toBe(false);
+  const off = nalatiPlayEntry();
+  expect(off).toMatchObject({ kind: 'stealth.entry', claims: 'nalati.arsenal', riding: 'nalati.riding', night: 'nalati.night', impactExclusion: 4.5, debugRiding: 'nalati.ride' });
+  expect(nalatiStealthSections('rows')).toEqual([['player/stealth', 'rows']]);
+  process.env['WS_HA_PORTS'] = 'stealth';
+  expect(nalatiPlayEntry()).toEqual({ kind: 'play.entry', claims: 'nalati.arsenal', ride: 'nalati.riding', animals: ['nalati.night'], landing: { exclusion: 4.5 }, debug: 'nalati.ride' });
+  expect(nalatiStealthSections('rows')).toEqual([]);
+  delete process.env['WS_HA_PORTS'];
 });

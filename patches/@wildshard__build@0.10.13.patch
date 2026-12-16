@@ -1,8 +1,24 @@
 diff --git a/dist/build.mjs b/dist/build.mjs
-index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..27c758802b9442131d2e81c8208667bdbc549a65 100755
+index d6f62e8..050dedb 100755
 --- a/dist/build.mjs
 +++ b/dist/build.mjs
-@@ -23751,8 +23751,8 @@ var init_riding = __esm({
+@@ -3721,6 +3721,7 @@ var init_feature_sides = __esm({
+       "page.life": VIEW,
+       "player.enter": both("fallFloor"),
+       "population.wildlife": VIEW,
++      "play.entry": VIEW,
+       "portal.ride": both("portalRide"),
+       "practice.course": VIEW,
+       "quest.chapter-view": VIEW,
+@@ -19358,6 +19359,7 @@ var init_clientPlan = __esm({
+         debugRiding: v88.exactOptional(id48),
+         frame: v88.strictObject({ id: id48, after: v88.pipe(v88.array(id48), v88.maxLength(16)), before: v88.pipe(v88.array(id48), v88.maxLength(16)) })
+       }),
++      v88.strictObject({ kind: v88.literal("play.entry"), claims: id48, ride: id48, animals: v88.pipe(v88.array(id48), v88.maxLength(16)), landing: v88.strictObject({ exclusion: v88.pipe(finite153, v88.minValue(0)) }), debug: v88.exactOptional(id48) }),
+       v88.strictObject({
+         kind: v88.literal("elite.construct"),
+         owner: id48,
+@@ -23751,8 +23753,8 @@ var init_riding = __esm({
          initial: v106.record(v106.string(), v106.number()),
          reins: ReinPresentationSchema
        }),
@@ -13,7 +29,7 @@ index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..27c758802b9442131d2e81c8208667bd
        rest: v106.strictObject({ ...point14.entries, face: point14 }),
        taming: v106.strictObject({ binding: PageTamingBindingSchema, rail: point14 }),
        naming: v106.strictObject({ panel: PanelDefinitionSchema, action: v106.string(), maximum: v106.pipe(v106.number(), v106.integer(), v106.minValue(1), v106.maxValue(128)), notice: v106.string(), bondedFeat: v106.string() }),
-@@ -26090,7 +26090,7 @@ var init_mountedSpecimenRows = __esm({
+@@ -26090,7 +26092,7 @@ var init_mountedSpecimenRows = __esm({
      MountedSpecimenSchema = v138.pipe(v138.unknown(), v138.check(isJsonData), v138.strictObject({
        model: SpecimenModelMetadataSchema,
        slug: id66,
@@ -22,7 +38,7 @@ index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..27c758802b9442131d2e81c8208667bd
        species: id66,
        variant: id66,
        tint: v138.pipe(number167, v138.minValue(0), v138.maxValue(1))
-@@ -28674,6 +28674,8 @@ var init_nativeAssembly = __esm({
+@@ -28674,6 +28676,8 @@ var init_nativeAssembly = __esm({
        entries: entriesSchema,
        boot: v167.exactOptional(read3),
        field: v167.exactOptional(v167.strictObject({ rows: read3, pond: key28 })),
@@ -31,7 +47,7 @@ index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..27c758802b9442131d2e81c8208667bd
        // FORMAT-PRUNE FP16: a plan may name no host; each family stands from its `server/*` section
        features: v167.pipe(v167.array(feature), v167.maxLength(64))
      }));
-@@ -31543,7 +31545,9 @@ var init_server_world = __esm({
+@@ -31543,7 +31547,9 @@ var init_server_world = __esm({
        collision: exactOptional168(SettingsSchema),
        entries: SettingsSchema,
        boot: exactOptional168(SettingsSchema),
@@ -42,7 +58,7 @@ index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..27c758802b9442131d2e81c8208667bd
      });
    }
  });
-@@ -36757,6 +36761,12 @@ var init_creature_mount = __esm({
+@@ -36757,6 +36763,12 @@ var init_creature_mount = __esm({
      init_creature_mount_ride();
      init_creature_skeletons();
      init_creature_volumes();
@@ -55,7 +71,7 @@ index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..27c758802b9442131d2e81c8208667bd
      DEFAULT_SEAT = "seat";
      MAX_GAIT = 40;
      ZERO11 = 0;
-@@ -36779,7 +36789,29 @@ var init_creature_mount = __esm({
+@@ -36779,7 +36791,29 @@ var init_creature_mount = __esm({
            check178(rising2, "Mount gaits rise from walk to gallop")
          ),
          fly: exactOptional199(boolean137()),
@@ -86,7 +102,7 @@ index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..27c758802b9442131d2e81c8208667bd
        },
        "Unknown mount field"
      );
-@@ -38260,469 +38292,925 @@ var init_body_rules = __esm({
+@@ -38260,469 +38294,925 @@ var init_body_rules = __esm({
  });
  
  // ../../../../../setup-pnpm/node_modules/.bin/store/v10/links/@wildshard/shard-format/0.114.0/645ba104ae4a3214a1d9f513c6e9ec69729fb2f98dfe5d6b8aa53d75c532b86f/node_modules/@wildshard/shard-format/src/format/encounter-brain.ts
@@ -1440,7 +1456,7 @@ index d6f62e881d8adbbea9f3a5ae980fc1020c5d5f84..27c758802b9442131d2e81c8208667bd
    }
  });
  
-@@ -39444,7 +39932,7 @@ function scriptedHolds(row5) {
+@@ -39444,7 +39934,7 @@ function scriptedHolds(row5) {
  function encounterRules(rows3, entities, refs2) {
    const errors = [];
    for (const row5 of rows3) {
