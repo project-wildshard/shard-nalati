@@ -2,7 +2,7 @@
 // switch, so main keeps building on the pinned sdk until the engine that reads the new rows is live. A switch is on when
 // `WS_HA_PORTS` (comma separated) names it, or when it is in ON below. ON grows at the pin that carries its reader.
 // Off, the build is byte for byte the shipped one.
-export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | 'panels' | 'sky' | 'arms' | 'king' | 'titan';
+export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | 'panels' | 'sky' | 'arms' | 'king' | 'titan' | 'quests';
 
 // sdk 0.10.11 (format 0.112.0, engine v0.1.144): `camps` joins Wave 2. `thrown` stays off in the ride fields. `camps`
 // waited for c627501be, which v0.1.144 carries: before it, a camped page stopped at "Wildlife feature is not installed"
@@ -22,6 +22,8 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // compile child; titan-journey, balbal-v2's module hashes and the chapter binding still need the brain). It needs `king`. The Storm Titan's fight as an
 // encounter brain, his law the AS module `behaviour/titanBrain.as` over his own projections, his retry place the
 // `storm-titan.respawn` waypoint post; the brain row's pieces (strike, seal, arm, ground) are format 0.114's.
+// `quests` (HA19, lane nal-quests) is off: the chapter view's plan row and its three files (`quests/content`,
+// `chapters`, `carried`) as quest table rows (chapterTable.ts). It waits for an sdk on format 0.118.
 const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */

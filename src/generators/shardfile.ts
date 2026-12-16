@@ -1,4 +1,5 @@
 import { nalatiClimateRow } from './climateProgram';
+import type { NalatiChapterTable } from './chapterTable';
 import type { NalatiGrassCover } from './grassCover';
 import type { NalatiWeather } from './weatherProgram';
 import { NALATI_VIEW_PAGES } from './viewPrograms';
@@ -105,7 +106,7 @@ function renderRows(value: unknown): { files: readonly unknown[]; tiles: readonl
 /** Compose the complete header with caller-owned byte lengths; retain module deduplication and page charges.
  * Named source programs carry empty inline bytes; historical fixture transport is measured by its fixture owner. */
 export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: NalatiHeldProgramCosts, render: unknown,
-  queryTerrain: Omit<BakedQueryTerrain, 'assets'>, navigation: Awaited<ReturnType<typeof nalatiNavigationProgram>>, kokpar: Pick<NalatiKokpar, 'program' | 'course' | 'compiled'>, ridingPrograms: Pick<NalatiRidingPrograms, 'approach' | 'breaking' | 'riding' | 'compiled'>, titanProgram: NalatiTitanPrograms, weather: Pick<NalatiWeather, 'rows' | 'channels'>, admission: NalatiAdmission, charge: Pick<NalatiCharge, 'script' | 'bytes' | 'compiled'>, programByteLength: (program: NalatiSpeciesProgramCosts['program']) => number, creatureLooks?: CreatureLookRows, guestProjection?: unknown, asset?: (bytes: Uint8Array) => string, grassCover?: NalatiGrassCover): ReturnType<typeof parseShardfile> {
+  queryTerrain: Omit<BakedQueryTerrain, 'assets'>, navigation: Awaited<ReturnType<typeof nalatiNavigationProgram>>, kokpar: Pick<NalatiKokpar, 'program' | 'course' | 'compiled'>, ridingPrograms: Pick<NalatiRidingPrograms, 'approach' | 'breaking' | 'riding' | 'compiled'>, titanProgram: NalatiTitanPrograms, weather: Pick<NalatiWeather, 'rows' | 'channels'>, admission: NalatiAdmission, charge: Pick<NalatiCharge, 'script' | 'bytes' | 'compiled'>, programByteLength: (program: NalatiSpeciesProgramCosts['program']) => number, creatureLooks?: CreatureLookRows, guestProjection?: unknown, asset?: (bytes: Uint8Array) => string, grassCover?: NalatiGrassCover, chapters?: NalatiChapterTable): ReturnType<typeof parseShardfile> {
   const weatherDecision = weather.rows, weatherChannels = weather.channels.weather, herdChannels = weather.channels.herd;
   const pasture = titanProgram.wind;
   const files = [...navigation.files, ...queryTerrain.files, ...grassCover === undefined ? [] : [grassCover.file]].sort((a, b) => a.hash.localeCompare(b.hash));
@@ -167,7 +168,9 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
       ...grassCover === undefined ? {} : { fields: [grassCover.field] } },
     accent: 'ember', runtime: { kind: 'client-plan', cost: NALATI_RUNTIME_COST, binds: ['quests', 'ledger', 'state', 'items', 'spawns', 'modes', 'clientChannels', 'terrain', 'props'], spawns: NALATI_RUNTIME_SPAWNS },
     clientChannels: compactChannels([...Object.values(SPECIES_POSES).flatMap(pose => parseClientChannels(pose.programs)),...kingPose.programs,...herdChannels.clientChannels,...weatherChannels.clientChannels,...Object.values(peoplePrograms).flat()]),
-    modes: ecology.modes, quests: {...questContent.quests,achievements:NALATI_FEATS,...haPort('panels')?nalatiFindsBook(questContent.quests.flags):{}}, ledger: parseLedgerRules(NALATI_LEDGER), state: NALATI_STATE, items: nalatiItems(kokpar), audio: {...audioRows,sceneFile:'audio/scene.json'}, spawn: NALATI_SPAWN,
+    modes: ecology.modes, quests: {...questContent.quests,achievements:NALATI_FEATS,...haPort('panels')?nalatiFindsBook(questContent.quests.flags):{},
+      // HOST-AUDIT HA19 (lane nal-quests, switch `quests`): the chapter view's rows, where its three files stood
+      ...chapters}, ledger: parseLedgerRules(NALATI_LEDGER), state: NALATI_STATE, items: nalatiItems(kokpar), audio: {...audioRows,sceneFile:'audio/scene.json'}, spawn: NALATI_SPAWN,
     edge: { north: row('north'), east: row('east'), south: row('south'), west: row('west') } }, asset);
 }
 
