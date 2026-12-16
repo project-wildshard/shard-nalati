@@ -2,7 +2,13 @@
 // switch, so main keeps building on the pinned sdk until the engine that reads the new rows is live. A switch is on when
 // `WS_HA_PORTS` (comma separated) names it, or when it is in ON below. ON grows at the pin that carries its reader.
 // Off, the build is byte for byte the shipped one.
-export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | 'panels' | 'sky' | 'arms' | 'king' | 'titan' | 'timed' | 'elites' | 'mounts' | 'creatures';
+export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | 'panels' | 'sky' | 'arms' | 'king' | 'titan' | 'timed' | 'elites' | 'mounts' | 'creatures'
+  // lane gaps, both off: `names` (HA4) ships the audio scene as `audio/scenes/grasslands.json`, the folder family format
+  // 0.117 adds, named by the audio row's `sceneFile`; `debug` (S52) drops the deprecated `debug.expose` plan rows.
+  // Lane gaps-2 widens `names` to the weather, water and dressing files (HA9, HA10, HA13): each moves to its format 0.117
+  // folder family, and the row that already names it (weather page `file`, recipe and practice `file`, `world/scenes`
+  // `dressing`, scatter `file`) names the new home. A moved file keeps its old exact name's JSON Schema (one contract).
+  | 'names' | 'debug';
 
 // sdk 0.10.11 (format 0.112.0, engine v0.1.144): `camps` joins Wave 2. `thrown` stays off in the ride fields. `camps`
 // waited for c627501be, which v0.1.144 carries: before it, a camped page stopped at "Wildlife feature is not installed"
@@ -60,4 +66,59 @@ export function haPort(port: HaPort): boolean {
   if (names('WS_HA_OFF').includes(port)) return false;
   if (ON.has(port)) return true;
   return names('WS_HA_PORTS').includes(port);
+}
+
+/** HOST-AUDIT HA4 (switch `names`): the audio scene's file, a generic `audio/scenes/<id>` with `names` on. */
+export const AUDIO_SCENE_FILE: string = haPort('names') ? 'audio/scenes/grasslands.json' : 'audio/scene.json';
+
+/** HOST-AUDIT HA9 (switch `names`, lane gaps-2): the weather presentation and sky, `world/weather-effects/<id>` with `names` on. */
+export function weatherFxFile(): string {
+  return haPort('names') ? 'world/weather-effects/grasslands.json' : 'world/weather-fx.json';
+}
+
+/** HOST-AUDIT HA10 (switch `names`, lane gaps-2): the water world (surface, the painted recipe's terrain, place sets, the
+ *  practice course), `world/waters/<id>` with `names` on; the recipe row and the practice card name it. */
+export function waterFile(): string {
+  return haPort('names') ? 'world/waters/grasslands.json' : 'world/water.json';
+}
+
+/** HOST-AUDIT HA13 (switch `names`, lane gaps-2): a tier's dressing book, `world/dressings/<id>` with `names` on; the
+ *  `world/scenes` row's `dressing` names both tiers. */
+export function dressingBook(tier: 'phone' | 'desktop'): string {
+  return haPort('names') ? `world/dressings/grasslands-${tier}.json` : `world/dressing-${tier}.json`;
+}
+/** HOST-AUDIT HA13 (switch `names`, lane gaps-2): a scatter page, `world/scatter-pages/<id>` with `names` on; each
+ *  dressing layer's `file` names its page. */
+export function scatterPage(page: number): string {
+  return haPort('names') ? `world/scatter-pages/grasslands-${page}.json` : `world/dressing-pages/${page}.json`;
+}
+
+// Lane ha11-books widens `names` to the model books (HA11, S16): the cover books, the gear book, the cloud specimen and
+// the shape book move to format 0.117's `models/specimen-books`, `models/cloud-specimens` and `models/fixed-draws`. The
+// rows that already name them (the explorer's specimen `books` and cloud `json`, the foragers' `books`, the arsenal's
+// claims `library`, world assembly's `prelude.draws`) name the new homes; each keeps its exact name's JSON Schema.
+
+/** HOST-AUDIT HA11 (switch `names`, lane ha11-books): a cover tier's specimen book. */
+export function coverBook(tier: 'phone' | 'desktop'): string {
+  return haPort('names') ? `models/specimen-books/grasslands-${tier}.json` : `models/cover-${tier}.json`;
+}
+/** HOST-AUDIT HA11 (switch `names`, lane ha11-books): both cover tiers, as a specimen row's `books`. */
+export function coverBooks(): { phone: string; desktop: string } {
+  return { phone: coverBook('phone'), desktop: coverBook('desktop') };
+}
+/** HOST-AUDIT HA11 (switch `names`, lane ha11-books): the held gear's specimen book, one for both tiers. */
+export function gearBook(): string {
+  return haPort('names') ? 'models/specimen-books/gear.json' : 'models/gear-book.json';
+}
+/** HOST-AUDIT HA11 (switch `names`, lane ha11-books): the Storm Titan's cloud specimen, the explorer's cloud `json`. */
+export function cloudSpecimenFile(): string {
+  return haPort('names') ? 'models/cloud-specimens/storm-titan.json' : 'models/cloud-specimen.json';
+}
+/** HOST-AUDIT HA11 (switch `names`, lane ha11-books): the place shapes' fixed draws, world assembly's `prelude.draws`. */
+export function shapeBookFile(): string {
+  return haPort('names') ? 'models/fixed-draws/grasslands.json' : 'models/shape-book.json';
+}
+/** HOST-AUDIT HA11 (switch `names`, lane ha11-books): world assembly's rows, the prelude naming the shape book's home. */
+export function withShapeBook<T extends { construction: { prelude: { draws: string } } }>(rows: T): T {
+  return haPort('names') ? { ...rows, construction: { ...rows.construction, prelude: { ...rows.construction.prelude, draws: shapeBookFile() } } } : rows;
 }

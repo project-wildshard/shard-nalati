@@ -43,7 +43,7 @@ import { nalatiDeclaredBootSpawns, nalatiHerdSpawns } from './physics';
 import { spawnGroupCamps } from '@wildshard/sdk/hostRows';
 import { nalatiDaysRow } from './dayClock';
 import { nalatiPageHerd } from './speciesSim';
-import { haPort } from './haPorts';
+import { AUDIO_SCENE_FILE, haPort } from './haPorts';
 import { nalatiFindsBook, nalatiFindsPanel } from './finds';
 import { nalatiRiverBody } from './riverBody';
 import { goldenKingSections, goldenKingStrikes } from './goldenKingBrain';
@@ -199,7 +199,7 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
       ...grassCover === undefined ? {} : { fields: [grassCover.field] } },
     accent: 'ember', runtime: { kind: 'client-plan', cost: NALATI_RUNTIME_COST, binds: ['quests', 'ledger', 'state', 'items', 'spawns', 'modes', 'clientChannels', 'terrain', 'props'], spawns: NALATI_RUNTIME_SPAWNS },
     clientChannels: compactChannels([...Object.values(SPECIES_POSES).flatMap(pose => parseClientChannels(pose.programs)),...kingPose.programs,...herdChannels.clientChannels,...weatherChannels.clientChannels,...Object.values(peoplePrograms).flat()]),
-    modes: ecology.modes, quests: {...questContent.quests,achievements:NALATI_FEATS,...haPort('panels')?nalatiFindsBook(questContent.quests.flags):{}}, ledger: parseLedgerRules(NALATI_LEDGER), state: NALATI_STATE, items: nalatiItems(kokpar), audio: {...audioRows,sceneFile:'audio/scene.json'}, spawn: NALATI_SPAWN,
+    modes: ecology.modes, quests: {...questContent.quests,achievements:NALATI_FEATS,...haPort('panels')?nalatiFindsBook(questContent.quests.flags):{}}, ledger: parseLedgerRules(NALATI_LEDGER), state: NALATI_STATE, items: nalatiItems(kokpar), audio: {...audioRows,sceneFile:AUDIO_SCENE_FILE}, spawn: NALATI_SPAWN,
     edge: { north: row('north'), east: row('east'), south: row('south'), west: row('west') } }, asset);
 }
 

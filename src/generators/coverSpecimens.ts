@@ -4,6 +4,7 @@ import type { ProjectGenerationContext } from '@wildshard/sdk/projectGeneration'
 import { COVER_INPUTS, coverBinName, nalatiCoverBake, type NalatiCover } from './coverBake.mjs';
 import { GEAR_BOOK } from './gear';
 import { reinsCardBinary } from './reinsCard';
+import { coverBook, gearBook } from './haPorts';
 
 /** the flock's sheep: the painted model (generators/bake-model-paint.mjs) in the painted creatures' material */
 const SHEEP = { key: 'sheep', model: { id: 'nalati-grasslands/sheep', name: 'Fat-tailed sheep', file: 'src/shards/nalati-grasslands/generators/coverSpecimens.ts',
@@ -27,6 +28,6 @@ export function coverSpecimenBlobs(cover:NalatiCover):ReturnType<typeof nameBlob
   const binary=nameBlob(row.source.file,'bin',reins.bytes);
   const book=(name:string,input:unknown,dependencies:readonly string[]=[],tier?:'phone'|'desktop')=>nameSpecimenBook(name,input,{dependencies,...(tier===undefined?{}:{tier})});
   const packed=(['phone','desktop']as const).map(tier=>{const bytes=cover.bins.get(coverBinName(tier));if(bytes===undefined)throw new Error(`Missing ${tier} cover shapes`);return nameBlob(coverBinName(tier),'bin',bytes,{tier,decoded:cover.rows[tier].packed.bytes});});
-  return[binary,...packed,...(['phone','desktop']as const).map((tier,i)=>book(`models/cover-${tier}.json`,{rows:[...cover.rows[tier].catalogue,...reins.book.rows,SHEEP],packed:cover.rows[tier].packed,materials:cover.rows.materials},[binary.file.hash,...(packed[i]===undefined?[]:[packed[i].file.hash])],tier)),
-    book('models/gear-book.json',GEAR_BOOK)];
+  return[binary,...packed,...(['phone','desktop']as const).map((tier,i)=>book(coverBook(tier),{rows:[...cover.rows[tier].catalogue,...reins.book.rows,SHEEP],packed:cover.rows[tier].packed,materials:cover.rows.materials},[binary.file.hash,...(packed[i]===undefined?[]:[packed[i].file.hash])],tier)),
+    book(gearBook(),GEAR_BOOK)];
 }

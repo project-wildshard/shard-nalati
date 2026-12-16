@@ -18,6 +18,7 @@ import { nalatiSpecimenRows } from './specimenRows';
 import contactInput from '../data/poiContacts.json' with {type:'json'};
 import atlases from '../data/signAtlases.json' with {type:'json'};
 import { parseSectionValue } from '@wildshard/sdk/sections';
+import { dressingBook } from './haPorts';
 
 const SceneDressingSchema: ReturnType<typeof authorFormatSchema<'sceneDressing.SceneDressingSchema'>> = authorFormatSchema('sceneDressing.SceneDressingSchema');
 const SceneBakedGeometrySchema: ReturnType<typeof authorFormatSchema<'sceneDressing.SceneBakedGeometrySchema'>> = authorFormatSchema('sceneDressing.SceneBakedGeometrySchema');
@@ -237,7 +238,7 @@ export function dressingSceneBlobs(input:unknown,runtime:unknown,balbal:unknown,
     if(!binaries.has(file))binaries.set(file,nameBlob(file,'bin',bytes,{decoded:raw.byteLength}));
     return{kind:'baked-file',file};
   };
-  const tiers=(['phone','desktop']as const).flatMap(tier=>{const result=compileDressingScene(tier,profiles,prepared,parseSectionValue(balbalSchema, balbal),parseSectionValue(specimensSchema, specimens),parseSectionValue(paintSchema, paintRows),parseSectionValue(coverSchema, coverRows),cragRows,source,cloth,cragFiles?.[tier]);return[nameBlob(`world/dressing-${tier}.json`,'json',new TextEncoder().encode(encodeCanonicalJson(result.rows)),{jsonSchema:registeredJsonSchema(tier==='phone'?'world/dressing-phone.json':'world/dressing-desktop.json')}),nameBlob(`world/dressing-addresses-${tier}.bin`,'bin',result.addresses)];});
+  const tiers=(['phone','desktop']as const).flatMap(tier=>{const result=compileDressingScene(tier,profiles,prepared,parseSectionValue(balbalSchema, balbal),parseSectionValue(specimensSchema, specimens),parseSectionValue(paintSchema, paintRows),parseSectionValue(coverSchema, coverRows),cragRows,source,cloth,cragFiles?.[tier]);return[nameBlob(dressingBook(tier),'json',new TextEncoder().encode(encodeCanonicalJson(result.rows)),{jsonSchema:registeredJsonSchema(tier==='phone'?'world/dressing-phone.json':'world/dressing-desktop.json')}),nameBlob(`world/dressing-addresses-${tier}.bin`,'bin',result.addresses)];});
   return[...tiers,...binaries.values()];
 }
 
