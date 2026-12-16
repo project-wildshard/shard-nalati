@@ -1,6 +1,6 @@
 diff --git a/src/format/creature-mount-session.ts b/src/format/creature-mount-session.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..1731089ea7262cedcb443a66370face301e8665c
+index 0000000..1731089
 --- /dev/null
 +++ b/src/format/creature-mount-session.ts
 @@ -0,0 +1,195 @@
@@ -200,7 +200,7 @@ index 0000000000000000000000000000000000000000..1731089ea7262cedcb443a66370face3
 +export { MountSessionSchema, mountSessionRules }
 +export type { MountPoint, MountSession }
 diff --git a/src/format/creature-mount.ts b/src/format/creature-mount.ts
-index ff1f6b84fcaf7001dc254cdc468e0e2ee5b7e699..e99ef197c31d9426b7c44cd82d58e5781ec26104 100644
+index ff1f6b8..e99ef19 100644
 --- a/src/format/creature-mount.ts
 +++ b/src/format/creature-mount.ts
 @@ -11,11 +11,16 @@ import {
@@ -305,7 +305,7 @@ index ff1f6b84fcaf7001dc254cdc468e0e2ee5b7e699..e99ef197c31d9426b7c44cd82d58e578
  export type { MountRelease } from './creature-mount-ride.ts'
  export { CreatureMountSchema, DEFAULT_SEAT, creatureMountRules }
 diff --git a/src/format/encounter-brain.ts b/src/format/encounter-brain.ts
-index 98d1392d1919c46e4770599ec2ebf6e212fa8585..7fb9279d335795d9474160efec6d718b6e07a570 100644
+index 98d1392..7fb9279 100644
 --- a/src/format/encounter-brain.ts
 +++ b/src/format/encounter-brain.ts
 @@ -44,6 +44,7 @@ import {
@@ -759,7 +759,7 @@ index 98d1392d1919c46e4770599ec2ebf6e212fa8585..7fb9279d335795d9474160efec6d718b
    BrainProgram,
    BrainRows,
 diff --git a/src/format/encounters.ts b/src/format/encounters.ts
-index c010505063c68046559f914c123af3c4344c9eeb..7e60bfcf6ac3f3775fa518e048f6423829aaf47d 100644
+index c010505..7e60bfc 100644
 --- a/src/format/encounters.ts
 +++ b/src/format/encounters.ts
 @@ -155,7 +155,10 @@ export const EncountersSchema: v.GenericSchema<
@@ -787,7 +787,7 @@ index c010505063c68046559f914c123af3c4344c9eeb..7e60bfcf6ac3f3775fa518e048f64238
        errors.push('declared encounter actor')
      if (
 diff --git a/src/format/mountedSpecimenRows.ts b/src/format/mountedSpecimenRows.ts
-index 3d34b20541550ae48c303ac47b4ea14d50eba31e..027dd9078464a4d13a15ee94f420374eedc93358 100644
+index 3d34b20..027dd90 100644
 --- a/src/format/mountedSpecimenRows.ts
 +++ b/src/format/mountedSpecimenRows.ts
 @@ -18,7 +18,7 @@ export const MountedSpecimenSeatSchema: v.GenericSchema<MountedSpecimenSeatRowsI
@@ -810,10 +810,19 @@ index 3d34b20541550ae48c303ac47b4ea14d50eba31e..027dd9078464a4d13a15ee94f420374e
      variant: string;
      tint: number;
 diff --git a/src/format/nativeAssembly.ts b/src/format/nativeAssembly.ts
-index 46879559e545945bad9d83adb624ee49d7d4da41..796f0f254ffa36cbd795dadbe89afc789559e397 100644
+index 4687955..126f466 100644
 --- a/src/format/nativeAssembly.ts
 +++ b/src/format/nativeAssembly.ts
-@@ -73,6 +73,27 @@ export interface NativeAssemblyPlan {
+@@ -38,6 +38,8 @@ export type NativeAssemblyFeature =
+   | { host: 'held.arms'; step: string; slots: string; speed: number; weather: NativeAssemblyRead; input: { attack: string; swap: string; aim: string; pitch: string } }
+   | { host: 'encounter.patrol'; step: string; rows: string; actors: string; looks: string; herds: string; external: NativeAssemblyRead }
+   | { host: 'boss.open-arena'; id: string; fight: string; geometry: string; view: string; groups: string; input: { use: string; skip: string }; target: string; grants: { item: string; count: number }[] };
++/** HOST-AUDIT HA17 (0.119): the plan's elite roster, the `riding.elites` row's reads and settings. */
++export interface NativeAssemblyElites { rows: NativeAssemblyRead; strikes: NativeAssemblyRead; conditions: NativeEliteConditions; projected: number }
+ /** How an elite row's condition word maps to its programme's inputs. */
+ export interface NativeEliteConditions { rules: Record<string, { rule: number; phase: boolean; storm: boolean }>; phases: Record<string, number>; storm: { calm: number; storm: number } }
+ /** The native bake: its rows, reader settings and binary blocks, and what joins the read. */
+@@ -73,6 +75,34 @@ export interface NativeAssemblyPlan {
    boot?: NativeAssemblyRead;
    /** A native riding world's field and its named masks. */
    field?: { rows: NativeAssemblyRead; pond: string };
@@ -838,30 +847,40 @@ index 46879559e545945bad9d83adb624ee49d7d4da41..796f0f254ffa36cbd795dadbe89afc78
 +   * channels `huntTrample<slot>Radius`, `Strength`, `X`, `Z` for a body that presses).
 +   */
 +  hunt?: { config: NativeAssemblyRead; trample: NativeAssemblyRead };
++  /**
++   * HOST-AUDIT HA17 (0.119): the elite roster, in the `riding.elites` host's place (after the groups, before the hunt): the
++   * reads and settings the row held (`rows`, the roster; `strikes`; `conditions`, each rule's programme inputs;
++   * `projected`, the projection row's index). The roster's readiness stands with it, where `riding.elites-ready` stood
++   * (after the fights and taming).
++   */
++  elites?: NativeAssemblyElites;
    features: NativeAssemblyFeature[];
  }
  
-@@ -133,6 +154,8 @@ const collisionSchema = v.strictObject({ resolution: number, provenance: v.exact
+@@ -133,6 +163,10 @@ const collisionSchema = v.strictObject({ resolution: number, provenance: v.exact
  const provenEntries = v.strictObject({ lanes: number, steps: number, portalTransfers: number });
  const entriesSchema = v.strictObject({ walk: v.exactOptional(v.unknown()), fresh: v.exactOptional(v.strictObject({ omit: names })), proven: v.exactOptional(provenEntries) });
  /** Admit the plan as plain bounded JSON. Each host still admits its own rows when it installs them. */
 +/** HOST-AUDIT HA17 (0.118): the plan's hunt, its config and its trample brain. */
 +const huntRead = v.strictObject({ config: read, trample: read });
++/** HOST-AUDIT HA17 (0.119): the plan's elite roster, the `riding.elites` row's fields. */
++const elitesRead = v.strictObject({ rows: read, strikes: read, conditions, projected: number });
  export const NativeAssemblySchema: v.GenericSchema<unknown, NativeAssemblyPlan> = v.pipe(v.unknown(), v.check(isJsonData, 'Native assembly must be plain bounded JSON'), v.strictObject({
    kind: v.literal('native-assembly'),
    level: v.strictObject({ speed: number, authorCap: flag, ground: levelGround, stand: v.exactOptional(number) }),
-@@ -142,6 +165,9 @@ export const NativeAssemblySchema: v.GenericSchema<unknown, NativeAssemblyPlan>
+@@ -142,6 +176,10 @@ export const NativeAssemblySchema: v.GenericSchema<unknown, NativeAssemblyPlan>
    collision: v.exactOptional(collisionSchema),
    entries: entriesSchema,
    boot: v.exactOptional(read), field: v.exactOptional(v.strictObject({ rows: read, pond: key })),
 +  environment: v.exactOptional(read),
 +  groups: v.exactOptional(read),
 +  hunt: v.exactOptional(huntRead),
++  elites: v.exactOptional(elitesRead),
    // FORMAT-PRUNE FP16: a plan may name no host; each family stands from its `server/*` section
    features: v.pipe(v.array(feature), v.maxLength(64)),
  }));
 diff --git a/src/format/riding.ts b/src/format/riding.ts
-index f5a591dbebeb3152356ff6b28eb0969419ae57e5..cb9823b93d7b4abc5674905429c9d0fbe210f22f 100644
+index f5a591d..cb9823b 100644
 --- a/src/format/riding.ts
 +++ b/src/format/riding.ts
 @@ -99,11 +99,15 @@ export const PageRidingPresetSchema: v.GenericSchema<PageRidingPresetRowsInput,
@@ -901,7 +920,7 @@ index f5a591dbebeb3152356ff6b28eb0969419ae57e5..cb9823b93d7b4abc5674905429c9d0fb
          number
      ])[])[];
 diff --git a/src/format/rows.ts b/src/format/rows.ts
-index 3e88faacfce2e80746eec13eeb0c35eb727c6c66..1e041b03dc604c42c09931b563e704bad0c56753 100644
+index 3e88faa..1e041b0 100644
 --- a/src/format/rows.ts
 +++ b/src/format/rows.ts
 @@ -13,6 +13,7 @@ import type { SpeciesParts, StrikePartEntries, StrikeParts } from './item-templa
@@ -922,10 +941,10 @@ index 3e88faacfce2e80746eec13eeb0c35eb727c6c66..1e041b03dc604c42c09931b563e704ba
  /** A species keeps its old fields, with optional explicit creature layers. */
  interface SpeciesRow extends CreatureLayers, SpeciesParts { capExempt?: boolean; projection?: ActorProjectionV2Rows; harvest?: HarvestDrop[]; harvestTime?: HarvestTime; id: string; kind: string; label: string; aggressive: boolean; lockable: boolean; dims: { bodyY: number; bodyHalfLen: number; bodyRadius: number; headRadius: number; legLen: number; feet: ([number, number])[]; halfWidth: number; capsuleAxis?: 'y' | 'z'; }; flight?: { altitude: number; above?: 'ground' | 'world'; climbRate: number; diveRate: number; lockRange?: number; bank?: number; }; variants: ({ id: string; label: string; rarity: 'common' | 'uncommon' | 'rare' | 'legendary'; weight: number; scale: [number, number]; hp: number; mods: { speed: number; chargeDist: number; damageTaken: number; chargeDamage: number; relentless: boolean; }; })[]; }
 diff --git a/src/format/server-world.ts b/src/format/server-world.ts
-index 9a817b92651edbe4641fe283339ebc8b9cdb2a99..e4a50a903fe4618a92bc506f33c906fd91ae6b8e 100644
+index 9a817b9..12f3a6e 100644
 --- a/src/format/server-world.ts
 +++ b/src/format/server-world.ts
-@@ -32,6 +32,12 @@ interface ServerWorld {
+@@ -32,6 +32,14 @@ interface ServerWorld {
    readonly entries: Settings
    readonly boot?: Settings
    readonly field?: Settings
@@ -935,16 +954,19 @@ index 9a817b92651edbe4641fe283339ebc8b9cdb2a99..e4a50a903fe4618a92bc506f33c906fd
 +  readonly groups?: Settings
 +  /** HOST-AUDIT HA17 (0.118): the hunt's config and trample brain (nativeAssembly.ts `hunt`). */
 +  readonly hunt?: Settings
++  /** HOST-AUDIT HA17 (0.119): the elite roster's reads and settings (nativeAssembly.ts `elites`). */
++  readonly elites?: Settings
  }
  
  const SettingsSchema = looseObject({})
-@@ -51,6 +57,9 @@ const ServerWorldSchema: GenericSchema<unknown, ServerWorld> = strictObject({
+@@ -51,6 +59,10 @@ const ServerWorldSchema: GenericSchema<unknown, ServerWorld> = strictObject({
    entries: SettingsSchema,
    boot: exactOptional(SettingsSchema),
    field: exactOptional(SettingsSchema),
 +  environment: exactOptional(SettingsSchema),
 +  groups: exactOptional(SettingsSchema),
 +  hunt: exactOptional(SettingsSchema),
++  elites: exactOptional(SettingsSchema),
  })
  
  export { type ServerWorld, ServerWorldSchema }
