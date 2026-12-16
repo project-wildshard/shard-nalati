@@ -4,6 +4,7 @@ import { explorerCatalogueRows as parseExplorerCatalogue } from '@wildshard/sdk/
 import PEOPLE from '../data/peopleVariants.json' with {type:'json'};
 import { peopleRows } from './peopleRows.mjs';
 import mountedSpecimen from '../data/mountedSpecimen.json' with {type:'json'};
+import { haPort } from './haPorts';
 import gear from '../data/gear.json' with {type:'json'};
 
 /** the camp's five, each its own merged atlas (the live camp draws them as one) */
@@ -135,7 +136,7 @@ export const EXPLORER_CATALOGUE: ReturnType<typeof parseExplorerCatalogue> = par
       pipeline:['hunyuan','code'],surface:'flesh',copies:PEOPLE.length,drawnAs:'skinned',atlases:campAtlases},
     // the mounted shepherd: his seated figure on the saddled camp horse's body bone, as the raid seats him (the horse is the
     // Hunyuan3D-2 saddled hull on the horse's rig, the code horse until it loads; he is code)
-    {kind:'mounted',specimen:mountedSpecimen,copies:1,drawnAs:'skinned'},
+    {kind:'mounted',specimen:mountedSpecimenRow(),copies:1,drawnAs:'skinned'},
     // the gloved hands in the river (E348)
     {kind:'engine',model:'swim-hands',copies:1},
     // the gear its player holds (bow and its arrows · sabre · spear and its javelins, the Golden Bow and the Naizagai once
@@ -144,3 +145,10 @@ export const EXPLORER_CATALOGUE: ReturnType<typeof parseExplorerCatalogue> = par
       return row.drawnAs==='instanced'?Object.assign(card,{drawnAs:'instanced'}):card;}),
   ]
 });
+
+/** HOST-AUDIT HA17 (switch `mounts`): the shepherd is seated by the horse's mount session figure, so no seat file. */
+function mountedSpecimenRow(): Omit<typeof mountedSpecimen, 'json'> & { json?: string } {
+  if (!haPort('mounts')) return mountedSpecimen;
+  const { json: _json, ...row } = mountedSpecimen;
+  return row;
+}

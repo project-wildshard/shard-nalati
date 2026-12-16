@@ -12,7 +12,11 @@ import { nalatiRidingProgram } from './ridingProgram';
 import { nalatiTitanProgram } from './stormTitanProgram';
 import { nalatiChargeProgram } from './chargeProgram';
 import { declaredCreatureLooks } from './declaredCreatureLook';
+import { nalatiMountSession } from './clientRiding';
+import { nalatiMountedFigure } from './mountedFigure';
+import { nalatiPoiPaintProgram } from './poiPaintProgram';
 import { nalatiGrassCover } from './grassCover';
+import { withSpeciesSims } from './speciesSim';
 
 /** Owned source programs supply admitted binary charges; no inline executable decoding is needed. */
 export async function build(ctx: ProjectGenerationContext): Promise<ReturnType<typeof nalatiShardfileRows>> {
@@ -29,7 +33,7 @@ export async function build(ctx: ProjectGenerationContext): Promise<ReturnType<t
   }, JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(metadata)) as unknown, await nalatiQueryTerrainProgram(ctx), await nalatiNavigationProgram(ctx), (await nalatiKokparProgram(ctx)).rows, (await nalatiRidingProgram(ctx)).programs, (await nalatiTitanProgram(ctx)).programs, await nalatiWeatherProgram(ctx), (await nalatiAdmissionProgram(ctx, haPort('king'))).program, (await nalatiChargeProgram(ctx)).rows, program => {
     if(program.bytes!=='')throw new Error('Nalati shard file requires file-owned program bytes');
     return 0;
-  }, await declaredCreatureLooks(ctx), guestProjectionOf(species.rows.presentation), bytes => ctx.asset(bytes), await nalatiGrassCover(ctx));
+  }, withSpeciesSims(await mountedLooks(ctx), species.rows.presentation), guestProjectionOf(species.rows.presentation), bytes => ctx.asset(bytes), await nalatiGrassCover(ctx));
 }
 
 /** ONE-FORMAT OF30: the balbal look-book row's projection, the night riders' guest view programme, for its declared row. */
@@ -40,4 +44,18 @@ function guestProjectionOf(presentation: unknown): unknown {
   const projection: unknown = typeof row === 'object' && row !== null ? Reflect.get(row, 'projection') : undefined;
   if (projection === undefined) throw new Error('Missing balbal guest projection');
   return projection;
+}
+
+/** HOST-AUDIT HA17 (switch `mounts`): the horse's mount row carries the page's riding session, its figure seated by the
+ *  painted shepherd (the rows `riding/session.json` and `riding/mounted-figure.json` held). */
+async function mountedLooks(ctx: ProjectGenerationContext): Promise<Awaited<ReturnType<typeof declaredCreatureLooks>>> {
+  const looks = await declaredCreatureLooks(ctx);
+  if (!haPort('mounts')) return looks;
+  const paint = (await nalatiPoiPaintProgram(ctx)).get('data/poiPaint.json');
+  if (paint === undefined) throw new Error('Missing owned POI paint metadata');
+  const session = nalatiMountSession((await nalatiRidingProgram(ctx)).programs,
+    nalatiMountedFigure(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(paint)) as unknown));
+  // the looks are this build's own fresh rows
+  for (const row of looks.species) if (row.kind === 'horse' && row.mount !== undefined) row.mount.session = session;
+  return looks;
 }

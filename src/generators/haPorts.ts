@@ -2,7 +2,7 @@
 // switch, so main keeps building on the pinned sdk until the engine that reads the new rows is live. A switch is on when
 // `WS_HA_PORTS` (comma separated) names it, or when it is in ON below. ON grows at the pin that carries its reader.
 // Off, the build is byte for byte the shipped one.
-export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | 'panels' | 'sky' | 'arms' | 'king' | 'titan' | 'timed' | 'elites';
+export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | 'panels' | 'sky' | 'arms' | 'king' | 'titan' | 'timed' | 'elites' | 'mounts' | 'creatures';
 
 // sdk 0.10.11 (format 0.112.0, engine v0.1.144): `camps` joins Wave 2. `thrown` stays off in the ride fields. `camps`
 // waited for c627501be, which v0.1.144 carries: before it, a camped page stopped at "Wildlife feature is not installed"
@@ -30,6 +30,19 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // `wind`), his AS law `behaviour/windBrain.as` folded into the mounts module (windBrain.ts). Off, the mounts program is
 // byte for byte the shipped one. EliteCore still keeps his lair, record and leash from the old rows. Lane elites-2 folds
 // Aqbars' law (`behaviour/aqbarsBrain.as`, format 0.116 `elite`) in beside it (elitesFold.ts).
+// `mounts` (HA17, lane ha17) is off: the mount primitive's rows in place of the `riding.*` hosts, one at a time. So far
+// the player's trail: no `riding.trample` row, the engine (plan/ha17) tramples by the page's own painted grass trail rows
+// (`grassView.json`, the same numbers). And the taming poses (lane ha17-2): no `sim/taming-poses.json`, the engine
+// (plan/ha17-2) reads the tamed kinds' joints from the look book. And the page's riding session (lane ha17-3): the
+// horse's `mount` row carries it (format 0.118's mount `session`), so no `riding/session.json`, no
+// `riding/mounted-figure.json`, and no `riding.session` or `taming.entry` plan rows; the engine (plan/ha17-3) stands both
+// rows in under the session's owner. Off, the build is byte for byte the shipped one.
+// `creatures` (HA15, lane ha15-3) is off: the page herd's files into generic homes, one at a time. So far the species
+// book's records: each declared species row carries its kind's `sim` record (format 0.119), the look book row's own
+// metadata, and the engine (plan/ha15-3) raises an encounter's body from the row, not from `actors/sheep.json`.
+// Then (lane ha15-4) the look book: `actors/species-looks.json` becomes `look/creature-books/grasslands.json` with each
+// look row's skeleton bones, the rows name it (`book`), and the engine (plan/ha15-4) poses from it alone.
+// Off, the build is byte for byte the shipped one.
 // sdk 0.10.15 (format 0.116.0, engine v0.1.149, lane f114): `titan`, `timed` and `elites` join, in one build (the CI21
 // candidates green with all three on). `panels` stays on: off, the build writes quests/finds.json, which format 0.117
 // refuses (lane ha22).

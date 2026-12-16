@@ -1,6 +1,7 @@
 import { NALATI_BODY_ROWS as rows } from './bodies';
 import { bodyKey } from './bodyKey';
 import { bodySpecies } from './speciesRows';
+import { haPort } from './haPorts';
 
 type Horse = ReturnType<typeof bodySpecies>;
 interface Pose {
@@ -38,4 +39,10 @@ export function nalatiTamingPoseRows(): NalatiTamingPoseRows {
     return entries;
   });
   return structuredClone({ poses });
+}
+
+/** HOST-AUDIT HA17 (lane ha17-2): the poses file the build writes. With `mounts`, none: the engine reads the tamed
+ *  kinds' joints from the look book (the same rows, test/ha-ports.test.ts). */
+export function nalatiTamingPoseFiles(): NalatiTamingPoseRows[] {
+  return haPort('mounts') ? [] : [nalatiTamingPoseRows()];
 }

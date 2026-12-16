@@ -37,11 +37,12 @@ import { kokboriEncounter, kokboriStrikes } from './kokboriBrain';
 import { argymaqEncounter } from './argymaqBrain';
 import { weatherNames } from './weatherDecisionSource';
 import { nalatiGoldenKingPose, nalatiGoldenKingRows } from './kurganRows';
-import { NALATI_ADMISSION_NAMES, type NalatiAdmission } from './admissionProgram';
+import { nalatiAdmissionNames, type NalatiAdmission } from './admissionProgram';
 import type { CreatureLookRows } from './declaredCreatureLook';
 import { nalatiDeclaredBootSpawns, nalatiHerdSpawns } from './physics';
 import { spawnGroupCamps } from '@wildshard/sdk/hostRows';
 import { nalatiDaysRow } from './dayClock';
+import { nalatiPageHerd } from './speciesSim';
 import { haPort } from './haPorts';
 import { nalatiFindsBook, nalatiFindsPanel } from './finds';
 import { nalatiRiverBody } from './riverBody';
@@ -50,7 +51,7 @@ import bossArenaRoom from '../data/bossArenaRoom.json' with { type: 'json' };
 /** HA18 (`king` on): the King's rows, as the room entry finds them by his encounter's id. */
 /** Where a fresh player stands: the shardfile's spawn and the start post a `king` build writes beside the King's. */
 export const NALATI_SPAWN = { x: 0, y: 0, z: 232, yaw: 0 } as const;
-const kingRows = (): ReturnType<typeof goldenKingSections> => goldenKingSections(nalatiGoldenKingRows(), bossArenaRoom, NALATI_ADMISSION_NAMES);
+const kingRows = (): ReturnType<typeof goldenKingSections> => goldenKingSections(nalatiGoldenKingRows(), bossArenaRoom, nalatiAdmissionNames());
 
 /** The Titan's rows a `titan` build adds (none without it): his encounter and the strike rows his brain names. */
 function titanRows(programs: NalatiTitanPrograms): { encounters: Record<string, unknown>[]; strikes: Record<string, unknown>[] } {
@@ -178,8 +179,9 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
       // HOST-AUDIT HA9 (switch `weather`): the steppe sky's climate row, its program Nalati's (climateProgram.ts)
       ...haPort('weather') ? { weather: [...base.rows.weather, nalatiClimateRow()] } : {}, species: [...base.rows.species, ...withGuestProjection(creatureLooks?.species ?? [], guestProjection)], looks: [...base.rows.looks, ...creatureLooks?.looks ?? []] },
     // HOST-AUDIT HA15 (switch `camps`): each herd of the boot rows is one camp with a point per body
-    creatures: creatureLooks !== undefined && haPort('camps') ? { ...base.creatures, ...herdCamps(), population: CAMP_POPULATION }
-      : { ...base.creatures, spawns: creatureLooks === undefined ? [] : nalatiDeclaredBootSpawns() },
+    // HOST-AUDIT HA15 (switch `creatures`, lane ha15-5): the camps declare the page herd (`herd`), so no plan row stands it
+    creatures: { ...creatureLooks !== undefined && haPort('camps') ? { ...base.creatures, ...herdCamps(), population: CAMP_POPULATION }
+      : { ...base.creatures, spawns: creatureLooks === undefined ? [] : nalatiDeclaredBootSpawns() }, ...haPort('creatures') ? { herd: nalatiPageHerd() } : {} },
     tiles: renderTiles.tiles, props: renderTiles.props,
     // HOST-AUDIT HA10 (switch `water`): the Kunes is a declared stream body, paired with its `world.water` draw row by id
     ...haPort('water') ? { water: [nalatiRiverBody(), ...base.water] } : {},

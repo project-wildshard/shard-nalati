@@ -1,6 +1,17 @@
 // HOST-AUDIT Z step (lane w2-nalati): ports land behind generators/haPorts.ts switches, on from the pin that reads them.
 import { afterEach, expect, test } from 'vitest';
 import { haPort } from '../src/generators/haPorts';
+import { nalatiElitesPlan, nalatiFamilyHosts, nalatiGroupsRunner, nalatiHuntPlan, NALATI_ELITE_CONDITIONS } from '../src/generators/nativeServer';
+import { huntTrampleSource, HUNT_TRAMPLE_SLOTS } from '../src/generators/huntTrample';
+import { grassEnvironmentSource, NALATI_ENVIRONMENT } from '../src/generators/grassEnvironment';
+import { nalatiTamingPoseFiles } from '../src/generators/tamingPoseRows';
+import { CREATURE_BOOK, NALATI_WILDLIFE_ROW, creatureBookName, crowdFile, crowdNames, nalatiPageHerd, populationNames, withLookBones, withSpeciesSims } from '../src/generators/speciesSim';
+import { nalatiMountSession } from '../src/generators/clientRiding';
+import reins from '../src/data/reins.json' with { type: 'json' };
+import namePanel from '../src/data/namePanel.json' with { type: 'json' };
+import assembly from '../src/data/headlessAssembly.json' with { type: 'json' };
+import nativeRide from '../src/data/nativeRiding.json' with { type: 'json' };
+import grassView from '../src/data/grassView.json' with { type: 'json' };
 import { AQBARS_SOURCES, ARGYMAQ_SOURCES, KOKBORI_SOURCES, BRAIN_SOURCES, TIMED_SOURCES, TITAN_SOURCES, WIND_SOURCES, withoutKing } from '../src/generators/decisionSourceInventory';
 import { readFileSync } from 'node:fs';
 import { NALATI_RIDING_SOURCES } from '../src/generators/ridingRows.mjs';
@@ -33,7 +44,7 @@ import items from '../src/data/items.json' with { type: 'json' };
 import mountedLoadout from '../src/data/mountedLoadout.json' with { type: 'json' };
 import { goldenKingBrain, goldenKingNames, goldenKingSections, goldenKingStrikes, joinedNames } from '../src/generators/goldenKingBrain';
 import { nalatiGoldenKingRows } from '../src/generators/kurganRows';
-import { NALATI_ADMISSION_NAMES } from '../src/generators/admissionProgram';
+import { NALATI_ADMISSION_NAMES, nalatiAdmissionNames } from '../src/generators/admissionProgram';
 import bossArenaRoom from '../src/data/bossArenaRoom.json' with { type: 'json' };
 
 const saved = process.env['WS_HA_PORTS'];
@@ -274,4 +285,178 @@ test('HA18: the Golden King\'s brain folds onto admission\'s frame, on', () => {
     expect(values.length).toBeLessThanOrEqual(256);
   }
   expect(() => joinedNames({ ...NALATI_ADMISSION_NAMES, channels: [...NALATI_ADMISSION_NAMES.channels, 'glow'] }, goldenKingNames(brain))).toThrow(/overlap/u);
+});
+
+test('HA17 (lane ha17): mounts is off; only WS_HA_PORTS switches it on', () => {
+  delete process.env['WS_HA_PORTS'];
+  expect(haPort('mounts')).toBe(false);
+  process.env['WS_HA_PORTS'] = 'mounts';
+  expect(haPort('mounts')).toBe(true);
+});
+
+test('HA17 (lane ha17): mounts on drops the riding.trample row, whose numbers are the page\'s own trail rows', () => {
+  const rows = { herds: 'herds', groups: 'groups', external: [] };
+  delete process.env['WS_HA_PORTS'];
+  const off = nalatiFamilyHosts(rows), trample = off.find(row => row.host === 'riding.trample');
+  expect(trample).toEqual({ host: 'riding.trample', id: 'nalati.trample', radius: grassView.playerRadius, strength: grassView.trail.strength, speedLimit: grassView.trail.speedLimit });
+  process.env['WS_HA_PORTS'] = 'mounts';
+  const on = nalatiFamilyHosts(rows);
+  expect(on.map(row => row.host)).toEqual(off.map(row => row.host).filter(host => host !== 'riding.roster' && host !== 'riding.trample' && host !== 'riding.environment' && host !== 'riding.groups' && host !== 'riding.hunt'
+    && host !== 'riding.elites' && host !== 'riding.elites-ready'));
+});
+
+test('HA17 (lane ha17-6): mounts on drops the riding.groups row; server/world names the same rows as the plan\'s groups', () => {
+  const rows = { herds: 'herds', groups: 'groups', external: [] };
+  delete process.env['WS_HA_PORTS'];
+  const read = nalatiFamilyHosts(rows).find(row => row.host === 'riding.groups');
+  expect(read).toEqual({ host: 'riding.groups', rows: { file: 'server/groups.json' } });
+  expect(nalatiGroupsRunner()).toEqual({});
+  process.env['WS_HA_PORTS'] = 'mounts';
+  expect(nalatiFamilyHosts(rows).some(row => row.host === 'riding.groups')).toBe(false);
+  expect(nalatiGroupsRunner()).toEqual({ groups: { file: 'server/groups.json' } });
+  delete process.env['WS_HA_PORTS'];
+});
+
+test('HA17 (lane ha17-5): mounts on drops the riding.environment row; its numbers are the admission brain\'s law', () => {
+  const rows = { herds: 'herds', groups: 'groups', external: [] };
+  delete process.env['WS_HA_PORTS'];
+  expect(nalatiFamilyHosts(rows).find(row => row.host === 'riding.environment')).toEqual({ host: 'riding.environment', wind: { x: -0.8, z: 0.6, strength: 0.5 }, flatten: 0.85 });
+  process.env['WS_HA_PORTS'] = 'mounts';
+  expect(nalatiFamilyHosts(rows).some(row => row.host === 'riding.environment')).toBe(false);
+  // the AS law answers the row's own numbers, the host's expression in the host's order
+  const law = grassEnvironmentSource();
+  expect(law).toContain('Do.channel(Channel.grassWindX,-0.8);Do.channel(Channel.grassWindZ,0.6);Do.channel(Channel.grassWindStrength,0.5);');
+  expect(law).toContain('Read.field(0,Field.grassBase)*(1-0.85*Read.field(0,Field.grassAmount))');
+  expect(grassEnvironmentSource({ ...NALATI_ENVIRONMENT, flatten: 1 })).toContain('(1-1.0*Read');
+  // folded into admission (not pasture: its group steps read the grass mid-call); the King's brain shares the names
+  expect(nalatiAdmissionNames()).toEqual(NALATI_ADMISSION_NAMES_WITH_GRASS());
+  delete process.env['WS_HA_PORTS'];
+  expect(nalatiAdmissionNames()).toBe(NALATI_ADMISSION_NAMES);
+});
+const NALATI_ADMISSION_NAMES_WITH_GRASS = () => ({ fields: [...NALATI_ADMISSION_NAMES.fields, 'grassAmount', 'grassBase'].sort(),
+  channels: [...NALATI_ADMISSION_NAMES.channels, 'grassHeight', 'grassWindStrength', 'grassWindX', 'grassWindZ'].sort(), signals: [...NALATI_ADMISSION_NAMES.signals, 'grassHeight', 'grassWind'].sort() });
+
+test('HA17 (lane ha17-2): mounts on writes no taming poses file; off writes the horse variants and argymaq\'s stallion', () => {
+  delete process.env['WS_HA_PORTS'];
+  const [off] = nalatiTamingPoseFiles();
+  expect(off?.poses.map(row => `${row.kind}/${row.variant}`)).toContain('argymaq/stallion');
+  process.env['WS_HA_PORTS'] = 'mounts';
+  expect(nalatiTamingPoseFiles()).toEqual([]);
+});
+
+test('HA17 (lane ha17-3): the mount session holds the session file\'s sources, its owner and taming entry, and the page\'s thrown hit', () => {
+  // the build proof compares the built rows with the off build's riding/session.json; this pins the names and sources
+  const programs = { approach: 'approach', breaking: 'breaking', riding: 'riding', initial: { trust: 0 }, client: 'preset', compiled: 'x' } as unknown as Parameters<typeof nalatiMountSession>[0];
+  const figure = { mount: 'body' } as unknown as Parameters<typeof nalatiMountSession>[1];
+  expect(nalatiMountSession(programs, figure)).toEqual({ owner: 'nalati.riding', preset: 'preset',
+    programs: { approach: 'approach', breaking: 'breaking', riding: 'riding', initial: { trust: 0 }, reins }, rest: headlessBoot.rest,
+    taming: { binding: assembly.constants.nativeTaming.binding, rail: assembly.constants.nativeTaming.rail, publish: 'riding', object: 'ride' },
+    naming: { panel: namePanel, action: 'save', maximum: 16, notice: 'Your horse is ', bondedFeat: 'tame' }, figure,
+    thrown: { damage: nativeRide.thrownDamage, label: nativeRide.thrownLabel } });
+});
+
+test('HA17 (lane ha17-8): mounts on drops the riding.hunt row; server/world names its config and the pasture brain', () => {
+  const rows = { herds: 'herds', groups: 'groups', external: [] }, pasture = { id: 'nalati.pasture-wind' };
+  delete process.env['WS_HA_PORTS'];
+  expect(nalatiFamilyHosts(rows).find(row => row.host === 'riding.hunt')).toEqual({ host: 'riding.hunt', config: { file: 'server/population.json' } });
+  expect(nalatiHuntPlan(pasture)).toEqual({});
+  process.env['WS_HA_PORTS'] = 'mounts';
+  expect(nalatiFamilyHosts(rows).some(row => row.host === 'riding.hunt')).toBe(false);
+  expect(nalatiHuntPlan(pasture)).toEqual({ hunt: { config: { file: 'server/population.json' }, trample: { value: pasture } } });
+  delete process.env['WS_HA_PORTS'];
+});
+
+test('HA17 (lane ha17-8): the trample law answers 8 slots, 4 channels each, and reads the engine\'s field names', () => {
+  const source = huntTrampleSource(), channels = new Set([...source.matchAll(/Channel\.([A-Za-z0-9_]+)/g)].map(match => match[1]));
+  expect(HUNT_TRAMPLE_SLOTS).toBe(8);
+  expect(channels.size).toBe(32);
+  for (let slot = 0; slot < 8; slot++) for (const word of ['Radius', 'Strength', 'X', 'Z']) expect(channels.has(`huntTrample${String(slot)}${word}`)).toBe(true);
+  expect(new Set([...source.matchAll(/Field\.([A-Za-z0-9_]+)/g)].map(match => match[1]))).toEqual(new Set(['huntRadius', 'huntAlive', 'huntSpeed', 'huntScale', 'huntX', 'huntZ', 'huntYaw',
+    'huntPlayerX', 'huntPlayerZ', 'huntMinSpeed', 'huntRange', 'huntFullSpeed']));
+  expect(source).toContain('Signal.huntTrample');
+});
+
+test('HA15 creatures: each species row carries its look book record as `sim`; off, the rows as they were', () => {
+  const book = { lookBook: { rows: [{ metadata: { kind: 'wolf', walkSpeed: 6 } }, { metadata: { kind: 'ghost-rider', walkSpeed: 8.5 } }] } };
+  const rows = () => ({ species: [{ kind: 'ghost-rider' }, { kind: 'wolf' }] as { kind: string; sim?: unknown }[] });
+  delete process.env['WS_HA_PORTS'];
+  expect(haPort('creatures')).toBe(false);
+  expect(withSpeciesSims(rows(), book)).toEqual(rows());
+  process.env['WS_HA_PORTS'] = 'creatures';
+  expect(withSpeciesSims(rows(), book).species).toEqual([{ kind: 'ghost-rider', sim: { kind: 'ghost-rider', walkSpeed: 8.5 }, book: CREATURE_BOOK }, { kind: 'wolf', sim: { kind: 'wolf', walkSpeed: 6 }, book: CREATURE_BOOK }]);
+  expect(() => withSpeciesSims({ species: [{ kind: 'unicorn' }] }, book)).toThrow('Species unicorn has no look book record');
+});
+
+test('HA15 creatures: the look book is look/creature-books/grasslands, holding each look row\'s skeleton bones; off, as shipped', () => {
+  const bones = (y: number) => [{ name: 'body', parent: null, pos: [0, y, 0] }];
+  const presentation = { packedBodies: { skeletons: [{ bones: bones(1) }, { bones: bones(2) }], rows: [{ kind: 'horse', variant: 'horse:bay', skeleton: 0 },
+    { kind: 'canid', variant: 'canid:grey', skeleton: 1 }] }, lookBook: { rows: [
+    { family: 'horse', metadata: { kind: 'horse', variants: [{ id: 'bay' }] }, variants: { bay: { body: 'horse:bay' } } },
+    { family: 'horse', metadata: { kind: 'argymaq', variants: [{ id: 'stallion' }] }, variants: { stallion: { body: 'horse:bay' } } },
+    { family: 'canid', metadata: { kind: 'wolf', variants: [{ id: 'grey' }] }, variants: { grey: { body: 'canid:grey' } } }] } };
+  const looks = () => ({ poses: {}, rows: [{ kind: 'horse', skeleton: 'horse.v1' }, { kind: 'argymaq', skeleton: 'horse.v1' }, { kind: 'wolf', skeleton: 'wolf.v1' }] });
+  delete process.env['WS_HA_PORTS'];
+  expect(creatureBookName()).toBe('actors/species-looks.json');
+  expect(withLookBones(looks(), presentation)).toEqual(looks());
+  expect(nalatiFamilyHosts({ herds: 'h', groups: 'g', external: [] }).find(row => row.host === 'encounter.patrol')).toMatchObject({ looks: 'actors/species-looks.json' });
+  process.env['WS_HA_PORTS'] = 'creatures';
+  expect(creatureBookName()).toBe('look/creature-books/grasslands.json');
+  expect(withLookBones(looks(), presentation)).toEqual({ ...looks(), skeletons: { 'horse.v1': bones(1), 'wolf.v1': bones(2) } });
+  expect(nalatiFamilyHosts({ herds: 'h', groups: 'g', external: [] }).find(row => row.host === 'encounter.patrol')).toMatchObject({ looks: CREATURE_BOOK });
+  expect(() => withLookBones({ rows: [{ kind: 'unicorn', skeleton: 'u.v1' }] }, presentation)).toThrow('Look unicorn has no packed skeleton');
+  const clash = { rows: [{ kind: 'horse', skeleton: 'one.v1' }, { kind: 'wolf', skeleton: 'one.v1' }] };
+  expect(() => withLookBones(clash, presentation)).toThrow('Skeleton one.v1 differs between looks');
+});
+
+test('HA15 creatures (ha15-5): the camps\' page herd over the crowd body, rows with `directed`, the book with `program`; off, as shipped', () => {
+  const presentation = { packedBodies: { skeletons: [{ bones: [{ name: 'body', parent: null, pos: [0, 1, 0] }] }], rows: [{ kind: 'horse', variant: 'horse:bay', skeleton: 0 }] },
+    lookBook: { program: { module: 'species' }, rows: [{ family: 'horse', metadata: { kind: 'ghost-rider', variants: [{ id: 'bay' }] }, variants: { bay: { body: 'horse:bay' } },
+      directed: { signal: 'patrolMotion' } }] } };
+  const looks = () => ({ poses: {}, rows: [{ kind: 'ghost-rider', skeleton: 'horse.v1' }] });
+  const rows = () => ({ species: [{ kind: 'ghost-rider' }] as { kind: string; directed?: unknown }[] });
+  const file = { species: presentation, page: {}, draws: [], pivots: [], parts: [], radius: 1 };
+  delete process.env['WS_HA_PORTS'];
+  expect(crowdNames()).toEqual({ json: 'actors/sheep.json', binary: 'actors/sheep.bin' });
+  expect(crowdFile(file)).toBe(file);
+  expect(withSpeciesSims(rows(), presentation)).toEqual(rows());
+  process.env['WS_HA_PORTS'] = 'creatures';
+  expect(crowdNames()).toEqual({ json: 'look/crowd-bodies/sheep.json', binary: 'look/crowd-bodies/sheep.bin' });
+  expect(crowdFile(file)).toEqual({ page: {}, draws: [], pivots: [], parts: [], radius: 1 });
+  expect(withSpeciesSims(rows(), presentation).species[0]?.directed).toEqual({ signal: 'patrolMotion' });
+  expect(withLookBones(looks(), presentation)).toMatchObject({ program: { module: 'species' } });
+  const { kind: _kind, ...row } = NALATI_WILDLIFE_ROW;
+  expect(nalatiPageHerd()).toEqual({ ...row, file: populationNames().table, crowd: crowdNames() });
+  delete process.env['WS_HA_PORTS'];
+});
+
+test('HA17 (lane ha17-9): mounts on drops the riding.elites and riding.elites-ready rows; server/world names the same four fields as elites', () => {
+  const rows = { herds: 'herds', groups: 'groups', external: [] };
+  delete process.env['WS_HA_PORTS'];
+  const off = nalatiFamilyHosts(rows), row = off.find(entry => entry.host === 'riding.elites');
+  expect(row).toEqual({ host: 'riding.elites', rows: { file: 'server/elites.json' }, strikes: { file: 'server/elite-strikes.json' }, projected: 2, conditions: NALATI_ELITE_CONDITIONS });
+  expect(off.some(entry => entry.host === 'riding.elites-ready')).toBe(true);
+  expect(nalatiElitesPlan()).toEqual({});
+  process.env['WS_HA_PORTS'] = 'mounts';
+  const on = nalatiFamilyHosts(rows);
+  expect(on.some(entry => entry.host === 'riding.elites' || entry.host === 'riding.elites-ready')).toBe(false);
+  const { host: _host, ...fields } = row as { readonly host: string };
+  expect(nalatiElitesPlan()).toEqual({ elites: fields });
+  delete process.env['WS_HA_PORTS'];
+});
+
+test('HA15 creatures (ha15-6): the population table and habitat at their homes, the patrol names no species book; mounts drops the roster row', () => {
+  const rows = { herds: 'herds', groups: 'groups', external: [] };
+  const patrol = () => nalatiFamilyHosts(rows).find(entry => entry.host === 'encounter.patrol') as Record<string, unknown> | undefined;
+  delete process.env['WS_HA_PORTS'];
+  expect(populationNames()).toEqual({ table: 'actors/wildlife.json', habitat: 'sim/population-metadata.json' });
+  expect(patrol()).toMatchObject({ actors: 'actors/sheep.json' });
+  expect(nalatiFamilyHosts(rows).some(entry => entry.host === 'riding.roster')).toBe(true);
+  process.env['WS_HA_PORTS'] = 'creatures';
+  expect(populationNames()).toEqual({ table: 'actors/populations/grasslands.json', habitat: 'world/habitats/grasslands.json' });
+  expect(nalatiPageHerd().file).toBe('actors/populations/grasslands.json');
+  expect(patrol()).not.toHaveProperty('actors');
+  expect(Object.keys(patrol() ?? {})).toEqual(['host', 'step', 'rows', 'looks', 'herds', 'external']);
+  process.env['WS_HA_PORTS'] = 'mounts';
+  expect(nalatiFamilyHosts(rows).some(entry => entry.host.startsWith('riding.'))).toBe(false);
+  delete process.env['WS_HA_PORTS'];
 });
