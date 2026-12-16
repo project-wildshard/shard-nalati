@@ -48,6 +48,9 @@ import { goldenKingBrain, goldenKingNames, goldenKingSections, goldenKingStrikes
 import { nalatiGoldenKingRows } from '../src/generators/kurganRows';
 import { NALATI_ADMISSION_NAMES, nalatiAdmissionNames } from '../src/generators/admissionProgram';
 import bossArenaRoom from '../src/data/bossArenaRoom.json' with { type: 'json' };
+import { nalatiPlayEntry, nalatiStealthSections } from '../src/generators/playEntry';
+import { nalatiSavedRecordsBlobs, nalatiSavedRecordsRow } from '../src/generators/savedRecords';
+import { nalatiPersistenceRows } from '../src/generators/persistence';
 
 const saved = process.env['WS_HA_PORTS'], savedOff = process.env['WS_HA_OFF'];
 afterEach(() => {
@@ -522,4 +525,28 @@ test('HA11 (lane ha11-books): names moves the cover, gear, cloud and shape books
   expect(JSON.parse(on).prelude).toEqual({ draws: 'models/fixed-draws/grasslands.json' });
   expect(on).not.toMatch(/models\/(cover-phone|cover-desktop|gear-book|cloud-specimen|shape-book)\.json/u);
   expect(on.split('"models/specimen-books/grasslands-phone.json"').length).toBe(off.split('"models/cover-phone.json"').length);
+});
+
+test('HA20 (lane ha20): stealth is on (lane f114-nalati): the plan writes play.entry with the same owners and no player/stealth rows; off, stealth.entry', () => {
+  process.env['WS_HA_OFF'] = 'stealth';
+  expect(haPort('stealth')).toBe(false);
+  const off = nalatiPlayEntry();
+  expect(off).toMatchObject({ kind: 'stealth.entry', claims: 'nalati.arsenal', riding: 'nalati.riding', night: 'nalati.night', impactExclusion: 4.5, debugRiding: 'nalati.ride' });
+  expect(nalatiStealthSections('rows')).toEqual([['player/stealth', 'rows']]);
+  delete process.env['WS_HA_OFF'];
+  expect(haPort('stealth')).toBe(true);
+  expect(nalatiPlayEntry()).toEqual({ kind: 'play.entry', claims: 'nalati.arsenal', ride: 'nalati.riding', animals: ['nalati.night'], landing: { exclusion: 4.5 }, debug: 'nalati.ride' });
+  expect(nalatiStealthSections('rows')).toEqual([]);
+});
+
+test('HA21 (lane ha21): saves is on (lane f114-nalati): the plan carries the saved-record policy in state.records and no file; off, the file', () => {
+  process.env['WS_HA_OFF'] = 'saves';
+  expect(haPort('saves')).toBe(false);
+  expect(nalatiSavedRecordsRow()).toEqual({ kind: 'state.adventure', file: 'quests/persistence.json', id: 'progress', progress: true });
+  expect(nalatiSavedRecordsBlobs(() => 'blob')).toEqual(['blob']);
+  delete process.env['WS_HA_OFF'];
+  expect(haPort('saves')).toBe(true);
+  // the same policy, so the same state/state fields: nalati.bosses, .elites, .horse-names, .cosmetics, .bond, .feat-counts
+  expect(nalatiSavedRecordsRow()).toEqual({ kind: 'state.records', id: 'progress', progress: true, records: nalatiPersistenceRows() });
+  expect(nalatiSavedRecordsBlobs(() => 'blob')).toEqual([]);
 });

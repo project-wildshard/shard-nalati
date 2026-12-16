@@ -21,7 +21,9 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
   // It also drops the fieldless `world.dressing` row: that engine stands the dressing from `world/scenes`' `dressing` tiers.
   | 'scenes'
   // lane nal-quests, off: `quests` (HA19)
-  | 'quests';
+  | 'quests'
+  // lanes ha20 and ha21: `stealth` (HA20) and `saves` (HA21), below
+  | 'stealth' | 'saves';
 
 // sdk 0.10.11 (format 0.112.0, engine v0.1.144): `camps` joins Wave 2. `thrown` stays off in the ride fields. `camps`
 // waited for c627501be, which v0.1.144 carries: before it, a camped page stopped at "Wildlife feature is not installed"
@@ -75,8 +77,15 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // owns the harness handles), then `scenes` (ha13; engine 0.1.151 installs world.grass-field), then `looks` (ha7-2, ha7-3, ha7-4 with
 // ha11-pine's bark mount; sdk 0.10.16 keeps the lowering inline, engine 0.1.151 reads the rows), then `quests`
 // (nal-quests; engine 0.1.151 reads the chapter view from the table), each proven against the build before it.
+// `stealth` (HA20, lane ha20) is off: the plan's `stealth.entry` as the generic `play.entry` row (format 0.118), the night
+// taking the play's animals, the ride's entry and a shot's landing, and no `player/stealth` rows (playEntry.ts). The senses
+// already carry the stealth itself. It needs an engine that reads `play.entry` (plan/ha20).
+// `saves` (HA21, lane ha21) is off: the plan's `state.adventure` and its fixed file `quests/persistence.json` as the generic
+// `state.records` row (format 0.118) with the same saved-record policy in it, so the same `state/state` fields and every
+// old save loads as it did (savedRecords.ts). It needs an engine that reads `state.records` (plan/ha21).
+// Lane f114-nalati: `stealth` and `saves` join on engine 0.1.151, which reads `play.entry` and `state.records`.
 const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king', 'titan', 'timed', 'elites',
-  'creatures', 'mounts', 'names', 'debug', 'scenes', 'looks', 'quests']);
+  'creatures', 'mounts', 'names', 'debug', 'scenes', 'looks', 'quests', 'stealth', 'saves']);
 const names = (variable: string): string[] => (process.env[variable] ?? '').split(',').map((name): string => name.trim());
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
