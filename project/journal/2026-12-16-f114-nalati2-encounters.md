@@ -39,3 +39,11 @@ Tests that read where the off build wrote now name the files through
 proof and reward pilot); the creatures/mounts cases in ha-ports keep
 `encounters` off (they read the patrol host row it drops), and the
 timed writer test allows the `fightFile` wrapper.
+
+## 0.0.27 for staging
+
+package.json and src/shard.json say 0.0.27 (0.0.26 is production's
+r26). `wildshard check` on the encounters tree passes and re-stamps
+the hero: curated art unchanged, content moved; this sdk's stamp no
+longer writes a `look` hash (looks is off). Play did not change (the
+off/on proofs above), so the proof tape stays.
