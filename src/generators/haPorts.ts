@@ -23,7 +23,9 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
   // lane nal-quests, off: `quests` (HA19)
   | 'quests'
   // lanes ha20 and ha21: `stealth` (HA20) and `saves` (HA21), below
-  | 'stealth' | 'saves';
+  | 'stealth' | 'saves'
+  // lane enc-home: `encounters` (HA18), below
+  | 'encounters';
 
 // sdk 0.10.11 (format 0.112.0, engine v0.1.144): `camps` joins Wave 2. `thrown` stays off in the ride fields. `camps`
 // waited for c627501be, which v0.1.144 carries: before it, a camped page stopped at "Wildlife feature is not installed"
@@ -88,12 +90,18 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // still reads look/post.json (phone WebKit prepare: "the built shard names no file look/post.json"). It waits for the
 // engine whose page reads the look/look rows.
 const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king', 'titan', 'timed', 'elites',
-  'creatures', 'mounts', 'names', 'debug', 'scenes', 'quests', 'stealth', 'saves']);
+  'creatures', 'mounts', 'names', 'debug', 'scenes', 'quests', 'stealth', 'saves', 'encounters']);
 const names = (variable: string): string[] => (process.env[variable] ?? '').split(',').map((name): string => name.trim());
 
+// `encounters` (HA18, lane enc-home) was off: the fight hosts' rows (`boss.arena`, `boss.open-arena`, `encounter.patrol`)
+// become their encounters' `stand` and the arena entries its `page` (format 0.120), so no `server/boss` or
+// `server/patrol` section and no `arena-room.entry` page rows; the four fight files take their folder homes
+// (`fightFile`). It needs `king`, `titan` and `timed`, whose encounter rows the stands ride. Off, the build is byte for
+// byte the shipped one. sdk 0.10.17 (format 0.120.0, engine 0.1.152, lane f114-nalati2): `encounters` joins ON.
 /** Whether a HOST-AUDIT port is switched on for this build. */
 export function haPort(port: HaPort): boolean {
   if (port === 'titan' && !haPort('king')) return false;
+  if (port === 'encounters' && !(haPort('titan') && haPort('timed'))) return false;
   if (names('WS_HA_OFF').includes(port)) return false;
   if (ON.has(port)) return true;
   return names('WS_HA_PORTS').includes(port);
@@ -163,4 +171,21 @@ export function scenesPlanRows<Row extends { readonly kind: string }>(rows: read
   if (!haPort('scenes')) return [...rows];
   // the row's own shape moves to its successor kind; Row stays the plan row type the caller spreads into the plan
   return rows.filter(row => row.kind !== 'world.dressing').map(row => row.kind === 'world.meadow' ? { kind: 'world.grass-field', file: populationFieldFile() } as unknown as Row : row);
+}
+
+/** HOST-AUDIT HA18 (lane enc-home): each fight file's folder home (format 0.120's `combat/*` families), by its old name. */
+const FIGHT_FILES: Readonly<Record<string, string>> = { 'combat/room-entry.json': 'combat/rooms/king.json',
+  'combat/titan-fight.json': 'combat/fights/titan.json', 'combat/titan-geometry.json': 'combat/fight-geometry/titan.json',
+  'combat/timed-encounters.json': 'combat/schedules/night.json' };
+/** A fight file's name: its folder home with `encounters` on, else the old exact name. */
+export function fightFile(name: string): string {
+  return haPort('encounters') ? FIGHT_FILES[name] ?? name : name;
+}
+/** A written value with every fight file name in it (a row's read, a brain's rows) at its folder home, `encounters` on;
+ *  only whole strings equal to an old name change. Off, the value itself. */
+export function withFightFiles<T>(value: T): T {
+  if (!haPort('encounters')) return value;
+  const walk = (item: unknown): unknown => typeof item === 'string' ? FIGHT_FILES[item] ?? item : Array.isArray(item) ? item.map(walk)
+    : item !== null && typeof item === 'object' && !ArrayBuffer.isView(item) ? Object.fromEntries(Object.entries(item).map(([key, entry]) => [key, walk(entry)])) : item;
+  return walk(value) as T;
 }

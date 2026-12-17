@@ -9,3 +9,33 @@ shipped r26 on sdk 0.10.16; this round moves to sdk 0.10.17 (format
 `wildshard upgrade 0.10.17` moved the pins together (the engine
 override to 0.1.152), ran no migration and ended at check pass; the
 hero re-stamped for the moved source, the walk tape unchanged.
+
+## `encounters` on (lane enc-home, cc9e716)
+
+cc9e716 sat on nalati-ready, so only its switch came over (cherry-pick
+of the one commit). Round 1 had grown the same three files: the
+imports took both sides, the world assembly is now
+`withFightFiles(withShapeBook(...))`, the timed entry keeps
+`nalatiPlayEntry()` beside its `withFightFiles`. The candidate leg's
+exact optional types refused two new spots (four fight schemas looked
+up by a switch-picked name, now `namedSchema`; `withStands` read `id`
+off rows the candidate types as records, now read by `Reflect`).
+
+Off (`WS_HA_OFF=encounters`) against on, both on 0.10.17: the four
+fight files move to `combat/rooms/king`, `combat/fights/titan`,
+`combat/fight-geometry/titan` and `combat/schedules/night` with the
+same bytes, `server/boss` and `server/patrol` go, and only client/plan,
+combat/encounters, server/plan and server/world change (the stands,
+the page rows). On engine v0.1.152: port 3,180 ticks identical; ride
+13,736 identical, 4 blows 114 damage, the off build's saves at 250 and
+300 restore identical in the on build; argymaq 41,500 identical, 23
+blows 608 damage, saves 250 and 700 identical. A phone WebKit prepare
+of the on build enters (113 programs). Ring-2 journeys all pass
+(owned, taming, stealth, aqbars, titan, kurgan, walk, navigation,
+limits); the CI21 leg on a sealed on producer is 42 files, 106 tests.
+
+Tests that read where the off build wrote now name the files through
+`fightFile` (balbal, patrol, chapter, Titan fixtures, the Titan
+proof and reward pilot); the creatures/mounts cases in ha-ports keep
+`encounters` off (they read the patrol host row it drops), and the
+timed writer test allows the `fightFile` wrapper.

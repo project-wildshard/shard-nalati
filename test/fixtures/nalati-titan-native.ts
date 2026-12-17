@@ -13,6 +13,7 @@ import {HEADLESS_ARENA} from '@wildshard/sdk/internal/engine/game/boss/headlessA
 import {prepareNalatiPatrol,nalatiPatrolOf,type NalatiPatrolExtras} from './nalati-patrol-native';
 import {withNalatiCompanions} from './nalati-companions-native';
 import {withNalatiWeapons} from './nalati-weapons-native';
+import {fightFile} from '../../src/generators/haPorts';
 
 /** HA18: the Titan as Nalati's pilots and fixtures read him, on either build. A `titan` build runs him as an encounter
  *  brain (`openArenaBrainOf`); the old open-arena fight left the engine at 0.1.151. The brain's side reads its memory
@@ -74,7 +75,7 @@ export interface NalatiTitanPreparation extends NalatiPatrolExtras {
 /** The product's open arena on a tape's world. */
 export async function prepareNalatiTitan(preparation:Parameters<PrepareHeadlessRuntime>[0],extras?:NalatiTitanPreparation):Promise<Awaited<ReturnType<PrepareHeadlessRuntime>>>{
   const assembly=v.parse(v.object({constants:v.object({nativePopulation:v.object({groups:v.string()})})}),await nalatiNativeAssembly());
-  const arena=await prepareOpenArena(preparation.product,{id:'nalati.titan',fight:'combat/titan-fight.json',geometry:'combat/titan-geometry.json',view:'titan-view',
+  const arena=await prepareOpenArena(preparation.product,{id:'nalati.titan',fight:fightFile('combat/titan-fight.json'),geometry:fightFile('combat/titan-geometry.json'),view:'titan-view',
     groups:assembly.constants.nativePopulation.groups,input:{use:'nalati.titan.use',skip:'nalati.titan.skip'},target:'encounter:storm-titan:heart',grants:[]});
   const patrol:PrepareHeadlessRuntime=input=>prepareNalatiPatrol(input,arena.eliteDamage,arena.advance,arena.observeWeather,extras);
   const composed=withNalatiWeapons(withNalatiCompanions(async input=>{

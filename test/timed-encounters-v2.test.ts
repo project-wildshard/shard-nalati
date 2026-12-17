@@ -20,9 +20,10 @@ test('the written timed encounters run the weather programme on its v2 module', 
   expect(() => nalatiTimedEncounters({ script: NALATI_WEATHER.rows.script, bytes: NALATI_WEATHER.rows.bytes }, contact)).toThrow('v2 module');
 });
 
+// lane f114-nalati2: the name goes through `fightFile` (`encounters` on: combat/schedules/night.json)
 test('the build writes combat/timed-encounters.json only through that writer', () => {
   const output = readFileSync('src/generators/output.ts', 'utf8');
-  const writes = [...output.matchAll(/nameBlob\('combat\/timed-encounters\.json','json',new TextEncoder\(\)\.encode\(encodeCanonicalJson\((\w+)\(/gu)].map(match => match[1]);
+  const writes = [...output.matchAll(/nameBlob\((?:fightFile\()?'combat\/timed-encounters\.json'\)?,'json',new TextEncoder\(\)\.encode\(encodeCanonicalJson\((\w+)\(/gu)].map(match => match[1]);
   expect(writes).toEqual(['nalatiTimedEncounters']);
   expect(output.match(/combat\/timed-encounters\.json/gu)?.length).toBe(2);
 });

@@ -28,6 +28,7 @@ import type {HeadlessCommand,HeadlessEffect} from '@wildshard/sdk/headless/host/
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
 import { mountedPlayerOf } from '@wildshard/sdk/internal/engine/game/riding/native';
 import {nalatiChapterFile} from '../nalati-chapter-files';
+import {fightFile} from '../../../src/generators/haPorts';
 
 const [stage,handoffPath,handoffHash,outputPath]=process.argv.slice(2);
 assert.ok(stage==='entry'||stage==='opening'||stage==='retry'||stage==='victory','name the bounded Titan case');assert.ok(handoffPath);
@@ -55,7 +56,7 @@ try{
   const {host}=resident,titan=nalatiTitanOf(host);assert.ok(titan);
   // The replay arrives through the save schema. Admit capture with the same field order, including optional kill credit.
   const captureSave=()=>admitSimSnapshotBytes(snapshotSimHostBytes(host));
-  const rows=await readArenaScriptData(product,{fight:'combat/titan-fight.json',geometry:'combat/titan-geometry.json'});
+  const rows=await readArenaScriptData(product,{fight:fightFile('combat/titan-fight.json'),geometry:fightFile('combat/titan-geometry.json')});
   const initial=titan.records.bosses.read()[rows.definition.id],initialKills=inherited?.initialKills??initial?.kills??0;
   if(inherited!==undefined){assert.equal(canonicalSimDigest(captureSave()),inherited.digest,'the capture resident restores the exact earned checkpoint');
     assert.equal(host.state.tick,inherited.captureTicks);assert.equal(historyTick(inherited.parts)??inherited.checkpointTick,host.state.tick);

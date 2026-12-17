@@ -9,8 +9,9 @@ import {readNalatiWeaponObservation} from './nalati-weapon-observation';
 import type {NalatiEncounterIntake} from './nalati-world';
 import type {PrepareHeadlessRuntime} from '@wildshard/sdk/headless/host/headlessRuntime';
 import {leadPlayer} from '@wildshard/sdk/internal/engine/sim/leadPlayer';
+import {fightFile} from '../../src/generators/haPorts';
 
-const SLOTS={step:'nalati.patrol',rows:'combat/timed-encounters.json',actors:'actors/sheep.json',looks:'actors/species-looks.json'} as const;
+const SLOTS={step:'nalati.patrol',rows:fightFile('combat/timed-encounters.json'),actors:'actors/sheep.json',looks:'actors/species-looks.json'} as const;
 export interface NativeNalatiBalbals {readonly law:SlotEncounterLaw<HuntBody,SlotTell>;readonly contacts:()=>number;readonly adoptAdd:(body:HuntBody)=>void}
 export interface NalatiBalbalPreparation {readonly intake:NalatiEncounterIntake;readonly bindings:(host:SimHost,bindings:NativeEliteBindings)=>void;
   readonly closedInputOwner?:(host:SimHost)=>void}

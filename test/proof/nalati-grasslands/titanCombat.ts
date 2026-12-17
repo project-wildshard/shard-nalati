@@ -19,6 +19,7 @@ import type {HeadlessCommand} from '@wildshard/sdk/headless/host/tickProtocol';
 import {parseHeldSlots} from '@wildshard/format/heldArms';
 import {nalatiPatrolOf} from '../../fixtures/nalati-patrol-native';
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
+import {fightFile} from '../../../src/generators/haPorts';
 
 function snapshotValue(owner:{readonly snapshot:()=>unknown}):unknown{
  const wire=owner.snapshot();assert.equal(typeof wire,'string');if(typeof wire!=='string')throw new Error('Missing native combat continuation');
@@ -36,7 +37,7 @@ export async function titanBowPilot(product:ShardFolder,host:SimHost,step:(comma
  const phaseHorse=goal===2?mount.horse:null;
  if(goal===2&&mount.mounted)await step([{kind:'script',actorId:'nalati.companion.use',value:1}]);
  const rows=v.parse(HeldBowFileSchema,await product.json('weapons/bow-page.json')),bow=heldBowBase({bow:rows.bow,base:rows.base});
- const data=await readArenaScriptData(product,{fight:'combat/titan-fight.json',geometry:'combat/titan-geometry.json'});
+ const data=await readArenaScriptData(product,{fight:fightFile('combat/titan-fight.json'),geometry:fightFile('combat/titan-geometry.json')});
  const assembly=await nalatiNativeAssembly();
  const weather=v.parse(WeatherWorldSchema,assembly.constants.nativeWeather),actualWind=host.adapters.get(weather.step);assert.ok(actualWind);
  const weapon=host.adapters.get('nalati.weapons');assert.ok(weapon);

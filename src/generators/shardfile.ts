@@ -44,9 +44,10 @@ import { nalatiDeclaredBootSpawns, nalatiHerdSpawns } from './physics';
 import { spawnGroupCamps } from '@wildshard/sdk/hostRows';
 import { nalatiDaysRow } from './dayClock';
 import { nalatiPageHerd } from './speciesSim';
-import { AUDIO_SCENE_FILE, haPort } from './haPorts';
+import { AUDIO_SCENE_FILE, haPort, withFightFiles } from './haPorts';
 import { nalatiGroundColour, nalatiLookStyle, nalatiStyleWithChain } from './painterlyStyle';
 import type { nalatiPostRows } from './postRows';
+import { nalatiFightStands } from './nativeServer';
 
 import { nalatiFindsBook, nalatiFindsPanel } from './finds';
 import { nalatiRiverBody } from './riverBody';
@@ -138,6 +139,14 @@ function pouncerBrainOf(programs: Pick<NalatiRidingPrograms, 'pouncer'>): NonNul
   return programs.pouncer;
 }
 
+/** HOST-AUDIT HA18 (lane enc-home): the encounter rows with their stands (none off) and their fight files at home. */
+function withStands<Row>(rows: Row[], stands: ReadonlyMap<string, unknown>): Row[] {
+  // read by `id`: the candidate leg's exact types see some encounter rows as plain records
+  return withFightFiles(rows.map(fight => {
+    const id: unknown = typeof fight === 'object' && fight !== null ? Reflect.get(fight, 'id') : undefined, stand = typeof id === 'string' ? stands.get(id) : undefined;
+    return stand === undefined ? fight : { ...fight as object, stand } as Row;
+  }));
+}
 export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: NalatiHeldProgramCosts, render: unknown,
   queryTerrain: Omit<BakedQueryTerrain, 'assets'>, navigation: Awaited<ReturnType<typeof nalatiNavigationProgram>>, kokpar: Pick<NalatiKokpar, 'program' | 'course' | 'compiled'>, ridingPrograms: Pick<NalatiRidingPrograms, 'approach' | 'breaking' | 'riding' | 'compiled' | 'brain' | 'pouncer' | 'howler' | 'herd'>, titanProgram: NalatiTitanPrograms, weather: Pick<NalatiWeather, 'rows' | 'channels'>, admission: NalatiAdmission, charge: Pick<NalatiCharge, 'script' | 'bytes' | 'compiled'>, programByteLength: (program: NalatiSpeciesProgramCosts['program']) => number, creatureLooks?: CreatureLookRows, guestProjection?: unknown, asset?: (bytes: Uint8Array) => string, grassCover?: NalatiGrassCover, postRows?: NalatiPostRows, chapters?: NalatiChapterTable): ReturnType<typeof parseShardfile> {
   const weatherDecision = weather.rows, weatherChannels = weather.channels.weather, herdChannels = weather.channels.herd;
@@ -179,8 +188,10 @@ export function nalatiShardfileRows(species: NalatiSpeciesProgramCosts, held: Na
     // the strike rows the brain names (titanBrain.ts)
     // HA18 (switch `timed`, lane nal-fights-2): the night patrol's encounter, its bodiless brain folded into weather's module
     // HA18 (switch `elites`, lane elites): the wind elite's encounter, his brain folded into the mounts module (windBrain.ts)
-    ...haPort('king') || haPort('timed') || haPort('elites') ? { encounters: [...base.encounters, ...haPort('king') ? [...kingRows().encounters, ...titanRows(titanProgram).encounters] : [],
-      ...haPort('timed') ? [timedEncounter(timedProductBrain(weatherNames()))] : [], ...haPort('elites') ? [windEncounter(windBrainOf(ridingPrograms)), aqbarsEncounter(pouncerBrainOf(ridingPrograms)), kokboriEncounter(howlerBrainOf(ridingPrograms)), argymaqEncounter(herdBrainOf(ridingPrograms))] : []] } : {},
+    // HOST-AUDIT HA18 (lane enc-home, `encounters` on): each fight's encounter row carries its host's stand, and every
+    // fight file it names is at its folder home
+    ...haPort('king') || haPort('timed') || haPort('elites') ? { encounters: withStands([...base.encounters, ...haPort('king') ? [...kingRows().encounters, ...titanRows(titanProgram).encounters] : [],
+      ...haPort('timed') ? [timedEncounter(timedProductBrain(weatherNames()))] : [], ...haPort('elites') ? [windEncounter(windBrainOf(ridingPrograms)), aqbarsEncounter(pouncerBrainOf(ridingPrograms)), kokboriEncounter(howlerBrainOf(ridingPrograms)), argymaqEncounter(herdBrainOf(ridingPrograms))] : []], nalatiFightStands(pasture, admission)) } : {},
     rows: { ...base.rows, days: [...base.rows.days, nalatiDaysRow()], ...haPort('king') || haPort('elites') ? { strikes: [...base.rows.strikes, ...haPort('king') ? [...goldenKingStrikes(nalatiGoldenKingRows()), ...titanRows(titanProgram).strikes] : [], ...haPort('elites') ? [windStrike(), ...aqbarsStrikes(), ...kokboriStrikes()] : []] } : {},
       // HOST-AUDIT HA9 (switch `weather`): the steppe sky's climate row, its program Nalati's (climateProgram.ts)
       ...haPort('weather') ? { weather: [...base.rows.weather, nalatiClimateRow()] } : {}, species: [...base.rows.species, ...withGuestProjection(creatureLooks?.species ?? [], guestProjection)], looks: [...base.rows.looks, ...creatureLooks?.looks ?? []] },

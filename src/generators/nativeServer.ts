@@ -14,7 +14,7 @@ import { nalatiDeclaredBootSpawns, nalatiPhysics } from './physics';
 import { nalatiRidingPopulation, type NalatiRidingPrograms } from './ridingRows.mjs';
 import type { NalatiTitanProgram } from './stormTitanRows.mjs';
 import { NALATI_ENVIRONMENT } from './grassEnvironment';
-import { haPort } from './haPorts';
+import { fightFile, haPort } from './haPorts';
 import { creatureBookName, populationNames } from './speciesSim';
 import { EAGLE_ROCK } from './layout';
 
@@ -72,7 +72,7 @@ export const NALATI_ELITE_CONDITIONS = { rules: { always: { rule: 0, phase: fals
 function nalatiNativeAssemblyPlan(nativeBake: NonNullable<NativeAssemblyPlan['bake']>['reader'] & { readonly size: number; readonly resolution: number }): NativeAssemblyPlan {
   return { kind: 'native-assembly', level: { speed: 5, authorCap: true, ground: { size: nativeBake.size, height: 0 } }, terrain: { kind: 'shard-tile', resolution: 256, size: 500 }, navigation: 'shard',
     bake: { rows: { file: 'server/physics.json' }, reader: nativeBake, ground: 'data/physics-ground.bin', colliders: ['data/physics-colliders-0.bin', 'data/physics-colliders-1.bin'], read: 'bake', keep: ['spawns'],
-      owners: { file: populationNames().habitat }, seal: { file: 'combat/room-entry.json', path: ['room'] } },
+      owners: { file: populationNames().habitat }, seal: { file: fightFile('combat/room-entry.json'), path: ['room'] } },
     collision: { resolution: nativeBake.resolution }, entries: { walk: { lanes: 23, walk: 40, start: 249, maxTicks: 800 } },
     boot: { file: 'server/boot.json' },
     // FORMAT-PRUNE FP16d: no host row. The engine stands collision (the bake is read whole), the day (the forest weather's
@@ -81,6 +81,9 @@ function nalatiNativeAssemblyPlan(nativeBake: NonNullable<NativeAssemblyPlan['ba
     features: [] };
 }
 
+/** HOST-AUDIT HA18 (lane enc-home): each fight host's stand kind and the encounter row it stands. */
+const FIGHT_STANDS: Readonly<Record<string, readonly [kind: string, encounter: string]>> = { 'boss.arena': ['arena', 'golden-king'],
+  'boss.open-arena': ['open-arena', 'storm-titan'], 'encounter.patrol': ['patrol', 'nalati.night-patrol'] };
 /** FORMAT-PRUNE FP16d: Nalati's riding, boss and patrol hosts, each family's rows in install order, as its section holds them. */
 /** The native group rows' file: the `riding.groups` row's read, or (`mounts` on) the plan's `groups`. */
 const GROUP_ROWS_FILE = 'server/groups.json';
@@ -95,8 +98,10 @@ export function nalatiFamilyHosts(rows: { readonly herds: string; readonly group
   // HOST-AUDIT HA17 (lane ha15-6): `mounts` on, the boot rows' `roster` is the roster's row (the engine stands it there)
   // HOST-AUDIT HA17 (lane ha17-9): `mounts` on, the plan's `elites` names the roster's four fields (format 0.119); the
   // engine stands the roster where its row stood and the readiness where `riding.elites-ready` stood, and both rows go
+  // HOST-AUDIT HA18 (lane enc-home): `encounters` on, the fight hosts' rows are their encounters' stands (nalatiFightStands)
   const hosts = familyHosts(rows), moved = new Set(['riding.roster', 'riding.trample', 'riding.environment', 'riding.groups', 'riding.hunt', 'riding.elites', 'riding.elites-ready']);
-  return haPort('mounts') ? hosts.filter(row => !moved.has(row.host)) : hosts;
+  const kept = haPort('mounts') ? hosts.filter(row => !moved.has(row.host)) : hosts;
+  return haPort('encounters') ? kept.filter(row => !(row.host in FIGHT_STANDS)) : kept;
 }
 /** HOST-AUDIT HA17 (lane ha17-6): with `mounts` on, server/world's `groups`, the read the `riding.groups` row held. */
 export function nalatiGroupsRunner(): { readonly groups?: { readonly file: string } } {
@@ -122,13 +127,13 @@ function familyHosts(rows: { readonly herds: string; readonly groups: string; re
       { host: 'riding.elites', ...ELITE_FIELDS },
       { host: 'riding.hunt', config: { file: POPULATION_FILE } },
       // HOST-AUDIT HA17: no riding.mounted row (format 0.113 deleted the host); the engine rides the horse's declared mount
-      { host: 'boss.arena', id: 'nalati.king', file: 'combat/room-entry.json', body: { kind: 'golden-king', variant: 'king' }, reward: 'goldenBow',
+      { host: 'boss.arena', id: 'nalati.king', file: fightFile('combat/room-entry.json'), body: { kind: 'golden-king', variant: 'king' }, reward: 'goldenBow',
         entrance: [GREAT_KURGAN.x - Math.sin(GREAT_KURGAN_DOOR) * (GREAT_KURGAN.r + 3), 0, GREAT_KURGAN.z - Math.cos(GREAT_KURGAN_DOOR) * (GREAT_KURGAN.r + 3), GREAT_KURGAN_DOOR] },
       { host: 'riding.elites-ready' },
       // OF38d4b: no held.arms row; the engine stands the arsenal from held/slots.json (nalati.arsenal: step nalati.weapons,
       // inputs nalati.weapon.*), the sprint speed and the storm's wind rows, as this row once wrote them
-      { host: 'encounter.patrol', step: 'nalati.patrol', rows: 'combat/timed-encounters.json', ...haPort('creatures') ? {} : { actors: 'actors/sheep.json' }, looks: creatureBookName(), herds: rows.herds, external: { value: rows.external } },
-      { host: 'boss.open-arena', id: 'nalati.titan', fight: 'combat/titan-fight.json', geometry: 'combat/titan-geometry.json', view: 'titan-view', groups: rows.groups,
+      { host: 'encounter.patrol', step: 'nalati.patrol', rows: fightFile('combat/timed-encounters.json'), ...haPort('creatures') ? {} : { actors: 'actors/sheep.json' }, looks: creatureBookName(), herds: rows.herds, external: { value: rows.external } },
+      { host: 'boss.open-arena', id: 'nalati.titan', fight: fightFile('combat/titan-fight.json'), geometry: fightFile('combat/titan-geometry.json'), view: 'titan-view', groups: rows.groups,
         input: { use: 'nalati.titan.use', skip: 'nalati.titan.skip' }, target: 'encounter:storm-titan:heart', grants: [{ item: 'naizagai', count: 1 }, { item: 'sky-marked-saddle', count: 1 }] }];
 }
 
@@ -144,7 +149,24 @@ export function nalatiHostSections(pasture: NalatiTitanProgram, admission: Nalat
   return [['server/world', { version: 1, ...world, ...environment, ...nalatiGroupsRunner(), ...nalatiHuntPlan(pasture), ...nalatiElitesPlan() }],
     // HOST-AUDIT HA17 (lane ha15-6): `mounts` on, the roster stands from the boot rows' `roster` and no riding row is left,
     // so the family section goes with it
-    ...haPort('mounts') ? [] : [['server/riding', family(host => host.startsWith('riding.'))] as const], ['server/boss', family(host => host.startsWith('boss.'))], ['server/patrol', family(host => host === 'encounter.patrol')]];
+    ...haPort('mounts') ? [] : [['server/riding', family(host => host.startsWith('riding.'))] as const], ...haPort('encounters') ? [] : [['server/boss', family(host => host.startsWith('boss.'))] as const, ['server/patrol', family(host => host === 'encounter.patrol')] as const]];
+}
+
+/** The two room fights' page entries: the open arena's (with its finishes) and the King's room's. */
+export const NALATI_ARENA_ENTRIES = [{ kind: 'arena-room.entry', owner: 'nalati.titan', claims: 'nalati.arsenal', reward: 'naizagai', publish: 'fight', equipment: 'held-finishes' },
+  { kind: 'arena-room.entry', owner: 'nalati.king', claims: 'nalati.arsenal', reward: 'goldenBow', publish: 'arena' }] as const;
+/** HOST-AUDIT HA18 (lane enc-home, `encounters` on, format 0.120): each fight host's row as its encounter row's `stand`
+ *  (`kind` for `host`), a room fight's page entry as its `page`, by the encounter's id. The rows are the ones the
+ *  sections held (nalatiFamilyHosts), so the engine stands the same hosts in the same place. Its shelters are not read. */
+export function nalatiFightStands(pasture: NalatiTitanProgram, admission: NalatiAdmission): ReadonlyMap<string, Readonly<Record<string, unknown>>> {
+  if (!haPort('encounters')) return new Map();
+  const { constants } = nalatiNativeAssemblyRows(pasture, admission, []);
+  return new Map(familyHosts({ herds: constants.nativeTaming.herds, groups: constants.nativePopulation.groups, external: constants.pageElites.borrowed }).flatMap(row => {
+    const at = FIGHT_STANDS[row.host]; if (at === undefined) return [];
+    const { host: _host, ...fields } = row, owner = 'id' in row ? row.id : undefined;
+    const entry = NALATI_ARENA_ENTRIES.find(page => page.owner === owner), { kind: _kind, owner: _owner, ...page } = entry ?? {};
+    return [[at[1], { kind: at[0], ...fields, ...entry === undefined ? {} : { page } }] as const];
+  }));
 }
 
 /** Nalati's server-class files (J91), built from the same programs the shard file ships: a client never fetches one. */

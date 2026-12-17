@@ -24,6 +24,7 @@ import {installPackedChapterTaming} from './headless/chapterObservation';
 import {createNalatiChapterPresentation} from './nalati-chapter-presentation';
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
 import {nalatiChapterFile} from './nalati-chapter-files';
+import {fightFile} from '../../src/generators/haPorts';
 
 interface ChapterLoans {
   /** These methods must read their original entered encounters, or an explicit
@@ -85,7 +86,7 @@ export async function prepareNalatiChapter(preparation:Parameters<PrepareHeadles
   const story=parseChapterStoryPresentation(await nalatiChapterFile(product,'chapters'));
   const carried=parseCarriedQuest(await nalatiChapterFile(product,'carried'));
   const finite=v.pipe(v.number(),v.finite()),point=v.object({x:finite,y:finite,z:finite});
-  const {room}=v.parse(v.object({room:v.object({origin:point,halfWidth:v.pipe(finite,v.minValue(Number.MIN_VALUE)),corridorEnd:finite})}),await product.json('combat/room-entry.json'));
+  const {room}=v.parse(v.object({room:v.object({origin:point,halfWidth:v.pipe(finite,v.minValue(Number.MIN_VALUE)),corridorEnd:finite})}),await product.json(fightFile('combat/room-entry.json')));
   const king=product.shardfile.quests.quests.find(row=>row.id==='golden-king'),door=king?.steps.find(row=>row.id==='door')?.markers?.[0]?.at;
   if(door===undefined)throw new Error('Closed King loan requires its admitted doorway');
   return {...base,install:(host,context)=>{

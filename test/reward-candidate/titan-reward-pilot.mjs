@@ -1,5 +1,6 @@
 // Ordinary bow, reins, dodge and blade inputs; no combat state is granted.
 import assert from 'node:assert/strict';
+import { fightFile } from '../../src/generators/haPorts.ts';
 import * as v from 'valibot';
 import { Vector3, PerspectiveCamera } from 'three';
 import { HeadlessCloudBody } from '@wildshard/sdk/internal/engine/game/boss/headlessCloudBody';
@@ -36,8 +37,8 @@ export async function titanBowPilot(product, host, step, goal = 1, continuation)
         base: rows.base
     });
     const data = await readArenaScriptData(product, {
-        fight: 'combat/titan-fight.json',
-        geometry: 'combat/titan-geometry.json'
+        fight: fightFile('combat/titan-fight.json'),
+        geometry: fightFile('combat/titan-geometry.json')
     });
     const forest = v.parse(v.object({ storm: v.object({ world: WeatherWorldSchema }) }), await product.json('world/forest-weather.json'));
     const actualWind = host.adapters.get(forest.storm.world.step);
@@ -285,8 +286,8 @@ export async function titanRidersPilot(product, host, step) {
             ]))
         }), snapshotValue(encounter)).support;
     const arena = await readArenaScriptData(product, {
-        fight: 'combat/titan-fight.json',
-        geometry: 'combat/titan-geometry.json'
+        fight: fightFile('combat/titan-fight.json'),
+        geometry: fightFile('combat/titan-geometry.json')
     });
     const head = new Vector3(), horse = mount.horse ?? (await import('@wildshard/sdk/internal/engine/game/riding/nativeTaming')).nativeTamingOf(host)?.companion;
     assert.ok(horse);

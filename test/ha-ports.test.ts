@@ -59,8 +59,10 @@ afterEach(() => {
 });
 /** lane nalati-ready: `creatures` and `mounts` are in ON; the tests below pin their shipped (off) side through WS_HA_OFF,
  *  and switch on only the one they name, as they did when WS_HA_PORTS switched them. */
-const shipped = (): void => { delete process.env['WS_HA_PORTS']; process.env['WS_HA_OFF'] = 'creatures,mounts'; };
-const switched = (port: 'creatures' | 'mounts'): void => { delete process.env['WS_HA_PORTS']; process.env['WS_HA_OFF'] = port === 'mounts' ? 'creatures' : 'mounts'; };
+// lane f114-nalati2: `encounters` is in ON and drops the `encounter.patrol` host row these tests read creatures' and
+// mounts' effect on, so both sides keep it off (its own on side is enc-home's stands, proven by the build compare).
+const shipped = (): void => { delete process.env['WS_HA_PORTS']; process.env['WS_HA_OFF'] = 'creatures,mounts,encounters'; };
+const switched = (port: 'creatures' | 'mounts'): void => { delete process.env['WS_HA_PORTS']; process.env['WS_HA_OFF'] = port === 'mounts' ? 'creatures,encounters' : 'mounts,encounters'; };
 
 test('panels and king are on; arms waits, which WS_HA_PORTS still switches', () => {
   delete process.env['WS_HA_PORTS'];
