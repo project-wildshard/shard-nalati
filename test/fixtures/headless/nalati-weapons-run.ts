@@ -15,6 +15,7 @@ import {runNativeHeadlessTape,type HeadlessTapeSegment} from '@wildshard/sdk/hea
 import {BladeRowsSchema} from '@wildshard/format/heldMelee';
 import type {HeadlessCommand} from '@wildshard/sdk/headless/host/tickProtocol';
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
+import {nalatiWeaponFile} from '../nalati-held-files';
 
 const input=(actorId:string):HeadlessCommand=>({kind:'script',actorId,value:1});
 const player=(heavy=false,sprint=false):HeadlessCommand=>({kind:'player',moveX:0,moveZ:0,yaw:0,commandVersion:1,
@@ -40,7 +41,7 @@ const mark=(id:string)=>{
 };
 try{
   const mounted=mountedPlayerOf(resident.host);assert.ok(mounted);
-  const blade=v.parse(BladeRowsSchema,await product.json('weapons/sabre.json'));
+  const blade=v.parse(BladeRowsSchema,await product.json(nalatiWeaponFile('weapons/sabre.json')));
   advance(60);const initial=mark('initial');assert.equal(initial.slot,'bow');assert.equal(initial.ammo,3);
   advance(12,()=>[player(true)]);step([]);assert.equal(mark('early-release').shots,initial.shots);
   advance(60);advance(60,()=>[aim(1)]);assert.equal(mark('aim').aimOn,true);

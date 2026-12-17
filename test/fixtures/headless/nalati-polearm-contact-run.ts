@@ -5,13 +5,13 @@ import assert from 'node:assert/strict';
 import * as v from 'valibot';
 import {Vector3} from 'three';
 import {ThrownWeaponProfileSchema} from '@wildshard/format/weaponProfiles';
-import {parseHeldSlots} from '@wildshard/format/heldArms';
 import {nativeGroupCollection} from '@wildshard/sdk/internal/engine/game/shardfile/groupRuntime';
 import {runNativeHeadlessTape} from '@wildshard/sdk/headless/host/headlessTape';
 import type {HeadlessCommand} from '@wildshard/sdk/headless/host/tickProtocol';
 import {earnNalatiPasture} from './nalati-pasture-session';
 import {beginProductSession} from './productSession';
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
+import {nalatiHeldSlots} from '../nalati-held-files';
 
 const mode=process.argv[2];if(mode!=='thrust'&&mode!=='javelin')throw new Error('Unknown fixed native polearm proof');
 const {resident,product,population,checkpoint,checkpointTick}=await earnNalatiPasture([
@@ -19,7 +19,7 @@ const {resident,product,population,checkpoint,checkpointTick}=await earnNalatiPa
 ]);
 let replay:Awaited<ReturnType<Awaited<ReturnType<typeof beginProductSession>>['ready']>>|undefined;
 try{
-  const slots=parseHeldSlots(await product.json('held/slots.json')),slot=slots.slots.find(row=>row.kind==='polearm');assert.ok(slot);
+  const slots=await nalatiHeldSlots(product),slot=slots.slots.find(row=>row.kind==='polearm');assert.ok(slot);
   const item=product.shardfile.items.rows.find(row=>row.id===slot.item);assert.ok(item?.kind==='weapon');
   const thrown=v.parse(ThrownWeaponProfileSchema,item.profile);
   const frames:HeadlessCommand[][]=[];

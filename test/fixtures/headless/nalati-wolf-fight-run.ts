@@ -12,11 +12,12 @@ import type {HeadlessCommand} from '@wildshard/sdk/headless/host/tickProtocol';
 import {beginProductSession} from './productSession';
 import {earnNalatiPasture} from './nalati-pasture-session';
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
+import {nalatiWeaponFile} from '../nalati-held-files';
 
 const {resident,product,population,flock,sheep,originalWolves,checkpoint,checkpointTick}=await earnNalatiPasture();
 let replay:Awaited<ReturnType<Awaited<ReturnType<typeof beginProductSession>>['ready']>>|undefined;
 try{
-  const source=v.parse(HeldBowFileSchema,await product.json('weapons/bow-page.json')),bow=heldBowBase({bow:source.bow,base:source.base});
+  const source=v.parse(HeldBowFileSchema,await product.json(nalatiWeaponFile('weapons/bow-page.json'))),bow=heldBowBase({bow:source.bow,base:source.base});
   const pending=await beginProductSession('nalati-grasslands','nalati-predators',checkpoint);replay=await pending.ready();
   const frames:HeadlessCommand[][]=[],head=new Vector3();
   const step=(commands:readonly HeadlessCommand[]):void=>{frames.push(structuredClone([...commands]));resident.step(commands);};

@@ -636,7 +636,7 @@
         "test/fixtures/headless/nalati-chapter-one-run.ts"
       ],
       "fixturePath": "test/fixtures/headless/nalati-chapter-one-run.ts",
-      "fixtureBlob": "83fc2066732785f91b14572d9813989cd4fcc31a",
+      "fixtureBlob": "d5ba627b6e51db1eb35f8eb80539f487e01c5ea4",
       "changes": "Prototype complete original native journey. Preserve every actual route, allowance, earned continuation, physical input and snapshot assertion. Public defining engine imports and owner-root paths only. No admission/completion credit until full compiler, typed lint and actual runtime pass."
     },
     {
@@ -706,7 +706,7 @@
         "test/fixtures/headless/nalati-polearm-contact-run.ts"
       ],
       "fixturePath": "test/fixtures/headless/nalati-polearm-contact-run.ts",
-      "fixtureBlob": "efed663ae1a1d6ba63665e23c9b3095bdfae2c2c",
+      "fixtureBlob": "fa1e4dbc202e268a257f755df10dba36cc9f0036",
       "changes": "Prototype complete original native journey. Preserve every actual route, allowance, earned continuation, physical input and snapshot assertion. Public defining engine imports and owner-root paths only. No admission/completion credit until full compiler, typed lint and actual runtime pass."
     },
     {
@@ -736,7 +736,7 @@
         "test/fixtures/headless/nalati-mounted-chain-run.ts"
       ],
       "fixturePath": "test/fixtures/headless/nalati-mounted-chain-run.ts",
-      "fixtureBlob": "79a41e1bed137c4021617c96a76339242ed5b3b8",
+      "fixtureBlob": "fc8e99d6abbc2a41f572ada1b0a1fe2927fead37",
       "changes": "Prototype complete original native journey. Preserve every actual route, allowance, earned continuation, physical input and snapshot assertion. Public defining engine imports and owner-root paths only. No admission/completion credit until full compiler, typed lint and actual runtime pass. The mounted pilot turns under braking and takes a tighter follow-up within the existing chain window."
     },
     {
@@ -751,7 +751,7 @@
         "test/fixtures/headless/nalati-mounted-lance-run.ts"
       ],
       "fixturePath": "test/fixtures/headless/nalati-mounted-lance-run.ts",
-      "fixtureBlob": "d7a29ed0776ee9e63fa712dd9f5889f02549202f",
+      "fixtureBlob": "fea9ecede0ae5142539993edcc4d4bca150ecf49",
       "changes": "Prototype complete original native journey. Preserve every actual route, allowance, earned continuation, physical input and snapshot assertion. Public defining engine imports and owner-root paths only. No admission/completion credit until full compiler, typed lint and actual runtime pass."
     },
     {
@@ -784,7 +784,7 @@
         "test/fixtures/headless/nalati-qara-run.ts"
       ],
       "fixturePath": "test/fixtures/headless/nalati-qara-run.ts",
-      "fixtureBlob": "69ebdc664237ad3b72ac2806e86ae1045ddc1997",
+      "fixtureBlob": "a4eac849b2556aaade4766881f4a428e99e801f4",
       "changes": "Prototype complete original native journey. Preserve every actual route, allowance, earned continuation, physical input and snapshot assertion. Public defining engine imports and owner-root paths only. No admission/completion credit until full compiler, typed lint and actual runtime pass."
     },
     {
@@ -814,7 +814,7 @@
         "test/fixtures/headless/nalati-polearm-contact-run.ts"
       ],
       "fixturePath": "test/fixtures/headless/nalati-polearm-contact-run.ts",
-      "fixtureBlob": "efed663ae1a1d6ba63665e23c9b3095bdfae2c2c",
+      "fixtureBlob": "fa1e4dbc202e268a257f755df10dba36cc9f0036",
       "changes": "Prototype complete original native journey. Preserve every actual route, allowance, earned continuation, physical input and snapshot assertion. Public defining engine imports and owner-root paths only. No admission/completion credit until full compiler, typed lint and actual runtime pass."
     },
     {
@@ -871,7 +871,7 @@
         "test/fixtures/headless/nalati-weapons-run.ts"
       ],
       "fixturePath": "test/fixtures/headless/nalati-weapons-run.ts",
-      "fixtureBlob": "fd3eea8568e8ad20f454f602047118dfd287aad2",
+      "fixtureBlob": "01e9458f1fb04208915ed118ac046a1eadb96f08",
       "changes": "Prototype complete original native journey. Preserve every actual route, allowance, earned continuation, physical input and snapshot assertion. Public defining engine imports and owner-root paths only. No admission/completion credit until full compiler, typed lint and actual runtime pass."
     },
     {
@@ -886,7 +886,7 @@
         "test/fixtures/headless/nalati-wolf-fight-run.ts"
       ],
       "fixturePath": "test/fixtures/headless/nalati-wolf-fight-run.ts",
-      "fixtureBlob": "e8f6578d341f912160ad147caf22b25526791635",
+      "fixtureBlob": "405036f855fef5183aa969209251efb303ece812",
       "changes": "Prototype complete original native journey. Preserve every actual route, allowance, earned continuation, physical input and snapshot assertion. Public defining engine imports and owner-root paths only. No admission/completion credit until full compiler, typed lint and actual runtime pass."
     },
     {
@@ -901,7 +901,7 @@
         "test/fixtures/headless/nalati-wolf-howl-run.ts"
       ],
       "fixturePath": "test/fixtures/headless/nalati-wolf-howl-run.ts",
-      "fixtureBlob": "9d2061b1d7452aebdb400ebcc0166fc895bb0db8",
+      "fixtureBlob": "c4549a64c3f4311ab708c3e323b1e8c6237f99ff",
       "changes": "Prototype complete original native journey. Preserve every actual route, allowance, earned continuation, physical input and snapshot assertion. Public defining engine imports and owner-root paths only. No admission/completion credit until full compiler, typed lint and actual runtime pass."
     },
     {
@@ -914,7 +914,7 @@
       ],
       "compilerSupport": [],
       "fixturePath": "test/proof/nalati-grasslands/titanCombat.ts",
-      "fixtureBlob": "7be8ec08a9d3eee86ee8b126b64c098c0a6fe688",
+      "fixtureBlob": "a165b835c9a290e941ddcbed0f70a4e9aa7774d1",
       "changes": "Prototype complete original native journey. Preserve every actual route, allowance, earned continuation, physical input and snapshot assertion. Public defining engine imports and owner-root paths only. No admission/completion credit until full compiler, typed lint and actual runtime pass."
     },
     {
@@ -1160,6 +1160,10 @@
     {
       "targetPath": "test/fixtures/nalati-held-files.json",
       "targetBlob": "dc3a324dfe4c54a5eb3bd16d341232b911c1f19f"
+    },
+    {
+      "targetPath": "test/fixtures/nalati-held-files.ts",
+      "targetBlob": "2bc3cd478c19ff267f9355987c356228735b2126"
     },
     {
       "targetPath": "test/fixtures/nalati-held-loan.ts",
@@ -1691,7 +1695,7 @@
     },
     {
       "targetPath": "test/fixtures/headless/nalati-polearm-contact-run.ts",
-      "targetBlob": "efed663ae1a1d6ba63665e23c9b3095bdfae2c2c"
+      "targetBlob": "fa1e4dbc202e268a257f755df10dba36cc9f0036"
     },
     {
       "targetPath": "test/fixtures/headless/nalati-sabre-contact-run.ts",
@@ -1699,11 +1703,11 @@
     },
     {
       "targetPath": "test/fixtures/headless/nalati-wolf-fight-run.ts",
-      "targetBlob": "e8f6578d341f912160ad147caf22b25526791635"
+      "targetBlob": "405036f855fef5183aa969209251efb303ece812"
     },
     {
       "targetPath": "test/fixtures/headless/nalati-wolf-howl-run.ts",
-      "targetBlob": "9d2061b1d7452aebdb400ebcc0166fc895bb0db8"
+      "targetBlob": "c4549a64c3f4311ab708c3e323b1e8c6237f99ff"
     },
     {
       "targetPath": "test/fixtures/headless/productSession.ts",
@@ -1775,7 +1779,7 @@
     },
     {
       "targetPath": "test/proof/nalati-grasslands/titanCombat.ts",
-      "targetBlob": "7be8ec08a9d3eee86ee8b126b64c098c0a6fe688"
+      "targetBlob": "a165b835c9a290e941ddcbed0f70a4e9aa7774d1"
     },
     {
       "targetPath": "test/fixtures/headless/nalati-kokpar-run.ts",
@@ -1783,11 +1787,11 @@
     },
     {
       "targetPath": "test/fixtures/headless/nalati-mounted-chain-run.ts",
-      "targetBlob": "79a41e1bed137c4021617c96a76339242ed5b3b8"
+      "targetBlob": "fc8e99d6abbc2a41f572ada1b0a1fe2927fead37"
     },
     {
       "targetPath": "test/fixtures/headless/nalati-mounted-lance-run.ts",
-      "targetBlob": "d7a29ed0776ee9e63fa712dd9f5889f02549202f"
+      "targetBlob": "fea9ecede0ae5142539993edcc4d4bca150ecf49"
     },
     {
       "targetPath": "test/fixtures/headless/nalati-patrol-run.ts",
@@ -1795,7 +1799,7 @@
     },
     {
       "targetPath": "test/fixtures/headless/nalati-weapons-run.ts",
-      "targetBlob": "fd3eea8568e8ad20f454f602047118dfd287aad2"
+      "targetBlob": "01e9458f1fb04208915ed118ac046a1eadb96f08"
     },
     {
       "targetPath": "test/proof/nalati-grasslands/verbTape.ts",
@@ -1803,11 +1807,11 @@
     },
     {
       "targetPath": "test/fixtures/headless/nalati-chapter-one-run.ts",
-      "targetBlob": "83fc2066732785f91b14572d9813989cd4fcc31a"
+      "targetBlob": "d5ba627b6e51db1eb35f8eb80539f487e01c5ea4"
     },
     {
       "targetPath": "test/fixtures/headless/nalati-qara-run.ts",
-      "targetBlob": "69ebdc664237ad3b72ac2806e86ae1045ddc1997"
+      "targetBlob": "a4eac849b2556aaade4766881f4a428e99e801f4"
     },
     {
       "targetPath": "test/fixtures/headless/qaraHandoff.ts",
@@ -1954,6 +1958,7 @@
     "test/fixtures/nalati-dressing-scene.ts",
     "test/fixtures/nalati-fabric-world.ts",
     "test/fixtures/nalati-grass-bake.ts",
+    "test/fixtures/nalati-held-files.ts",
     "test/fixtures/nalati-held-loan.ts",
     "test/fixtures/nalati-held-original.ts",
     "test/fixtures/nalati-king-continuation.ts",

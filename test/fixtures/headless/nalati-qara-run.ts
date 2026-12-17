@@ -14,7 +14,6 @@ import {loadRapier} from '@wildshard/sdk/headless/physics/rapier';
 import {canonicalSimDigest} from '@wildshard/sdk/internal/engine/test/simState';
 import {decodeSimSnapshot,snapshotSimHost,serializeSimSnapshot} from '@wildshard/sdk/headless/sim/snapshot';
 import {HeldBowFileSchema} from '@wildshard/format/weaponProfiles';
-import {parseHeldSlots} from '@wildshard/format/heldArms';
 import {heldBowBase} from '@wildshard/sdk/internal/engine/game/weapons/heldBowBase';
 import {bowLaunchSpeed} from '@wildshard/sdk/internal/engine/combat/bowLaw';
 import {runNativeHeadlessTape,type HeadlessTapeObservation} from '@wildshard/sdk/headless/host/headlessTape';
@@ -26,6 +25,7 @@ import {beginProductSession} from './productSession';
 import {checkedReplayPipeline} from '@wildshard/sdk/internal/engine/test/headless/checkedReplayPipeline';
 import {QaraHandoffSchema,checkQaraLedger,qaraWireHash,qaraObservationHash,qaraCommandHash,type QaraHandoff,type QaraPart} from './qaraHandoff';
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
+import {nalatiHeldSlots,nalatiWeaponFile} from '../nalati-held-files';
 
 const [stage,inputPath,outputPath,inputHash]=process.argv.slice(2);
 assert.ok(stage==='night'||stage==='patrol'||stage==='bow'||stage==='victory');assert.ok(inputPath);assert.ok(outputPath);
@@ -82,7 +82,7 @@ try{
   if(stage==='night'){mark('earned-night',host.state.tick);save();}
   else{
   session=await beginProductSession('nalati-grasslands','nalati-qara',checkpoint);
-  const source=v.parse(HeldBowFileSchema,await product.json('weapons/bow-page.json')),bow=heldBowBase({bow:source.bow,base:source.base});
+  const source=v.parse(HeldBowFileSchema,await product.json(nalatiWeaponFile('weapons/bow-page.json'))),bow=heldBowBase({bow:source.bow,base:source.base});
   const head=new Vector3(),observed=['nalati.patrol','nalati.qara','nalati.weapons'];
   const ready=session.ready();
   let final:HeadlessTickCommit|undefined,replayedTicks=0,replayMs=0,captureMs=0;
@@ -194,7 +194,7 @@ try{
   const captain=qara.captain();assert.ok(captain);
   assert.equal(weaponState().bolts,0,'the preceding real fight exhausted the quiver');
   if(captain.alive){
-    const slots=parseHeldSlots(await product.json('held/slots.json')),blade=slots.slots.find(row=>row.kind==='blade');assert.ok(blade);
+    const slots=await nalatiHeldSlots(product),blade=slots.slots.find(row=>row.kind==='blade');assert.ok(blade);
     for(let swaps=0;swaps<slots.registration.length&&weaponState().slot!==blade.id;swaps++)
       await step([...idle,{kind:'script',actorId:'nalati.weapon.swap',value:1}]);
     assert.equal(weaponState().slot,blade.id,'empty arrows require a real weapon swap, not an ammo grant');

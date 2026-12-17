@@ -9,14 +9,19 @@ import { NALATI_PAINTERLY, nalatiGroundColour, nalatiLookStyle, nalatiStyleWithC
 import { nalatiPostLook, nalatiPostRows } from '../src/generators/postRows';
 import oliveColour from '../src/data/oliveColour.json' with { type: 'json' };
 
-const saved = process.env['WS_HA_PORTS'];
-afterEach(() => { if (saved === undefined) delete process.env['WS_HA_PORTS']; else process.env['WS_HA_PORTS'] = saved; });
+const saved = process.env['WS_HA_PORTS'], savedOff = process.env['WS_HA_OFF'];
+afterEach(() => {
+  if (saved === undefined) delete process.env['WS_HA_PORTS']; else process.env['WS_HA_PORTS'] = saved;
+  if (savedOff === undefined) delete process.env['WS_HA_OFF']; else process.env['WS_HA_OFF'] = savedOff;
+});
 
-test('looks is off until the engine that installs the painterly preset is pinned', () => {
+// lane f114-nalati3: on with engine 0.1.152, the render binding naming look/look's rows (haPorts.ts)
+test('looks is on, and WS_HA_OFF turns it off', () => {
   delete process.env['WS_HA_PORTS'];
-  expect(haPort('looks')).toBe(false);
-  process.env['WS_HA_PORTS'] = 'looks';
+  delete process.env['WS_HA_OFF'];
   expect(haPort('looks')).toBe(true);
+  process.env['WS_HA_OFF'] = 'looks';
+  expect(haPort('looks')).toBe(false);
 });
 
 test('the style names the row\'s light as the painterly preset, as the format repair writes it', () => {

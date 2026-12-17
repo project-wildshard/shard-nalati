@@ -16,7 +16,6 @@ import {kingEntryInputs,kingPhaseInputs,kingHomeInputs,kingCheckpointSettleInput
 import {loadRapier} from '@wildshard/sdk/headless/physics/rapier';
 import {outputDescriptor} from '@wildshard/sdk/headless/game/shardfile/outputDescriptor';
 import {parseCarriedQuest} from '@wildshard/format/questSteps';
-import {parseHeldSlots} from '@wildshard/format/heldArms';
 import {HeldBowFileSchema} from '@wildshard/format/weaponProfiles';
 import {heldBowBase} from '@wildshard/sdk/internal/engine/game/weapons/heldBowBase';
 import {decodeSimSnapshot,decodeSimSnapshotBytes,snapshotSimHostBytes,serializeSimSnapshot,type SimSnapshotBytes} from '@wildshard/sdk/headless/sim/snapshot';
@@ -32,6 +31,7 @@ import {packChapterReport,unpackChapterReport} from './chapterReportCodec';
 import {PACKED_CHAPTER_TAMING,unpackChapterTaming} from './chapterObservation';
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
 import {nalatiChapterFile} from '../nalati-chapter-files';
+import {nalatiHeldSlots} from '../nalati-held-files';
 
 const [stage,outputPath,inputPath,inputHash]=process.argv.slice(2);assert.ok(stage==='plains'||stage==='approach'||stage==='bond'||stage==='goat'||stage==='return'||stage==='home'||stage==='carving-road'||stage==='carving-arrival'||stage==='carvings'||stage==='king-entry'||stage==='king-phase-one'||stage==='king-phase-two'||stage==='king-victory'||stage==='king-home');
 const kingStage=stage==='king-entry'||stage==='king-phase-one'||stage==='king-phase-two'||stage==='king-victory'||stage==='king-home';assert.ok(outputPath);
@@ -132,7 +132,7 @@ try{
   let bondTicks=0;
   if(stage==='bond'){assert.ok(inherited?.bondStart!==undefined);bondTicks=host.state.tick-inherited.bondStart;}
   const carvingInputs=async():Promise<Generator<readonly HeadlessCommand[]>>=>{
-    const slots=parseHeldSlots(await product.json('held/slots.json')),slot=slots.slots.find(row=>row.kind==='bow');assert.ok(slot);
+    const slots=await nalatiHeldSlots(product),slot=slots.slots.find(row=>row.kind==='bow');assert.ok(slot);
     const definition=v.parse(HeldBowFileSchema,await product.json(slot.file));
     return chapterCarvingInputs(host,slots,heldBowBase({bow:definition.bow,base:definition.base}));
   };
@@ -140,7 +140,7 @@ try{
     const king=nativeKingOf(host);assert.ok(king);const rows=await readNalatiKingData(product);
     if(stage==='king-entry')return kingEntryInputs(host,king.observe,rows);
     if(stage==='king-home')return kingHomeInputs(host,king.observe,rows);
-    return kingPhaseInputs(host,king.observe,rows,parseHeldSlots(await product.json('held/slots.json')),stage==='king-phase-one'?1:stage==='king-phase-two'?2:'victory');
+    return kingPhaseInputs(host,king.observe,rows,await nalatiHeldSlots(product),stage==='king-phase-one'?1:stage==='king-phase-two'?2:'victory');
   };
   const inputs=stage==='plains'?chapterCampInputs(host,product.shardfile.spawn):stage==='approach'?chapterApproachInputs(host):stage==='bond'?chapterBondInputs(host,bondTicks)
     :stage==='goat'?chapterGoatInputs(host,parseCarriedQuest(await nalatiChapterFile(product,'carried'))):stage==='return'?chapterReturnInputs(host):stage==='home'?chapterHomeInputs(host,true)

@@ -89,8 +89,14 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // Lane f114-nalati, ring 2 on 2af66db: `looks` is off again. The sims are client-blind, and engine 0.1.151's page
 // still reads look/post.json (phone WebKit prepare: "the built shard names no file look/post.json"). It waits for the
 // engine whose page reads the look/look rows.
+// Lane f114-nalati3, sdk 0.10.17 (engine 0.1.152): `looks` and `arms` join. The page never needed a new engine: the
+// manifest's render binding named look/post.json, and discovery's `renderPost` read that file; it now names the look's
+// own rows (`look/look` field `look`, which postGraphLook reads by postLookOf), so the painted world still builds before
+// its world wiring. The arms' held documents carried the old weapons/* JSON Schema under their items/held/<class> names,
+// which format 0.120 registers with its own contract; each now takes its held name's schema (output.ts).
+// An off build (`WS_HA_OFF=looks`) keeps the look/look binding and so draws no page post look; the sims are client-blind.
 const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king', 'titan', 'timed', 'elites',
-  'creatures', 'mounts', 'names', 'debug', 'scenes', 'quests', 'stealth', 'saves', 'encounters']);
+  'creatures', 'mounts', 'names', 'debug', 'scenes', 'quests', 'stealth', 'saves', 'encounters', 'looks', 'arms']);
 const names = (variable: string): string[] => (process.env[variable] ?? '').split(',').map((name): string => name.trim());
 
 // `encounters` (HA18, lane enc-home) was off: the fight hosts' rows (`boss.arena`, `boss.open-arena`, `encounter.patrol`)

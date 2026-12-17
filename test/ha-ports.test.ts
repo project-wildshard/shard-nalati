@@ -64,12 +64,12 @@ afterEach(() => {
 const shipped = (): void => { delete process.env['WS_HA_PORTS']; process.env['WS_HA_OFF'] = 'creatures,mounts,encounters'; };
 const switched = (port: 'creatures' | 'mounts'): void => { delete process.env['WS_HA_PORTS']; process.env['WS_HA_OFF'] = port === 'mounts' ? 'creatures,encounters' : 'mounts,encounters'; };
 
-test('panels and king are on; arms waits, which WS_HA_PORTS still switches', () => {
+test('panels and king are on; arms is on too (lane f114-nalati3), and WS_HA_OFF turns it off', () => {
   delete process.env['WS_HA_PORTS'];
-  for (const port of ['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king'] as const) expect(haPort(port)).toBe(true);
+  delete process.env['WS_HA_OFF'];
+  for (const port of ['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king', 'arms'] as const) expect(haPort(port)).toBe(true);
+  process.env['WS_HA_OFF'] = 'arms';
   expect(haPort('arms')).toBe(false);
-  process.env['WS_HA_PORTS'] = 'arms';
-  expect(haPort('arms')).toBe(true);
 });
 
 test('HA18: titan is on beside king (sdk 0.10.15, lane f114)', () => {
@@ -251,12 +251,14 @@ test('HA14: the arms switch writes the slots document as items.arms over held do
   // the frozen program in the data is a whole return script, enough for the rows (the build swaps in its own)
   const program = (mountedLoadout.upgrades[0]?.power?.rows as { program: unknown } | undefined)?.program;
   const kokpar = { program } as Parameters<typeof nalatiItems>[0];
+  // lane f114-nalati3: arms is in ON, so its shipped-before side is WS_HA_OFF's
   delete process.env['WS_HA_PORTS'];
+  process.env['WS_HA_OFF'] = 'arms';
   expect(haPort('arms')).toBe(false);
   expect(nalatiItems(kokpar)).toEqual(items);
   expect(heldName('weapons/sabre.json')).toBe('weapons/sabre.json');
   const off = nalatiHeldSlots(kokpar);
-  process.env['WS_HA_PORTS'] = 'arms';
+  delete process.env['WS_HA_OFF'];
   const on = nalatiHeldSlots(kokpar), declared = parseItems(nalatiItems(kokpar)), arms = declared.arms;
   // each slot keeps its id, item and kind; only its document's name moves, under its own class
   expect(on.slots.map(row => [row.id, row.item, row.kind])).toEqual(off.slots.map(row => [row.id, row.item, row.kind]));

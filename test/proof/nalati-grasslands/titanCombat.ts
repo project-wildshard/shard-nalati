@@ -16,10 +16,10 @@ import {readArenaScriptData} from '@wildshard/sdk/internal/engine/game/boss/open
 import type {SimHost} from '@wildshard/sdk/internal/engine/sim';
 import type {ShardFolder} from '@wildshard/sdk/internal/engine/game/shardfile/shardFolder';
 import type {HeadlessCommand} from '@wildshard/sdk/headless/host/tickProtocol';
-import {parseHeldSlots} from '@wildshard/format/heldArms';
 import {nalatiPatrolOf} from '../../fixtures/nalati-patrol-native';
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
 import {fightFile} from '../../../src/generators/haPorts';
+import {nalatiHeldSlots,nalatiWeaponFile} from '../../fixtures/nalati-held-files';
 
 function snapshotValue(owner:{readonly snapshot:()=>unknown}):unknown{
  const wire=owner.snapshot();assert.equal(typeof wire,'string');if(typeof wire!=='string')throw new Error('Missing native combat continuation');
@@ -36,7 +36,7 @@ export async function titanBowPilot(product:ShardFolder,host:SimHost,step:(comma
   assert.ok(tick===undefined||Number.isSafeInteger(tick)&&tick>=1&&tick<=9600,'the shared pilot bound must not restart');}
  const phaseHorse=goal===2?mount.horse:null;
  if(goal===2&&mount.mounted)await step([{kind:'script',actorId:'nalati.companion.use',value:1}]);
- const rows=v.parse(HeldBowFileSchema,await product.json('weapons/bow-page.json')),bow=heldBowBase({bow:rows.bow,base:rows.base});
+ const rows=v.parse(HeldBowFileSchema,await product.json(nalatiWeaponFile('weapons/bow-page.json'))),bow=heldBowBase({bow:rows.bow,base:rows.base});
  const data=await readArenaScriptData(product,{fight:fightFile('combat/titan-fight.json'),geometry:fightFile('combat/titan-geometry.json')});
  const assembly=await nalatiNativeAssembly();
  const weather=v.parse(WeatherWorldSchema,assembly.constants.nativeWeather),actualWind=host.adapters.get(weather.step);assert.ok(actualWind);
@@ -131,7 +131,7 @@ export async function titanBowPilot(product:ShardFolder,host:SimHost,step:(comma
 
 export async function titanRidersPilot(product:ShardFolder,host:SimHost,step:(commands:readonly HeadlessCommand[])=>Promise<void>,borrowedHorseId?:string):Promise<void>{
  const titan=nalatiTitanOf(host),mount=mountedPlayerOf(host),patrol=nalatiPatrolOf(host);assert.ok(titan);assert.ok(mount);assert.ok(patrol);
- const slots=parseHeldSlots(await product.json('held/slots.json')),blade=slots.slots.find(row=>row.kind==='blade');assert.ok(blade);
+ const slots=await nalatiHeldSlots(product),blade=slots.slots.find(row=>row.kind==='blade');assert.ok(blade);
  const equipment=host.adapters.get('nalati.weapons');assert.ok(equipment);
  const weapon=()=>v.parse(v.object({slot:v.string(),blade:v.object({contacts:v.number()})}),snapshotValue(equipment));
  // HA18: the live support riders' ids, from the old fight's readout or the brain's adds (nalatiTitanOf reads either)

@@ -13,6 +13,7 @@ import {beginProductSession} from './productSession';
 import {checkedReplayPipeline} from '@wildshard/sdk/internal/engine/test/headless/checkedReplayPipeline';
 import {earnNalatiMountedRaid} from './nalati-mounted-raid';
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
+import {nalatiWeaponFile} from '../nalati-held-files';
 
 const State=v.object({passes:v.number(),moves:v.array(v.string()),pass:v.object({passChain:v.number(),chainT:v.number()}),
   blade:v.object({contacts:v.number(),struck:v.array(v.string())})});
@@ -21,7 +22,7 @@ let replay:Awaited<ReturnType<Awaited<ReturnType<typeof beginProductSession>>['r
 let stopReplay:(()=>Promise<void>)|undefined;
 try{
   const host=resident.host;
-  const blade=v.parse(BladeRowsSchema,await product.json('weapons/sabre.json'));
+  const blade=v.parse(BladeRowsSchema,await product.json(nalatiWeaponFile('weapons/sabre.json')));
   const item=product.shardfile.items.rows.find(row=>row.id==='weapon.sabre');assert.equal(item?.kind,'weapon');
   if(item?.kind!=='weapon')throw new Error('Missing actual mounted sabre profile');
   const profile=v.parse(MeleeWeaponProfileSchema,item.profile),passes=[blade.moves.passes.left,blade.moves.passes.right];

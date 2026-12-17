@@ -1,6 +1,8 @@
 // Ordinary bow, reins, dodge and blade inputs; no combat state is granted.
 import assert from 'node:assert/strict';
 import { fightFile } from '../../src/generators/haPorts.ts';
+import { heldName } from '../../src/generators/heldArms.ts';
+import { readHeldSlots } from '@wildshard/sdk/internal/engine/game/shardfile/armsSlots';
 import * as v from 'valibot';
 import { Vector3, PerspectiveCamera } from 'three';
 import { HeadlessCloudBody } from '@wildshard/sdk/internal/engine/game/boss/headlessCloudBody';
@@ -13,7 +15,6 @@ import { Wind } from '@wildshard/sdk/internal/engine/world/steppeWind';
 import { mountedPlayerOf } from '@wildshard/sdk/internal/engine/game/riding/native';
 import { openArenaOf as nalatiTitanOf } from '@wildshard/sdk/internal/engine/game/boss/openArenaNative';
 import { readArenaScriptData } from '@wildshard/sdk/internal/engine/game/boss/openArenaFight';
-import { parseHeldSlots } from '@wildshard/format/heldArms';
 import { patrolOf as nalatiPatrolOf } from '@wildshard/sdk/internal/engine/game/boss/patrolNative';
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
 function snapshotValue(owner) {
@@ -32,7 +33,7 @@ export async function titanBowPilot(product, host, step, goal = 1, continuation)
         const tick = continuation.cursor?.tick;
         assert.ok(tick === undefined || Number.isSafeInteger(tick) && tick >= 1 && tick <= 9600, 'the shared pilot bound must not restart');
     }
-    const rows = v.parse(HeldBowFileSchema, await product.json('weapons/bow-page.json')), bow = heldBowBase({
+    const rows = v.parse(HeldBowFileSchema, await product.json(heldName('weapons/bow-page.json'))), bow = heldBowBase({
         bow: rows.bow,
         base: rows.base
     });
@@ -268,7 +269,7 @@ export async function titanRidersPilot(product, host, step) {
     assert.ok(titan);
     assert.ok(mount);
     assert.ok(patrol);
-    const slots = parseHeldSlots(await product.json('held/slots.json')), blade = slots.slots.find((row)=>row.kind === 'blade');
+    const slots = await readHeldSlots(product, 'held/slots.json'), blade = slots.slots.find((row)=>row.kind === 'blade');
     assert.ok(blade);
     const equipment = host.adapters.get('nalati.weapons'), encounter = host.adapters.get('nalati.titan');
     assert.ok(equipment);

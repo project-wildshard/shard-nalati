@@ -13,13 +13,14 @@ import type {HeadlessCommand,HeadlessEffect} from '@wildshard/sdk/headless/host/
 import {earnNalatiPasture} from './nalati-pasture-session';
 import {beginProductSession} from './productSession';
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
+import {nalatiWeaponFile} from '../nalati-held-files';
 
 const {resident,product,population,flock,sheep,checkpoint,checkpointTick,arrivalTick}=await earnNalatiPasture([
   {x:-135,z:214},{x:-157,z:212,jump:true,jumpAt:7},{x:-175,z:206},
 ]);
 let replay:Awaited<ReturnType<Awaited<ReturnType<typeof beginProductSession>>['ready']>>|undefined;
 try{
-  const definition=v.parse(HeldBowFileSchema,await product.json('weapons/bow-page.json')),bow=heldBowBase({bow:definition.bow,base:definition.base});
+  const definition=v.parse(HeldBowFileSchema,await product.json(nalatiWeaponFile('weapons/bow-page.json'))),bow=heldBowBase({bow:definition.bow,base:definition.base});
   const pending=await beginProductSession('nalati-grasslands','nalati-predators',checkpoint);replay=await pending.ready();
   const frames:HeadlessCommand[][]=[],effects:HeadlessEffect[]=[],head=new Vector3();
   const step=(commands:readonly HeadlessCommand[]):void=>{

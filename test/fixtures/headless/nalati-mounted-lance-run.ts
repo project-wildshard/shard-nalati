@@ -6,13 +6,13 @@ import {Vector3} from 'three';
 import * as v from 'valibot';
 import {decodeSimSnapshot,snapshotSimHost,serializeSimSnapshot} from '@wildshard/sdk/headless/sim/snapshot';
 import {canonicalSimDigest} from '@wildshard/sdk/internal/engine/test/simState';
-import {parseHeldSlots} from '@wildshard/format/heldArms';
 import {PolearmRowsSchema} from '@wildshard/format/heldMelee';
 import type {HeadlessCommand,HeadlessEffect,HeadlessTapePartReport} from '@wildshard/sdk/headless/host/tickProtocol';
 import {beginProductSession} from './productSession';
 import {checkedReplayPipeline} from '@wildshard/sdk/internal/engine/test/headless/checkedReplayPipeline';
 import {earnNalatiMountedRaid} from './nalati-mounted-raid';
 import { leadPlayer } from '@wildshard/sdk/internal/engine/sim/leadPlayer';
+import {nalatiHeldSlots} from '../nalati-held-files';
 
 const State=v.object({slot:v.string(),thrusts:v.number(),throws:v.number(),ammo:v.number(),
   polearm:v.object({lanceActive:v.boolean(),rehit:v.array(v.tuple([v.string(),v.number()]))})});
@@ -21,7 +21,7 @@ const {resident,product,mount,pack,ridden,riddenHealth,move,reins}=await earnNal
 let replay:Awaited<ReturnType<Awaited<ReturnType<typeof beginProductSession>>['ready']>>|undefined;
 let stopReplay:(()=>Promise<void>)|undefined;
 try{
-  const host=resident.host,slots=parseHeldSlots(await product.json('held/slots.json'));
+  const host=resident.host,slots=await nalatiHeldSlots(product);
   const slot=slots.slots.find(row=>row.kind==='polearm');assert.ok(slot);assert.equal(slot.kind,'polearm');
   if(slot.kind!=='polearm')throw new Error('Missing actual mounted spear');
   const spear=v.parse(PolearmRowsSchema,await product.json(slot.file));
