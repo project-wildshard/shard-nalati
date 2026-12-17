@@ -56,3 +56,11 @@ On bce7c21 the same run took 15.8 s. Not `encounters`: the fixture
 against the scratch off and on builds, back to back, ran 3.3 s per
 6,000 ticks each. The runner on 0.10.17 was slower (6.3 s per 6,000).
 The other candidate runs have 150 to 175 s; this one now has 120 s.
+
+## 0.0.28 for production
+
+Staging took 0.0.27, and the catalogue refuses a version it holds, so
+production takes the next patch, as round 1 did: package.json and
+src/shard.json at 0.0.28, the hero re-stamped (same built world),
+`wildshard check` passes. Committed from a clean clone of ed99f2b, so
+round 3's uncommitted switches in the shared checkout stay out of it.
