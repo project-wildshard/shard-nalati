@@ -55,3 +55,10 @@ fixtures that read `held/slots.json` or a `weapons/*` file by name read
 through `test/fixtures/nalati-held-files.ts` (the engine's own
 `readHeldSlots`, and `heldName`), as do the Titan proof and the reward
 pilot; ports re-pinned.
+
+## 0.0.29 for staging
+
+package.json and src/shard.json at 0.0.29 (production holds 0.0.28,
+round 2). `wildshard check` passes and re-stamps the hero: curated art
+unchanged, content moved. Play did not change (the compares above), so
+the proof tape stays.

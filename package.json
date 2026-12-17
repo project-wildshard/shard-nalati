@@ -1,6 +1,6 @@
 {
   "name": "@wildshard/shard-nalati",
-  "version": "0.0.28",
+  "version": "0.0.29",
   "private": true,
   "description": "Nalati Grasslands: a Wildshard shard.",
   "type": "module",
