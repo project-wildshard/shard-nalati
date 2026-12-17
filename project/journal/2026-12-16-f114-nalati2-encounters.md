@@ -47,3 +47,12 @@ r26). `wildshard check` on the encounters tree passes and re-stamps
 the hero: curated art unchanged, content moved; this sdk's stamp no
 longer writes a `look` hash (looks is off). Play did not change (the
 off/on proofs above), so the proof tape stays.
+
+## The night patrol's 30 s
+
+ci 50006320414 on 2a61152: CI21's nalati-patrol-verbs timed out at
+30 s, still waiting for natural night at tick 24,000 (night is 24,558).
+On bce7c21 the same run took 15.8 s. Not `encounters`: the fixture
+against the scratch off and on builds, back to back, ran 3.3 s per
+6,000 ticks each. The runner on 0.10.17 was slower (6.3 s per 6,000).
+The other candidate runs have 150 to 175 s; this one now has 120 s.

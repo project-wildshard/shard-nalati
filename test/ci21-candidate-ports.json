@@ -758,7 +758,7 @@
       "sourcePath": "test/nalati-patrol-verbs.test.ts",
       "sourceBlob": "1c9252eafaa58b7671ddeaa3a0e07e99d0b3b077",
       "targetPath": "test/ci21-candidate/nalati-patrol-verbs.test.ts",
-      "targetBlob": "9e8b9cff1c86cae448994126d88f4807726f6e71",
+      "targetBlob": "bd54a4179d510e15e027ed794c8aad051703f5fb",
       "originalTests": [
         "Nalati night riders appear naturally and retain an unearned captain gate after native restore"
       ],
