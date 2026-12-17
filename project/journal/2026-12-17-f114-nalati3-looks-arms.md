@@ -62,3 +62,9 @@ package.json and src/shard.json at 0.0.29 (production holds 0.0.28,
 round 2). `wildshard check` passes and re-stamps the hero: curated art
 unchanged, content moved. Play did not change (the compares above), so
 the proof tape stays.
+
+## 0.0.30 for production
+
+The catalogue holds 0.0.29 on staging, so production takes 0.0.30.
+`wildshard check` passes and re-stamps the hero again (curated art
+unchanged); nothing else moves.
