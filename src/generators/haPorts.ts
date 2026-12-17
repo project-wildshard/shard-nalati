@@ -84,8 +84,11 @@ export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | '
 // `state.records` row (format 0.118) with the same saved-record policy in it, so the same `state/state` fields and every
 // old save loads as it did (savedRecords.ts). It needs an engine that reads `state.records` (plan/ha21).
 // Lane f114-nalati: `stealth` and `saves` join on engine 0.1.151, which reads `play.entry` and `state.records`.
+// Lane f114-nalati, ring 2 on 2af66db: `looks` is off again. The sims are client-blind, and engine 0.1.151's page
+// still reads look/post.json (phone WebKit prepare: "the built shard names no file look/post.json"). It waits for the
+// engine whose page reads the look/look rows.
 const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king', 'titan', 'timed', 'elites',
-  'creatures', 'mounts', 'names', 'debug', 'scenes', 'looks', 'quests', 'stealth', 'saves']);
+  'creatures', 'mounts', 'names', 'debug', 'scenes', 'quests', 'stealth', 'saves']);
 const names = (variable: string): string[] => (process.env[variable] ?? '').split(',').map((name): string => name.trim());
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
