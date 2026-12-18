@@ -15,6 +15,7 @@ import { nalatiRidingPopulation, type NalatiRidingPrograms } from './ridingRows.
 import type { NalatiTitanProgram } from './stormTitanRows.mjs';
 import { NALATI_ENVIRONMENT } from './grassEnvironment';
 import { fightFile, haPort } from './haPorts';
+import { nalatiPatrolPage } from './patrolPage';
 import { creatureBookName, populationNames } from './speciesSim';
 import { EAGLE_ROCK } from './layout';
 
@@ -165,7 +166,9 @@ export function nalatiFightStands(pasture: NalatiTitanProgram, admission: Nalati
     const at = FIGHT_STANDS[row.host]; if (at === undefined) return [];
     const { host: _host, ...fields } = row, owner = 'id' in row ? row.id : undefined;
     const entry = NALATI_ARENA_ENTRIES.find(page => page.owner === owner), { kind: _kind, owner: _owner, ...page } = entry ?? {};
-    return [[at[1], { kind: at[0], ...fields, ...entry === undefined ? {} : { page } }] as const];
+    // HOST-AUDIT HA18 (lane nalati-r4, `pages` on): the night patrol's stand carries the night's and the elites' page
+    const night = row.host === 'encounter.patrol' && 'rows' in row && typeof row.rows === 'string' ? nalatiPatrolPage(row.rows) : undefined;
+    return [[at[1], { kind: at[0], ...fields, ...entry === undefined ? {} : { page }, ...night === undefined ? {} : { page: night } }] as const];
   }));
 }
 
