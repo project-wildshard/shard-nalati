@@ -71,3 +71,9 @@ creature-files fixture calls the two-argument `readSpeciesProgram`.
 Three CI21 port pins rebound. Locally the candidate suite fails the
 same product-reading cases on main as here (it needs CI's sealed
 product); the held cases pass.
+
+## 0.0.31 for staging
+
+package.json and src/shard.json at 0.0.31 (production holds 0.0.30,
+round 3). `wildshard check` passes and re-stamps the hero (curated art
+unchanged). Play did not change, so the proof tape stays.
