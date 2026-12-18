@@ -1,6 +1,8 @@
 import { bootFilePolicy as filePolicy, sharedBootTextures, type BootSources as ChunkFiles, type BootTier as Tier, type BootTextures as TexMode } from '@wildshard/dev/bootInventory';
-import { GPU_FILES } from '../ktx2.generated';
 import declared from '../data/bootAssets.json' with { type: 'json' };
+
+/** SF6 (J525): no hand-made KTX2; the cook makes every KTX2 from the images and names it in its own table. */
+const GPU_FILES: { readonly phone: Readonly<Record<string, string>>; readonly desktop: Readonly<Record<string, string>> } = { phone: {}, desktop: {} };
 
 /** S4 on Nalati: the phone's ASTC 6×6 aliases over the table; a desktop is never overlaid. */
 type Aliases = Readonly<Record<string, string>>;

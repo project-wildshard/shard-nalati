@@ -20,7 +20,7 @@ Golden King in his kurgan and the Storm Titan. Third card on the title deck.
 | `tiers` | the composer's MSAA: phone 2, desktop 4 |
 | `hud` | the minimap's day badge |
 | `debugOptions` | the engine rows `clockSpeed`, `balbals`, `ghosts` |
-| `assetGlobs`, `ktx2` | `src/static/assets/nalati-grasslands/**` and its music, SFX and title folders; `ktx2.generated.ts` is empty, since the cook makes every KTX2 (SF6, J525) |
+| `assetGlobs`, `ktx2` | `src/static/assets/nalati-grasslands/**` and its music, SFX and title folders; the cook makes every KTX2 (SF6, J525), so `bootFiles.ts` holds no table |
 
 ## Its custom code, and why
 

@@ -31,3 +31,11 @@ reader): port 3,180 ticks identical (3 blows); ride 13,736 identical,
 4 blows 114 damage, r31's saves at breaking 250 and ride 300 restore
 identical; argymaq 41,500 identical, 23 blows 608 damage, saves 250 and
 700 identical.
+
+## sdk 0.12.0
+
+The upgrade (format 0.122.3, engine 0.1.155) brought one new refusal:
+lint's no-generated-import on `bootFiles.ts` reading `ktx2.generated.ts`.
+That table has been empty since SF6 (the cook makes every KTX2) and no
+script writes it any more, so `bootFiles.ts` holds the empty table and
+the generated file is gone. `wildshard check` passes.

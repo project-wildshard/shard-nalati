@@ -63,7 +63,7 @@ repo's one `src/shards/<slug>/`).
 
 | # | Step | Command | Today |
 |---|---|---|---|
-| 1 | Start | `wildshard new my-shard` | Works, and prints the folder it made and what to run next. Run as `npx @wildshard/cli new my-shard` (wildshard.io's first step) it also installs the project and names the shard `my-shard-` and four letters or digits, so everyone's `my-shard` is their own slug; `npx @wildshard/cli <verb>` then runs the project's own copy. Writes a shard repo in `my-shard/`: Mossgate Hollow as one three.js scene module (`src/generators/world.ts`; its braziers, gates, lever, chest, rack and lift in `src/generators/play.ts`; its quests and two talks in `src/generators/quests.ts` and `gameplay.ts`; its proof tape `src/proof.json`; `pnpm watch` shows each save; section 2b) as its shard source at `src/`, plus `package.json`, `tsconfig.json`, `.gitignore`, `.npmrc`, a README, this guide, the four `wildshard` skills and the agent files (`AGENTS.md`, `CLAUDE.md`, `.agents/skills/`) |
+| 1 | Start | `wildshard new my-shard` | Works, and prints the folder it made and what to run next. Run as `npx @wildshard/cli new my-shard` (wildshard.io's first step) it also installs the project and names the shard `my-shard-` and four letters or digits, so everyone's `my-shard` is their own slug; `npx @wildshard/cli <verb>` then runs the project's own copy. Writes a shard repo in `my-shard/`: the starter template as one three.js scene module (`src/generators/world.ts`; its braziers, gates, lever, chest, rack and lift in `src/generators/play.ts`; its quests and two talks in `src/generators/quests.ts` and `gameplay.ts`; its proof tape `src/proof.json`; `pnpm watch` shows each save; section 2b) as its shard source at `src/`, plus `package.json`, `tsconfig.json`, `.gitignore`, `.npmrc`, a README, this guide, the four `wildshard` skills and the agent files (`AGENTS.md`, `CLAUDE.md`, `.agents/skills/`) |
 | 2 | Walk it | `wildshard dev .` | Works. The first run fetches engine's dev client once. See "Walking your shard" below |
 | 3 | Check | `wildshard check .` | Works: lint, build, validate, prove and the report card, one verdict |
 | 4 | Hero | `wildshard hero . --base <url>` | Works, with `wildshard dev .` running: `<url>` is the one it prints. `wildshard upload` captures it for you when it needs one. See "The hero" below |
@@ -81,7 +81,7 @@ with `rule`, `fix` and `guide`) for agents and scripts.
 
 | Verb | What it is for |
 |---|---|
-| `wildshard new <dir> [slug] [--template scene] [--empty]` | Start a shard repo in a folder that does not exist yet, its shard source at `src/`. The slug is the folder's name unless you give one. It copies Mossgate Hollow as one three.js scene module (`--template scene`, the default: `src/generators/world.ts` is the world, `play.ts` what the player uses in it, `quests.ts` and `gameplay.ts` its quests, talks and rack, `src/proof.json` the tape `check` plays, and `wildshard watch .` shows each save); any other template refuses before writing, and `--template sdk` and `--template blender` are retired (below). `--empty` writes a bare scene instead of the reference world: `src/generators/world.ts` with a blue sky, flat green ground, a hemisphere light, a sun and the spawn |
+| `wildshard new <dir> [slug] [--template scene] [--empty]` | Start a shard repo in a folder that does not exist yet, its shard source at `src/`. The slug is the folder's name unless you give one. It copies the starter template as one three.js scene module (`--template scene`, the default: `src/generators/world.ts` is the world, `play.ts` what the player uses in it, `quests.ts` and `gameplay.ts` its quests, talks and rack, `src/proof.json` the tape `check` plays, and `wildshard watch .` shows each save); any other template refuses before writing, and `--template sdk` and `--template blender` are retired (below). `--empty` writes a bare scene instead of the reference world: `src/generators/world.ts` with a blue sky, flat green ground, a hemisphere light, a sun and the spawn |
 | `wildshard update [dir] [--guide <path>] [--pins[=<version>]]` | Rewrite this guide (at `--guide`'s path, which `package.json` remembers) and the four `wildshard` skills from the installed sdk. `--pins` first moves the repo to a newer sdk release (npm's latest, or `--pins=<version>`), installs it and applies its codemods, and runs `check` after (section 7) |
 | `wildshard dev <source>` | Serve the shard source on localhost and rebuild on every save (section 4). The first run fetches engine's dev client once ("Walking your shard") |
 | `wildshard watch <source>` | For a shard written as a three.js scene (`@wildshard/sdk/scene/shard`): serve it once, then swap each edited part into the running page in about a second, no reload. A look, ground or spawn edit still reloads. A repo `new` made runs it as `pnpm watch` |
@@ -445,8 +445,8 @@ follow the host's own inputs, in their declared order), `events()`, `eventType(i
 events, `effect(op, a, b, c, d)` writes one effect (`effect(5, field, value, 0, 0)` sets a shared field), `query(kind,
 …)` asks its host and `reply(i)` reads the answer, and `state(i)` and `setState(i, value)` keep 16 numbers between
 calls. A generator compiles it with `ctx.compileNumericScript(name, sources)` and declares the module in `sim/modules`.
-Pastel Plain's `behaviour/door.as` and `generators/behaviour.ts` in the sdk are the example. `compileScript` builds
-ABI v2 only: ABI v0's prelude (`./wildshard`, `on_tick`, `begin()`) and ABI v1 were deleted (WASM-HOST H13, H26).
+`compileScript` builds ABI v2 only: ABI v0's prelude (`./wildshard`, `on_tick`, `begin()`) and ABI v1 were
+deleted (WASM-HOST H13, H26).
 
 **Repo layout.** A repo with one shard keeps its shard source at `src/` (`src/shard.config.ts`,
 `src/data/`, ...); a repo with several keeps `src/shards/<slug>/`. Commands take the repo (`.`) and find the shard
@@ -492,20 +492,20 @@ scripts) and [`PLATFORM-FILE-FAMILIES.md`](https://github.com/project-wildshard/
 
 ## 2b. A scene shard
 
-A shard can also be one three.js scene, written in TypeScript: `wildshard new my-shard` makes one (Mossgate Hollow,
-under your slug, the starter). It is the same shard format as section 2; only the source is shorter. It needs no
+A shard can also be one three.js scene, written in TypeScript: `wildshard new my-shard` makes one (the starter
+template, under your slug). It is the same shard format as section 2; only the source is shorter. It needs no
 `data/card.json` and no `data/` rows: `defineShard` takes the slug and name, the scene builds the world, and build
 writes the rest. `wildshard check .` builds it, `wildshard watch .` shows each saved edit in a running page, and
 `wildshard synth` is not for it (synth takes the older scene form only).
 
-**Mossgate's files: a file per region, a section per mechanic (MZ25).** The starter is a whole zone, and each file is
+**The starter's files: a file per region, a section per mechanic (MZ25).** The starter is a whole zone, and each file is
 under 400 lines, so a region or a mechanic is one file to read and one to change:
 
 | File | What it holds |
 |---|---|
 | `generators/layout.ts` | The cell map: the six regions round the yard, the twelve places, the entry roads and the paths |
 | `generators/ground.ts`, `hollow.ts` | The ground over the 500 m cell, each region's relief and tint; the yard's `LAYOUT` and the pond's shape |
-| `generators/world.ts` | The scene's order: the light, the ground and every yard part (`buildMossgate`) |
+| `generators/world.ts` | The scene's order: the light, the ground and every yard part |
 | `generators/kit.ts` | Shared materials and builders: blocks, moss caps, drapes, ivy, lanterns, halos, colliders, stencils |
 | `generators/yard.ts`, `garden.ts` | The Hollow yard: walls, paths, braziers, hut, crate, signpost, moss gate, the Lamplighter; the pond, trees, boulders, ferns, grass, fireflies |
 | `generators/meadow.ts`, `thicket.ts`, `bog.ts`, `quarry.ts`, `ridge.ts`, `downs.ts`, `ring.ts` | One region each: Mossling Meadow, Greyback's Thicket, the Bog, the Old Quarry, Lookout Ridge, the Barrow Downs and its ring |
@@ -571,7 +571,7 @@ side, as `h = lerp(h, 0, smooth(186, 197, r) * (1 - smooth(9, 18, Math.min(Math.
 | `world.vehicle(kind, build, { speed, ... })`, `world.dock(id, object, { kind, per?, respawn? })` | A vehicle kind players get into, drive and leave, and where one stands (format `world/vehicles`); see *Vehicles* below. `world.part`'s old `vehicle` option is refused |
 | `world.pickup(id, at, { label, radius, item: { id: 'tool.<name>', name, colour?, intensity?, fuelSeconds? }, flag? })` | A lantern on a stand: using its prompt puts the tool in the player's kit lit and full, and raises `flag`; a later use refills it. The sdk writes the tool, the take and the fields that show its light. Two pickups may hand over one tool (same options). Needs an engine with SHARD-SOURCE SS-GF1a1a |
 | `world.detail(id, instancedMesh, { cell, radius })` | Grass and small clutter the engine scatters near the camera |
-| `world.music({ day, night?, boss? })`, `world.ambience({ winds })` | The shard's score from the engine's own piano slots (`title`, `island`, `pine`; no audio bytes), by day, by night and while a boss fights, and a synth wind bed; either ends the scene's default silence, so quest steps are heard (format `audio`) |
+| `world.music({ day, night?, boss? })`, `world.ambience({ winds })` | The shard's score from the engine's own piano slots (`title` and the two theme slots the starter's `world.ts` plays; no audio bytes), by day, by night and while a boss fights, and a synth wind bed; either ends the scene's default silence, so quest steps are heard (format `audio`) |
 | `world.spawnAt(id, object, { species, variant, brain, strike, seed, scale, rank?, count?, when? })` | A creature spawn row (`creatures.spawns`) at `object`'s world position, facing its +z; a boss is a spawn its encounter names by `id` |
 | `world.days({ id, units, start, schedule, sun, fixed, presets, mode?, rate?, times?, sky? })` | The shard's one day clock and sky (`world/days`; HOST-AUDIT HA6): `mode` `running`, `fixed` or `scripted`, `rate`, named `times` and the `sky` dome and keys. Once |
 | `world.waypoint(id, object, { kind, radius?, network?, unlock?, encounter?, label? })` | A post at `object`'s world position and heading (`world/waypoints`; HA29): a `respawn` post, a `checkpoint` reaching `radius` makes the player's respawn, a `travel` post in a `network`. `world.spawn` is always the start post `start`; every build writes it, posts or none |
@@ -590,7 +590,7 @@ From `@wildshard/sdk/scene/author`: `solid` (collides), `paint` (a texture from 
 surface), and `animate` with `flicker`, `pulse`, `drift`, `rise`, `sway` and `uvScroll`.
 
 **Vehicles.** A vehicle is a *kind* (`world.vehicle`) and the *docks* it stands at (`world.dock`), written as the
-shard's `world/vehicles` section (MIRROR-SALT-ZONE MSZ1 to MSZ5; `src/shards/vehicles/` is the worked example).
+shard's `world/vehicles` section (vehicle-zone plan MSZ1 to MSZ5; `src/shards/vehicles/` is the worked example).
 
 ```ts
 import * as THREE from 'three';
@@ -659,7 +659,7 @@ eight players and their button presses), and cap its length with `export const b
 compiles it. The starter's Barrow Warden is the worked example: `generators/fights.ts` and `behaviour/warden.as`. A
 script that moves its actor (burrow, relocate, surface, leap) declares those moves as `moves` (`actors/moves` rows) and
 the spots they land on as `spots` (`world/targets` spots, `{ id, at: [x, y, z], yaw }`), beside `decisions` in the same
-options; Brasscap's Dust Wyrm is the worked example.
+options; the hand-written seed's Dust Wyrm is the worked example.
 
 **A creature, from rows to a kill.** A scene shard's creature is one `world.creature` call (its body, skin, species
 row, look row and the strike rows its abilities name) and a `world.spawnAt` per creature. Jackal
@@ -1137,7 +1137,7 @@ an existing folder.
 
 #### new-template
 
-`--template` names `scene` (Mossgate Hollow as one three.js scene module, the default: `src/generators/world.ts` builds
+`--template` names `scene` (the starter template as one three.js scene module, the default: `src/generators/world.ts` builds
 the whole world, and `wildshard watch .` draws each save in a running page). Any other name refuses before `new` writes
 anything. `--template sdk` is retired (the legacy Template is gone) and `--template blender` too: a shard is
 TypeScript three.js scene source, and Blender makes the `.glb` models it loads (section 2). Leave the flag out or pass
@@ -2005,104 +2005,6 @@ guide there instead of at the root and records the path in
 
 ### Migrations
 
-#### migrate-0-5-0
-
-Shard assets move from `public/` into `src/static/`. A file the shard
-mounts as `/<path>` now lives at `<source>/static/<path>`
-(`src/static/...`, or `src/shards/<slug>/static/...` in a multi-shard
-repo). Nothing is renamed: every name the shard mounts stays the same,
-so its files come out byte-identical. The migration:
-
-- moves `<source>/assets/public/` to `<source>/static/assets/<slug>/`
-  (the slug `publish-public.mjs` copied it to);
-- moves each committed file `public/<path>` to `<source>/static/<path>`
-  (`public/programs/<slug>.json` to `src/static/programs/`); git sees
-  renames, so history follows;
-- deletes what git ignores under `public/` (the copies
-  `publish-public.mjs` made, `map/top.webp`, `public/shardfiles/`),
-  then `public/` itself;
-- deletes `scripts/publish-public.mjs` and its `build:shards` prefix,
-  the `--ignore-pattern 'public/**'` lint flags, the `public/` lines in
-  `.gitignore` (it adds `out/`) and `public/` in `ci.yml`'s watched
-  paths; a `.gitattributes` row for `public/` names `src/static/`;
-- rewrites a map input (`data/map.json` `inputs`) that named a moved
-  file, so the map's input hash changes (the map image does not); an
-  input naming a path that was never in the repo stays as written.
-
-It refuses, changing nothing, when a copy differs from its source (copy
-your edit into `<source>/assets/public/`, or delete the copy), when
-`public/` holds files git neither tracks nor ignores, and when a repo
-with several shard sources has committed `public/` files (move each
-into its source's `static/` by hand). Its manual steps name each line
-outside `src/` that still names `public/assets`, `public/programs`,
-`public/shardfiles`, `assets/public` or `publish-public`: a script, a
-test fixture or a workflow comment to point at `src/static/` or `out/`.
-Check after: `public/` is gone, and `wildshard check .` passes with the
-same shard file hash as before.
-
-#### migrate-0-6-0
-
-A map input must name a file. A map's settings
-(`<source>/data/map.json`, else `<source>/look/map.json`) list its
-`inputs`: the files and folders
-whose bytes its `tilesHash` covers. An input that named nothing used to
-be skipped without a word, so a typo or a path the 0.5.0 move left
-behind (`../../../public/…`) built a map that ignored it. From 0.6.0,
-`wildshard build-shards` refuses such an input and names it. The
-migration:
-
-- drops each input that names no file or folder. The map was already
-  built without it, so the map reads the same files; `map.json`'s own
-  bytes change, so its `tilesHash` moves.
-
-Its manual steps name each `map.json` it edited, and each input it left
-because `"from"` names it. Check after: `wildshard build-shards` passes.
-A baked map whose stamp is now stale is named by the build: rebake it,
-and a map a generator paints is rebuilt with the shard.
-
-#### migrate-0-7-0
-
-Node 26. From 0.7.0 the SDK runs on an engine that is plain
-strip-only TypeScript, so a shard repo runs on Node 24 or 26 and no
-longer passes `--experimental-transform-types` (Node 26 refuses it).
-The internal `@wildshard/sdk/internal/engine/game/looks/speciesBook`
-re-export is gone with the engine's packed species catalogue (FORMAT-PRUNE
-FP20); no shard repo read it at 0.7.0. The migration:
-
-- moves `engines.node` in `package.json` from `<25` to `<27`;
-- drops `--experimental-transform-types` from `package.json` scripts.
-
-Its manual steps name each other file that still passes the flag (a
-workflow, a script, a test that spawns node) and each import of the
-removed re-export. Check after: `pnpm test` passes on Node 26.
-
-#### migrate-0-8-0
-
-Engine 0.1.96. From 0.8.0 the SDK runs on engine 0.1.96, whose melee
-profile has no `legacySlot` (FORMAT-PRUNE FP22e; shard-format already
-deleted `items.legacySlot`). A weapon plays as its declared item id,
-`declared.<item id>`, never a closed engine slot name such as `sword`.
-Kit's `MeleeProfile` follows: the `legacySlot` field and its `Slot`
-type parameter are gone, so `MeleeProfile<Icon, Slot, Touch>` is now
-`MeleeProfile<Icon, Touch>`. What to write instead:
-
-- drop `legacySlot` from a weapon row; its `id` (`weapon.<name>`) is
-  what it plays as;
-- write `MeleeProfile<Icon, Touch>` where you wrote three arguments;
-- a save keyed by an old slot name moves through a slot migration
-  (`equipmentSlots`), as Pine Hollow's `src/data/slotMigrations.json`.
-
-The migration:
-
-- drops each `legacySlot: '<name>',` line from code that imports
-  `@wildshard`;
-- rewrites a one-line `MeleeProfile<A, B, C>` to `MeleeProfile<A, C>`
-  in code that imports kit's melee profile.
-
-Its manual steps name each other line that still names `legacySlot`
-(a read, a `Pick`, a JSON fixture row). Check after: `pnpm test` and
-`wildshard check .` pass.
-
 #### migrate-0-9-0
 
 Upload now requires an authored `shardVersion` in the source's
@@ -2123,6 +2025,19 @@ sdk builds on shard-format 0.88 and engine 0.1.129, which refuse a
 shard repo imported them. After upgrading, run `wildshard check .`; a
 `script-abi-retired` refusal names the row or Wasm file to rebuild on
 `abi: '2.0'`.
+
+#### migrate-0-12-0
+
+The sdk builds on shard-format 0.122.3. Its migration chain lost every
+step no kept upload needed (HOST-AUDIT); one in-place repair stays for an
+old encounter `respawn`. A shard file reads and means the same. A
+generator that ran the chain's steps by id finds none of them in
+`FORMAT_MIGRATIONS` any more; `wildshard migrate`
+names each such file. A keyed sky's `world/days` rows, which the two HA6
+steps used to write, come from `keyedSkyDayRows(keyedSky)` in
+`@wildshard/format/keyedSkyDays`: the same rows, the leftovers row first.
+28 export subpaths that no shard repo imports went too (`bake/basisGlb`,
+`version`, `admission`, `commonsCosts`, `scene/refusal` and more).
 
 
 ## 8. Primitives
@@ -2151,29 +2066,29 @@ refused on prod (OF18c). **Switched on:** always. **Used by:** every shard. **Ro
 
 Who lives in a cell, when and how many: rosters, conditional spawn rows (quest stage, time of day, waves, a respawn
 timer, a rank, a player-scaled count), shelter in bad weather, and shared kill credit. **Switched on:** any `creatures.spawns` row in
-`actors/creatures`. **Used by:** Pine Hollow, Driftwood Isle, Nalati, Dunes, Sky Reach. **Row:** OF29.
+`actors/creatures`. **Used by:** five of our shards. **Row:** OF29.
 
 ### `elites`
 
 Ranked creatures (veteran, elite, champion, legendary) with their own hp, damage, size and loot. **Switched on:** a
-`creatures.spawns` row with a `rank` in `actors/creatures`, or an `elite` encounter in `combat/encounters`. **Used by:** Pine Hollow, Nalati. **Row:** OF33.
+`creatures.spawns` row with a `rank` in `actors/creatures`, or an `elite` encounter in `combat/encounters`. **Used by:** two of our shards. **Row:** OF33.
 
 ### `boss`
 
 One fight: an hp bar, phases, adds, a reward and a saved record; it starts placed, spawned or resident. **Switched
 on:** a `boss` encounter in `combat/encounters`, or a `runtime.spawns.bosses` row in `actors/spawns`. **Used by:**
-Pine Hollow, Dunes, Sky Reach, Brasscap. **Row:** OF34.
+four of our shards. **Row:** OF34.
 
 ### `boss.arena`
 
 A boss's bounds, a closed room or open ground; leaving them resets the fight. **Switched on:** an encounter with
-`arena.bounds` in `combat/encounters`. **Used by:** Nalati. **Row:** OF34.
+`arena.bounds` in `combat/encounters`. **Used by:** one of our shards. **Row:** OF34.
 
 ### `riding`
 
 Ride any creature that has a `mount` row: the rider sits at its seat socket (default `seat`) and moves at its gaits,
 slowest first; a flyer (`fly: true`, with the species' `flight` row) takes off and lands. Taming joins it. **Switched
-on:** any species with a `mount` row in `actors/species`. **Used by:** Nalati; the stranger shard's skeleton horse.
+on:** any species with a `mount` row in `actors/species`. **Used by:** one of our shards; the stranger shard's skeleton horse.
 **Row:** CC40.
 
 **SDK TypeScript** (`src/sharddev/guide/riding.example.ts` in the sdk, type-checked with it):
@@ -2245,50 +2160,50 @@ export const camel: Pick<ShardRowsInput, 'species' | 'looks'> = {
 ### `patrol`
 
 A group walks a route, engages what it meets and returns. **Switched on:** any `creatures.patrols` row in `actors/creatures`.
-**Used by:** Nalati. **Row:** OF37.
+**Used by:** one of our shards. **Row:** OF37.
 
 ### `held.melee`
 
 Swung weapons from `held/*` rows. **Switched on:** a `weapon` item row with no `ranged` in `combat/items`. **Used
-by:** Driftwood Isle, Nine Dragon, Dunes, Sky Reach, Nalati. **Row:** OF38.
+by:** five of our shards. **Row:** OF38.
 
 ### `held.ranged`
 
 Bows and bolts from `held/*` rows: ammunition, loadout and aim. **Switched on:** an item row with `ranged` in
-`combat/items`. **Used by:** Pine Hollow, Nalati. **Row:** OF38.
+`combat/items`. **Used by:** two of our shards. **Row:** OF38.
 
 ### `sky`
 
-The day cycle and its sky. **Switched on:** any `rows.days` row in `world/days`. **Used by:** Driftwood Isle, Pine
-Hollow, Nalati. **Row:** OF41.
+The day cycle and its sky. **Switched on:** any `rows.days` row in `world/days`. **Used by:** three of our
+shards. **Row:** OF41.
 
 ### `weather`
 
 Weather states and their transitions: overcast, rain, wet, wind and fog. **Switched on:** any `rows.weather` row in
-`world/weather`. **Used by:** Pine Hollow, Nalati, Dunes. **Row:** OF41.
+`world/weather`. **Used by:** three of our shards. **Row:** OF41.
 
 ### `water.sea`
 
-An open sea with waves. **Switched on:** a `sea` water row in `world/water`. **Used by:** Driftwood Isle. **Row:** OF40.
+An open sea with waves. **Switched on:** a `sea` water row in `world/water`. **Used by:** one of our shards. **Row:** OF40.
 
 ### `water.field`
 
 Ponds and wet ground across a field. **Switched on:** not yet; today the engine derives it from a native world's
-meadow (shard-format 0.89.0 deleted `world/field`, which had no user; one water replaces both). **Used by:** Nalati.
+meadow (shard-format 0.89.0 deleted `world/field`, which had no user; one water replaces both). **Used by:** one of our shards.
 **Row:** OF40.
 
 ### `quest`
 
 A quest's native hosts (chapters, kill steps, body scripts and the composition), in install order. **Switched on:** a
-`servers` row in `quests/quests`. **Used by:** none yet; Driftwood and Pine move to it (FP16b, FP16c).
+`servers` row in `quests/quests`. **Used by:** none yet; two of our shards move to it (FP16b, FP16c).
 **Row:** FP16.
 
 ### `grapple`
 
-A grappling hook between hook points. **Switched on:** a `modes.grapple` row in `state/modes`. **Used by:** Nine Dragon.
+A grappling hook between hook points. **Switched on:** a `modes.grapple` row in `state/modes`. **Used by:** one of our shards.
 **Row:** OF41.
 
 ### `portal`
 
-Ride a portal from one place to another. **Switched on:** a `portalLink` entryway in `world/edge`. **Used by:** Nine Dragon.
+Ride a portal from one place to another. **Switched on:** a `portalLink` entryway in `world/edge`. **Used by:** one of our shards.
 **Row:** OF41.
