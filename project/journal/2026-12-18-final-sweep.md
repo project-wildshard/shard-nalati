@@ -11,3 +11,10 @@ Built against main (sdk 0.12.0): every played file is byte for byte
 the same; only shard.json, validation.json and look/map's source hashes
 move. ha-ports' page test now checks the page's keys and that no kind
 name is left in it.
+
+## Main red, fixed forward
+
+CI21's candidate suite went red on 6240fe8: the fenced native oracle
+pins the typed assembly's bytes, and the constants' five plan-row fields
+were 143 of them (32,374 to 32,231). The oracle now counts the new bytes
+and its comment names the change; nothing else in it moved.

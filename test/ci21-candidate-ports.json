@@ -921,7 +921,7 @@
       "sourcePath": "test/native-oracle.test.ts",
       "sourceBlob": "06d68e9e94ea5850fc9281cebbf7f0f3f5566222",
       "targetPath": "test/ci21-candidate/nalati-native-oracle.test.ts",
-      "targetBlob": "9f4e27844a9be7f451d8987997df54c49cf99b09",
+      "targetBlob": "8bb52cdeac62903d6a4ae95cc7dd7c544c16759b",
       "originalTests": [
         "the fenced typed Nalati oracle retains every former boot byte",
         "the fenced typed Nalati oracle retains every former assembly byte"
