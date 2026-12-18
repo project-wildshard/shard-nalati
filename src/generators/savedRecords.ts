@@ -10,7 +10,9 @@ import { haPort } from './haPorts';
 import { nalatiPersistenceRows } from './persistence';
 
 /** The saved-record row either build writes. */
-export type NalatiSavedRecordsRow = Extract<ClientFeatureRow, { kind: 'state.adventure' | 'state.records' }>;
+/** The shipped `state.adventure` row, which format 0.122 deleted: only a build with `saves` off writes it. */
+interface StateAdventureRow { readonly kind: 'state.adventure'; readonly file: string; readonly id: string; readonly progress: boolean }
+export type NalatiSavedRecordsRow = Extract<ClientFeatureRow, { kind: 'state.records' }> | StateAdventureRow;
 
 /** The owner id other rows name (`elite.entry`'s `adventure`), and the old row's file. */
 const RECORDS = { id: 'progress', file: 'quests/persistence.json' } as const;

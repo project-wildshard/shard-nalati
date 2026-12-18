@@ -18,19 +18,24 @@ import { nameBlob } from '@wildshard/sdk/blobs';
 import { validateNamedJsonSchema } from '@wildshard/sdk/internal/engine/game/shardfile/customSchema';
 import { createShardFolder } from '@wildshard/sdk/internal/engine/game/shardfile/shardFolder';
 import { emptyShardfile } from '@wildshard/sdk/internal/engine/host/author';
+import { nalatiWeaponFile } from '../fixtures/nalati-held-files';
+
+// The held document's shipped name: format 0.121 retired weapons/*, and the build names it under items/held/<class>/.
+const BOW=nalatiWeaponFile('weapons/bow-page.json');
+const heldSchema=(name:string):NonNullable<ReturnType<typeof registeredJsonSchema>>=>{const found=registeredJsonSchema(name);if(found===undefined)throw new Error(`Unregistered held document ${name}`);return found;};
 
 const encode=(input:unknown):Uint8Array=>new TextEncoder().encode(`${JSON.stringify(input)}\n`);
-const schema=registeredJsonSchema('weapons/bow-page.json');
+const schema=heldSchema(BOW);
 
 test('the named bow retains the original bytes, pool channels and borrowed arrays',async()=>{
-  const bytes=encode(recurve),named=nameBlob('weapons/bow-page.json','json',bytes,{jsonSchema:schema});
+  const bytes=encode(recurve),named=nameBlob(BOW,'json',bytes,{jsonSchema:schema});
   expect(bytes).toEqual(new Uint8Array(readFileSync(new URL('../../src/static/assets/nalati-grasslands/baked/recurve-pool.json',import.meta.url))));
   expect(named.bytes).toEqual(bytes);
   if(named.file.jsonSchema===undefined)throw new Error('Missing named bow admission');
   const source=emptyShardfile({slug:'bow-fixture',name:'Bow fixture',author:'Fixture',revision:1,seed:1});
   const product=createShardFolder({slug:source.identity.slug,revision:1,shardfile:source,sections:new Map(),jsonCheck:fixtureJsonCheck,
-    files:new Map([['weapons/bow-page.json',{hash:named.file.hash,url:'/bow.json',jsonSchema:named.file.jsonSchema}]]),read:()=>Promise.resolve(named.bytes)});
-  const admitted=v.parse(HeldBowFileSchema,await product.json('weapons/bow-page.json'));
+    files:new Map([[BOW,{hash:named.file.hash,url:'/bow.json',jsonSchema:named.file.jsonSchema}]]),read:()=>Promise.resolve(named.bytes)});
+  const admitted=v.parse(HeldBowFileSchema,await product.json(BOW));
   expect(admitted.pool).toEqual(recurve.pool);
   const parts=new Map(Object.values(admitted.bow.parts).map(id=>{
     const geometry=new BufferGeometry();geometry.setAttribute('position',new BufferAttribute(new Float32Array([0,-0,1,2,3,4]),3));
@@ -59,11 +64,11 @@ test('actual named admission rejects malformed bow and pool bytes',async()=>{
     {...recurve,base:{...recurve.base,parent:'bad'}}];
   const source=emptyShardfile({slug:'bad-bow',name:'Bad bow',author:'Fixture',revision:1,seed:1});
   for(const input of invalid){
-    const bytes=encode(input);expect(()=>nameBlob('weapons/bow-page.json','json',bytes,{jsonSchema:schema})).toThrow();
+    const bytes=encode(input);expect(()=>nameBlob(BOW,'json',bytes,{jsonSchema:schema})).toThrow();
     expect(()=>validateNamedJsonSchema(schema,bytes)).toThrow();
     const product=createShardFolder({slug:source.identity.slug,revision:1,shardfile:source,sections:new Map(),jsonCheck:fixtureJsonCheck,
-      files:new Map([['weapons/bow-page.json',{hash:'a'.repeat(64),url:'/bad.json',jsonSchema:schema}]]),read:()=>Promise.resolve(bytes)});
-    await expect(product.json('weapons/bow-page.json')).rejects.toThrow();
+      files:new Map([[BOW,{hash:'a'.repeat(64),url:'/bad.json',jsonSchema:schema}]]),read:()=>Promise.resolve(bytes)});
+    await expect(product.json(BOW)).rejects.toThrow();
   }
 });
 

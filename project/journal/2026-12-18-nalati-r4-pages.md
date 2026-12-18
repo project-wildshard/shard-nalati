@@ -54,3 +54,20 @@ folder; format 0.122 retired that file (the figure rides the mount
 session), and engine 0.1.155 refuses the unregistered name. The test now
 checks the same figure and the same four bad seats against the seat
 schema itself.
+
+## CI21's strict compile on sdk 0.12.0
+
+CI21's candidate compile (exactOptionalPropertyTypes, the engine's own
+row unions) refused what format 0.121/0.122 deleted: the off builds'
+host rows, `stealth.entry`, `state.adventure`, player/stealth,
+look/colour-functions and the server host sections, and a schema lookup
+that may now be absent. Each off-only row has a local type, the lookups
+go through `namedSchema.ts` (`schemaOf` keeps an unregistered name
+schema-less, as shipped), and the build is byte-identical to the proven
+one. Two retained CI21 cases read `weapons/bow-page.json` and
+`weapons/rifle-page.json`, retired names; they read the held names the
+build ships (`nalatiWeaponFile`), as round 3's fixtures do, and the
+creature-files fixture calls the two-argument `readSpeciesProgram`.
+Three CI21 port pins rebound. Locally the candidate suite fails the
+same product-reading cases on main as here (it needs CI's sealed
+product); the held cases pass.

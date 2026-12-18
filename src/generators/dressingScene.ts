@@ -8,7 +8,8 @@ import { POI_CLEARINGS } from './clearings';
 import { KOKPAR, KURGANS, SUMMER_YURTS } from './layout';
 import * as THREE from 'three';
 import { encodePortableBytes } from '@wildshard/sdk/bake/portableBytes';
-import { authorFormatSchema, registeredJsonSchema, defineNamedRows, type NamedRows, type NamedRowValue } from '@wildshard/sdk/formatJsonSchema';
+import { authorFormatSchema, defineNamedRows, type NamedRows, type NamedRowValue } from '@wildshard/sdk/formatJsonSchema';
+import { schemaOf } from './namedSchema';
 import { nameBlob } from '@wildshard/sdk/blobs';
 import { encodeCanonicalJson, hashImmutableBytes } from '@wildshard/sdk/immutable';
 import { writeGeometry, join } from './geometryWriter';
@@ -238,7 +239,7 @@ export function dressingSceneBlobs(input:unknown,runtime:unknown,balbal:unknown,
     if(!binaries.has(file))binaries.set(file,nameBlob(file,'bin',bytes,{decoded:raw.byteLength}));
     return{kind:'baked-file',file};
   };
-  const tiers=(['phone','desktop']as const).flatMap(tier=>{const result=compileDressingScene(tier,profiles,prepared,parseSectionValue(balbalSchema, balbal),parseSectionValue(specimensSchema, specimens),parseSectionValue(paintSchema, paintRows),parseSectionValue(coverSchema, coverRows),cragRows,source,cloth,cragFiles?.[tier]);return[nameBlob(dressingBook(tier),'json',new TextEncoder().encode(encodeCanonicalJson(result.rows)),{jsonSchema:registeredJsonSchema(dressingBook(tier))}),nameBlob(`world/dressing-addresses-${tier}.bin`,'bin',result.addresses)];});
+  const tiers=(['phone','desktop']as const).flatMap(tier=>{const result=compileDressingScene(tier,profiles,prepared,parseSectionValue(balbalSchema, balbal),parseSectionValue(specimensSchema, specimens),parseSectionValue(paintSchema, paintRows),parseSectionValue(coverSchema, coverRows),cragRows,source,cloth,cragFiles?.[tier]);return[nameBlob(dressingBook(tier),'json',new TextEncoder().encode(encodeCanonicalJson(result.rows)),{...schemaOf(dressingBook(tier))}),nameBlob(`world/dressing-addresses-${tier}.bin`,'bin',result.addresses)];});
   return[...tiers,...binaries.values()];
 }
 

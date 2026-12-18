@@ -20,5 +20,5 @@ export function nalatiPopulationFile(product: Pick<ShardFolder, 'hasFile'>): str
 export async function nalatiSpeciesProgram(product: Product): Promise<unknown> {
   if (product.hasFile('actors/sheep.json'))
     return v.parse(SpeciesActorsFileSchema, await product.json<unknown>('actors/sheep.json')).species.lookBook.program;
-  return readSpeciesProgram(product, CREATURE_BOOK, () => { throw new Error('The creature book carries no species program'); });
+  return readSpeciesProgram(product, CREATURE_BOOK);
 }

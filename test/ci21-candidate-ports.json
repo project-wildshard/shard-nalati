@@ -243,7 +243,7 @@
       "sourcePath": "test/mounted-firearm-admission.test.ts",
       "sourceBlob": "507e32171cbff5c5b2509f0aab2a688ea55d03d2",
       "targetPath": "test/ci21-candidate/nalati-firearm-admission.test.ts",
-      "targetBlob": "1ae837f191632bc248795f9fcd2d00c227c19f7f",
+      "targetBlob": "5cc1505fa1da4b626b1ac42e61c19c4d506563e0",
       "originalTests": [
         "baked firearm admission preserves every feel and playback row and refuses invalid products"
       ],
@@ -304,7 +304,7 @@
       "sourcePath": "test/held-bow-product.test.ts",
       "sourceBlob": "8644d00a7045d8cae9abbd8d483980bb7337ec7b",
       "targetPath": "test/ci21-candidate/held-bow-product.test.ts",
-      "targetBlob": "bc6aa75591c85120bc3350df20b738a98818770d",
+      "targetBlob": "bab85d126edaf9fc3f014aad878c09e7bbe4acde",
       "originalTests": [
         "the named bow retains the original bytes, pool channels and borrowed arrays",
         "actual named admission rejects malformed bow and pool bytes",
@@ -1067,7 +1067,7 @@
     },
     {
       "targetPath": "test/fixtures/nalati-creature-files.ts",
-      "targetBlob": "fac1ed8f875cc21304048033bb538f974fa8f494"
+      "targetBlob": "3d9d84c896191fc2cd0f762e949086cd6022f5da"
     },
     {
       "targetPath": "test/fixtures/nalati-creature-view-native.ts",

@@ -1,5 +1,6 @@
 import { GREAT_KURGAN, GREAT_KURGAN_DOOR } from './poiLayout';
 import { serverBlob, type NativeAssemblyPlan, type ServerBlob } from '@wildshard/sdk/blobs';
+import type { PlatformDataSectionName } from '@wildshard/format/platformDataSections';
 import { NATIVE_ASSEMBLY_DATA_SCHEMA } from '@wildshard/format/nativeAssembly';
 import { parsePopulationKnockdownSource } from '@wildshard/sdk/nativePopulationRows';
 import boot from '../data/headlessBoot.json' with { type: 'json' };
@@ -85,10 +86,13 @@ function nalatiNativeAssemblyPlan(nativeBake: NonNullable<NativeAssemblyPlan['ba
 /** HOST-AUDIT HA18 (lane enc-home): each fight host's stand kind and the encounter row it stands. */
 const FIGHT_STANDS: Readonly<Record<string, readonly [kind: string, encounter: string]>> = { 'boss.arena': ['arena', 'golden-king'],
   'boss.open-arena': ['open-arena', 'storm-titan'], 'encounter.patrol': ['patrol', 'nalati.night-patrol'] };
+/** A host row as the server sections held it. Format 0.122 deleted most of these hosts from the plan's own rows; their
+ *  fields now ride the stands, boot rows and server/world, and these rows only feed those (and the off builds). */
+type HostRow = { readonly host: string } & Readonly<Record<string, unknown>>;
 /** FORMAT-PRUNE FP16d: Nalati's riding, boss and patrol hosts, each family's rows in install order, as its section holds them. */
 /** The native group rows' file: the `riding.groups` row's read, or (`mounts` on) the plan's `groups`. */
 const GROUP_ROWS_FILE = 'server/groups.json';
-export function nalatiFamilyHosts(rows: { readonly herds: string; readonly groups: string; readonly external: readonly unknown[] }): NativeAssemblyPlan['features'] {
+export function nalatiFamilyHosts(rows: { readonly herds: string; readonly groups: string; readonly external: readonly unknown[] }): readonly HostRow[] {
   // HOST-AUDIT HA17 (lane ha17): `mounts` on, the engine tramples by the page's trail rows, and the host's row goes
   // HOST-AUDIT HA17 (lane ha17-5): `mounts` on, the environment is a brain in the admission module (grassEnvironment.ts),
   // named by the plan's `environment`, and its host row goes
@@ -121,7 +125,7 @@ const ELITE_FIELDS = { rows: { file: 'server/elites.json' }, strikes: { file: 's
 export function nalatiElitesPlan(): { readonly elites?: typeof ELITE_FIELDS } {
   return haPort('mounts') ? { elites: ELITE_FIELDS } : {};
 }
-function familyHosts(rows: { readonly herds: string; readonly groups: string; readonly external: readonly unknown[] }): NativeAssemblyPlan['features'] {
+function familyHosts(rows: { readonly herds: string; readonly groups: string; readonly external: readonly unknown[] }): readonly HostRow[] {
   return [{ host: 'riding.roster' },
       { host: 'riding.trample', id: 'nalati.trample', radius: 0.55, strength: 1, speedLimit: 30 }, { host: 'riding.environment', wind: { ...NALATI_ENVIRONMENT.wind }, flatten: NALATI_ENVIRONMENT.flatten },
       { host: 'riding.groups', rows: { file: GROUP_ROWS_FILE } },
@@ -138,8 +142,12 @@ function familyHosts(rows: { readonly herds: string; readonly groups: string; re
         input: { use: 'nalati.titan.use', skip: 'nalati.titan.skip' }, target: 'encounter:storm-titan:heart', grants: [{ item: 'naizagai', count: 1 }, { item: 'sky-marked-saddle', count: 1 }] }];
 }
 
+/** An off build's host section: format 0.122 no longer names server/riding, server/boss or server/patrol, which only a
+ *  build with `mounts` or `encounters` off writes. */
+const offSection = (name: string): PlatformDataSectionName => name as PlatformDataSectionName;
+
 /** FORMAT-PRUNE FP16d, FP21: the `server/world`, `server/riding`, `server/boss` and `server/patrol` sections, from the same rows and settings the plan once held. */
-export function nalatiHostSections(pasture: NalatiTitanProgram, admission: NalatiAdmission, nativeShelters: [number, number, number][]): readonly (readonly ['server/riding' | 'server/boss' | 'server/patrol' | 'server/world', unknown])[] {
+export function nalatiHostSections(pasture: NalatiTitanProgram, admission: NalatiAdmission, nativeShelters: [number, number, number][]): readonly (readonly [PlatformDataSectionName, unknown])[] {
   const { constants } = nalatiNativeAssemblyRows(pasture, admission, nativeShelters);
   const hosts = nalatiFamilyHosts({ herds: constants.nativeTaming.herds, groups: constants.nativePopulation.groups, external: constants.pageElites.borrowed });
   const family = (owns: (host: string) => boolean) => ({ version: 1, hosts: hosts.filter(row => owns(row.host)) });
@@ -150,7 +158,7 @@ export function nalatiHostSections(pasture: NalatiTitanProgram, admission: Nalat
   return [['server/world', { version: 1, ...world, ...environment, ...nalatiGroupsRunner(), ...nalatiHuntPlan(pasture), ...nalatiElitesPlan() }],
     // HOST-AUDIT HA17 (lane ha15-6): `mounts` on, the roster stands from the boot rows' `roster` and no riding row is left,
     // so the family section goes with it
-    ...haPort('mounts') ? [] : [['server/riding', family(host => host.startsWith('riding.'))] as const], ...haPort('encounters') ? [] : [['server/boss', family(host => host.startsWith('boss.'))] as const, ['server/patrol', family(host => host === 'encounter.patrol')] as const]];
+    ...haPort('mounts') ? [] : [[offSection('server/riding'), family(host => host.startsWith('riding.'))] as const], ...haPort('encounters') ? [] : [[offSection('server/boss'), family(host => host.startsWith('boss.'))] as const, [offSection('server/patrol'), family(host => host === 'encounter.patrol')] as const]];
 }
 
 /** The two room fights' page entries: the open arena's (with its finishes) and the King's room's. */

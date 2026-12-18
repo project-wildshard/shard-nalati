@@ -7,9 +7,12 @@
  */
 import type { ClientFeatureRow } from '@wildshard/format/clientPlan';
 import { haPort } from './haPorts';
+import type { PlatformDataSectionName } from '@wildshard/format/platformDataSections';
 
 /** The entry row either build writes. */
-export type NalatiPlayEntryRow = Extract<ClientFeatureRow, { kind: 'play.entry' | 'stealth.entry' }>;
+/** The shipped `stealth.entry` row, which format 0.122 deleted: only a build with `stealth` off writes it. */
+type StealthEntryRow = { readonly kind: 'stealth.entry' } & Readonly<Record<string, unknown>>;
+export type NalatiPlayEntryRow = Extract<ClientFeatureRow, { kind: 'play.entry' }> | StealthEntryRow;
 
 /** The row's owners and the landing's exclusion, one place for both builds. */
 const ENTRY = { claims: 'nalati.arsenal', ride: 'nalati.riding', night: 'nalati.night', exclusion: 4.5, debug: 'nalati.ride' } as const;
@@ -22,6 +25,7 @@ export function nalatiPlayEntry(): NalatiPlayEntryRow {
 }
 
 /** The `player/stealth` section: shipped with `stealth` off only. */
-export function nalatiStealthSections<T>(rows: T): readonly (readonly ['player/stealth', T])[] {
-  return haPort('stealth') ? [] : [['player/stealth', rows]];
+export function nalatiStealthSections<T>(rows: T): readonly (readonly [PlatformDataSectionName, T])[] {
+  // format 0.122 no longer names player/stealth; only a build with `stealth` off writes it
+  return haPort('stealth') ? [] : [['player/stealth' as string as PlatformDataSectionName, rows]];
 }
