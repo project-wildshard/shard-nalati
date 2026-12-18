@@ -168,7 +168,8 @@
   },
   "binDependenciesInstaller": "pnpm",
   "wildshard": {
-    "migrated": "0.12.0"
+    "migrated": "0.12.0",
+    "offlinePerformance": "warn"
   },
   "binDependenciesProjectSettings": false
 }
