@@ -556,12 +556,13 @@ test('HA21 (lane ha21): saves is on (lane f114-nalati): the plan carries the sav
   expect(nalatiSavedRecordsBlobs(() => 'blob')).toEqual([]);
 });
 
-test('HA18 (lane nalati-r4): pages moves the night\'s and the elites\' plan rows onto the night patrol\'s page; off, the plan rows', () => {
+test('HA18 (lane nalati-r4): pages is on (sdk 0.12.0): the night\'s and the elites\' plan rows stand on the night patrol\'s page; off, the plan rows', () => {
+  process.env['WS_HA_OFF'] = 'pages';
   expect(haPort('pages')).toBe(false);
   const [entry] = nalatiEliteEntryRows(), [construct, night] = nalatiNightPlanRows();
   expect([entry?.kind, construct?.kind, night?.kind]).toEqual(['elite.entry', 'elite.construct', 'timed.encounters']);
   expect(nalatiPatrolPage('combat/schedules/night.json')).toBeUndefined();
-  process.env['WS_HA_PORTS'] = 'pages';
+  delete process.env['WS_HA_OFF'];
   expect(haPort('pages')).toBe(true);
   expect([...nalatiEliteEntryRows(), ...nalatiNightPlanRows()]).toEqual([]);
   // the plan rows' fields, less the ones no engine reads; the elites' night and weather are the page's own

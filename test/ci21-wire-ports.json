@@ -240,13 +240,13 @@
       "sourcePath": "test/mounted-specimen-admission.test.ts",
       "sourceBlob": "ea8312c7f4a81fe1f94ec60e3c8808e15cae4f06",
       "targetPath": "test/nalati-mounted-specimen-admission.test.ts",
-      "targetBlob": "335016d1768120d08519bc0ede66b4b78cb91fb1",
+      "targetBlob": "7f1d98defc2414b3de45da49ea7df896475264d7",
       "originalTests": [
         "the actual mounted figure keeps every clip and rejects invalid seats before native construction"
       ],
       "fixturePath": "test/fixtures/nalati-poi-paint-original.json",
       "fixtureBlob": "b7d2b9828941c94af4353f06502b04402160887f",
-      "changes": "Whole original cases and every assertion retained. Public package imports only; helpers and original immutable inputs unchanged. Real compiler/lint and default owner suite admission required before source removal.",
+      "changes": "The original case, its figure and its four bad seats retained. Format 0.122 (HA17) retired riding/mounted-figure.json (the figure rides the mount session), so the seats are admitted and refused by MountedSpecimenSeatSchema itself, not a folder read of that file. Public package imports only.",
       "compilerSupport": [
         "test/nalati-weapon-grammar.test.ts",
         "test/fixtures/nalati-weapon-observation.ts"

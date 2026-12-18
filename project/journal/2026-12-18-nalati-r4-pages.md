@@ -39,3 +39,18 @@ lint's no-generated-import on `bootFiles.ts` reading `ktx2.generated.ts`.
 That table has been empty since SF6 (the cook makes every KTX2) and no
 script writes it any more, so `bootFiles.ts` holds the empty table and
 the generated file is gone. `wildshard check` passes.
+
+## `pages` on
+
+`pages` joins ON. The build (sdk 0.12.0) against r31's: only client/plan,
+server/plan, combat/encounters, look/map and the hashes change, and no
+served file names the three kinds. On engine v0.1.155 (4f6f707a2): port
+3,180 identical; ride 13,736 identical, 4 blows 114 damage, r31's saves
+at 250 and 300 restore identical; argymaq 41,500 identical, 23 blows 608
+damage, saves 250 and 700 identical. test:shards 149/149.
+
+The mounted-specimen test read `riding/mounted-figure.json` from a
+folder; format 0.122 retired that file (the figure rides the mount
+session), and engine 0.1.155 refuses the unregistered name. The test now
+checks the same figure and the same four bad seats against the seat
+schema itself.

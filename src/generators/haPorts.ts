@@ -96,7 +96,7 @@ export type HaPort = 'pages' | 'water' | 'held' | 'hud' | 'weather' | 'ride' | '
 // which format 0.120 registers with its own contract; each now takes its held name's schema (output.ts).
 // An off build (`WS_HA_OFF=looks`) keeps the look/look binding and so draws no page post look; the sims are client-blind.
 const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king', 'titan', 'timed', 'elites',
-  'creatures', 'mounts', 'names', 'debug', 'scenes', 'quests', 'stealth', 'saves', 'encounters', 'looks', 'arms']);
+  'creatures', 'mounts', 'names', 'debug', 'scenes', 'quests', 'stealth', 'saves', 'encounters', 'looks', 'arms', 'pages']);
 const names = (variable: string): string[] => (process.env[variable] ?? '').split(',').map((name): string => name.trim());
 
 // `encounters` (HA18, lane enc-home) was off: the fight hosts' rows (`boss.arena`, `boss.open-arena`, `encounter.patrol`)
@@ -107,7 +107,7 @@ const names = (variable: string): string[] => (process.env[variable] ?? '').spli
 // `pages` (HA18, lane nalati-r4) is off: the plan's `timed.encounters`, `elite.construct` and `elite.entry` rows become the
 // night patrol stand's `page` (format 0.122.2; patrolPage.ts), so the plan writes none of the three kinds. It needs
 // `encounters` and `elites`, and an engine that stands the three rows from the page. Off, the build is byte for byte
-// the shipped one.
+// the shipped one. sdk 0.12.0 (format 0.122.3, engine 0.1.155): `pages` joins ON.
 /** Whether a HOST-AUDIT port is switched on for this build. */
 export function haPort(port: HaPort): boolean {
   if (port === 'titan' && !haPort('king')) return false;
