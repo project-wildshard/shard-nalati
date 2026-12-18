@@ -77,3 +77,12 @@ product); the held cases pass.
 package.json and src/shard.json at 0.0.31 (production holds 0.0.30,
 round 3). `wildshard check` passes and re-stamps the hero (curated art
 unchanged). Play did not change, so the proof tape stays.
+
+## Staging r32, then 0.0.32 for production
+
+Nalati CI 50261870635 green at db26203 (check, CI21 source, ring 2,
+build-twice); journeys contract 50261870767 green. Publish 50272993336
+put 0.0.31 r32 on staging (hash 8aa772cc...). Headless entry on staging
+(one browser, fps=30): in the world at 60 s, bow/sabre/spear HUD up, no
+page errors. Production takes 0.0.32; `wildshard check` passes and
+re-stamps the hero (curated art unchanged).
