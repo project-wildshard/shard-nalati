@@ -2,7 +2,7 @@
 // switch, so main keeps building on the pinned sdk until the engine that reads the new rows is live. A switch is on when
 // `WS_HA_PORTS` (comma separated) names it, or when it is in ON below. ON grows at the pin that carries its reader.
 // Off, the build is byte for byte the shipped one.
-export type HaPort = 'pages' | 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | 'panels' | 'sky' | 'arms' | 'king' | 'titan' | 'timed' | 'elites' | 'mounts' | 'creatures'
+export type HaPort = 'water' | 'held' | 'hud' | 'weather' | 'ride' | 'camps' | 'panels' | 'sky' | 'arms' | 'king' | 'titan' | 'timed' | 'elites' | 'mounts' | 'creatures'
   // lane gaps, both off: `names` (HA4) ships the audio scene as `audio/scenes/grasslands.json`, the folder family format
   // 0.117 adds, named by the audio row's `sceneFile`; `debug` (S52) drops the deprecated `debug.expose` plan rows.
   // Lane gaps-2 widens `names` to the weather, water and dressing files (HA9, HA10, HA13): each moves to its format 0.117
@@ -96,7 +96,7 @@ export type HaPort = 'pages' | 'water' | 'held' | 'hud' | 'weather' | 'ride' | '
 // which format 0.120 registers with its own contract; each now takes its held name's schema (output.ts).
 // An off build (`WS_HA_OFF=looks`) keeps the look/look binding and so draws no page post look; the sims are client-blind.
 const ON: ReadonlySet<HaPort> = new Set<HaPort>(['water', 'held', 'hud', 'weather', 'ride', 'sky', 'camps', 'panels', 'king', 'titan', 'timed', 'elites',
-  'creatures', 'mounts', 'names', 'debug', 'scenes', 'quests', 'stealth', 'saves', 'encounters', 'looks', 'arms', 'pages']);
+  'creatures', 'mounts', 'names', 'debug', 'scenes', 'quests', 'stealth', 'saves', 'encounters', 'looks', 'arms']);
 const names = (variable: string): string[] => (process.env[variable] ?? '').split(',').map((name): string => name.trim());
 
 // `encounters` (HA18, lane enc-home) was off: the fight hosts' rows (`boss.arena`, `boss.open-arena`, `encounter.patrol`)
@@ -104,15 +104,12 @@ const names = (variable: string): string[] => (process.env[variable] ?? '').spli
 // `server/patrol` section and no `arena-room.entry` page rows; the four fight files take their folder homes
 // (`fightFile`). It needs `king`, `titan` and `timed`, whose encounter rows the stands ride. Off, the build is byte for
 // byte the shipped one. sdk 0.10.17 (format 0.120.0, engine 0.1.152, lane f114-nalati2): `encounters` joins ON.
-// `pages` (HA18, lane nalati-r4) is off: the plan's `timed.encounters`, `elite.construct` and `elite.entry` rows become the
-// night patrol stand's `page` (format 0.122.2; patrolPage.ts), so the plan writes none of the three kinds. It needs
-// `encounters` and `elites`, and an engine that stands the three rows from the page. Off, the build is byte for byte
-// the shipped one. sdk 0.12.0 (format 0.122.3, engine 0.1.155): `pages` joins ON.
+// `pages` (HA18, lane nalati-r4) moved the night's and the elites' plan rows onto the night patrol stand's `page`
+// (patrolPage.ts); it joined ON at sdk 0.12.0 and its switch went at sdk 0.13 (lane final-sweep).
 /** Whether a HOST-AUDIT port is switched on for this build. */
 export function haPort(port: HaPort): boolean {
   if (port === 'titan' && !haPort('king')) return false;
   if (port === 'encounters' && !(haPort('titan') && haPort('timed'))) return false;
-  if (port === 'pages' && !(haPort('encounters') && haPort('elites'))) return false;
   if (names('WS_HA_OFF').includes(port)) return false;
   if (ON.has(port)) return true;
   return names('WS_HA_PORTS').includes(port);

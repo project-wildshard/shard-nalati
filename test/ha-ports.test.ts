@@ -51,7 +51,7 @@ import bossArenaRoom from '../src/data/bossArenaRoom.json' with { type: 'json' }
 import { nalatiPlayEntry, nalatiStealthSections } from '../src/generators/playEntry';
 import { nalatiSavedRecordsBlobs, nalatiSavedRecordsRow } from '../src/generators/savedRecords';
 import { nalatiPersistenceRows } from '../src/generators/persistence';
-import { nalatiEliteEntryRows, nalatiNightPlanRows, nalatiPatrolPage } from '../src/generators/patrolPage';
+import { nalatiPatrolPage } from '../src/generators/patrolPage';
 
 const saved = process.env['WS_HA_PORTS'], savedOff = process.env['WS_HA_OFF'];
 afterEach(() => {
@@ -556,20 +556,10 @@ test('HA21 (lane ha21): saves is on (lane f114-nalati): the plan carries the sav
   expect(nalatiSavedRecordsBlobs(() => 'blob')).toEqual([]);
 });
 
-test('HA18 (lane nalati-r4): pages is on (sdk 0.12.0): the night\'s and the elites\' plan rows stand on the night patrol\'s page; off, the plan rows', () => {
-  process.env['WS_HA_OFF'] = 'pages';
-  expect(haPort('pages')).toBe(false);
-  const [entry] = nalatiEliteEntryRows(), [construct, night] = nalatiNightPlanRows();
-  expect([entry?.kind, construct?.kind, night?.kind]).toEqual(['elite.entry', 'elite.construct', 'timed.encounters']);
-  expect(nalatiPatrolPage('combat/schedules/night.json')).toBeUndefined();
-  delete process.env['WS_HA_OFF'];
-  expect(haPort('pages')).toBe(true);
-  expect([...nalatiEliteEntryRows(), ...nalatiNightPlanRows()]).toEqual([]);
-  // the plan rows' fields, less the ones no engine reads; the elites' night and weather are the page's own
-  const { kind: _timed, species: _species, file, ...page } = night as Record<string, unknown>;
-  const { kind: _construct, fight: _fight, weather, night: owner, ...elites } = construct as Record<string, unknown>;
-  const { kind: _entry, owner: _owner, ...bind } = entry as Record<string, unknown>;
-  expect([weather, owner, file]).toEqual([page['weather'], page['owner'], 'combat/schedules/night.json']);
-  expect(nalatiPatrolPage('combat/schedules/night.json')).toEqual({ ...page, elites: { ...elites, ...bind } });
+test('HA18 (lanes nalati-r4, final-sweep): the night\'s and the elites\' rows stand on the night patrol\'s page, no kind of their own', () => {
+  const page = nalatiPatrolPage('combat/schedules/night.json');
+  expect(Object.keys(page)).toEqual(['owner', 'draws', 'guest', 'weather', 'sites', 'figures', 'elites']);
+  expect(Object.keys(page['elites'] as Record<string, unknown>)).toEqual(['owner', 'admission', 'models', 'program', 'ledges', 'rows', 'adventure', 'body', 'rock', 'taming']);
+  expect(JSON.stringify(page)).not.toMatch(/timed\.encounters|elite\.(construct|entry)/u);
   expect(() => nalatiPatrolPage('combat/timed-encounters.json')).toThrow('another file');
 });
