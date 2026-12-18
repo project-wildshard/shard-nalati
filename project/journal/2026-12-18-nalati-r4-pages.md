@@ -8,3 +8,14 @@ no engine reads (`species`, `fight`) and the construct's own night and
 weather (the page's). Off, the build equals main's but for its source
 hashes (shard.json, validation.json, look/map). It turns on with the
 sdk whose engine stands the rows from the page.
+
+## sdk 0.11.0
+
+`wildshard upgrade 0.11.0` moved the pins (format 0.121.0, engine
+0.1.154) and then refused at build: "Registered JSON requires its
+defining schema". Seven blobs took their JSON Schema by a fixed name that
+format 0.121 retired (audio/scene, cloud-specimen, meadow, water,
+weather-fx, shape-book, dressing-<tier>), though the files themselves sit
+under their folder names. Each now takes its own name's schema. The
+build on 0.11.0 equals r31's but for source hashes; `wildshard check`
+passes (hero re-stamped).

@@ -167,7 +167,7 @@ export function nalatiFightStands(pasture: NalatiTitanProgram, admission: Nalati
     const { host: _host, ...fields } = row, owner = 'id' in row ? row.id : undefined;
     const entry = NALATI_ARENA_ENTRIES.find(page => page.owner === owner), { kind: _kind, owner: _owner, ...page } = entry ?? {};
     // HOST-AUDIT HA18 (lane nalati-r4, `pages` on): the night patrol's stand carries the night's and the elites' page
-    const night = row.host === 'encounter.patrol' && 'rows' in row && typeof row.rows === 'string' ? nalatiPatrolPage(row.rows) : undefined;
+    const rows: unknown = Reflect.get(row, 'rows'), night = row.host === 'encounter.patrol' && typeof rows === 'string' ? nalatiPatrolPage(rows) : undefined;
     return [[at[1], { kind: at[0], ...fields, ...entry === undefined ? {} : { page }, ...night === undefined ? {} : { page: night } }] as const];
   }));
 }

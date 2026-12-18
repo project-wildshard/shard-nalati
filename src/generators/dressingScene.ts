@@ -238,7 +238,7 @@ export function dressingSceneBlobs(input:unknown,runtime:unknown,balbal:unknown,
     if(!binaries.has(file))binaries.set(file,nameBlob(file,'bin',bytes,{decoded:raw.byteLength}));
     return{kind:'baked-file',file};
   };
-  const tiers=(['phone','desktop']as const).flatMap(tier=>{const result=compileDressingScene(tier,profiles,prepared,parseSectionValue(balbalSchema, balbal),parseSectionValue(specimensSchema, specimens),parseSectionValue(paintSchema, paintRows),parseSectionValue(coverSchema, coverRows),cragRows,source,cloth,cragFiles?.[tier]);return[nameBlob(dressingBook(tier),'json',new TextEncoder().encode(encodeCanonicalJson(result.rows)),{jsonSchema:registeredJsonSchema(tier==='phone'?'world/dressing-phone.json':'world/dressing-desktop.json')}),nameBlob(`world/dressing-addresses-${tier}.bin`,'bin',result.addresses)];});
+  const tiers=(['phone','desktop']as const).flatMap(tier=>{const result=compileDressingScene(tier,profiles,prepared,parseSectionValue(balbalSchema, balbal),parseSectionValue(specimensSchema, specimens),parseSectionValue(paintSchema, paintRows),parseSectionValue(coverSchema, coverRows),cragRows,source,cloth,cragFiles?.[tier]);return[nameBlob(dressingBook(tier),'json',new TextEncoder().encode(encodeCanonicalJson(result.rows)),{jsonSchema:registeredJsonSchema(dressingBook(tier))}),nameBlob(`world/dressing-addresses-${tier}.bin`,'bin',result.addresses)];});
   return[...tiers,...binaries.values()];
 }
 
