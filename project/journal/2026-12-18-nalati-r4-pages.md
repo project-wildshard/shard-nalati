@@ -19,3 +19,15 @@ weather-fx, shape-book, dressing-<tier>), though the files themselves sit
 under their folder names. Each now takes its own name's schema. The
 build on 0.11.0 equals r31's but for source hashes; `wildshard check`
 passes (hero re-stamped).
+
+## `pages` on, before the sdk (scratch toolchain)
+
+A copy of the 0.11.0 build bundle in tmp, its patrol stand taught a
+loose `page`, over format 0.122.2 (store untouched), built `pages` on.
+Against r31's build, only client/plan, server/plan, combat/encounters
+and the hashes change; neither plan names the three kinds. On the engine
+worktree that stands them from the page (engine ad0d9167e + the page
+reader): port 3,180 ticks identical (3 blows); ride 13,736 identical,
+4 blows 114 damage, r31's saves at breaking 250 and ride 300 restore
+identical; argymaq 41,500 identical, 23 blows 608 damage, saves 250 and
+700 identical.
